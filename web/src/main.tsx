@@ -423,7 +423,11 @@ function Lobby({ fixture }: { fixture?: Session } = {}) {
                         {p.name}
                         {p.id === session?.participantId ? " (you)" : ""}
                         <small>
-                          {p.city.name}, {p.city.country}
+                          {p.city.name}
+                          {p.city.approximate && p.city.nearest
+                            ? " · near " + p.city.nearest
+                            : ""}
+                          , {p.city.country}
                         </small>
                       </span>
                       {p.isHost && <small>Host</small>}

@@ -95,7 +95,12 @@ export function Members({ data }: { data: Snapshot }) {
             <i style={{ background: p.color }} />
             <span>
               {p.name}
-              <small>{p.city.name}</small>
+              <small>
+                {p.city.name}
+                {p.city.approximate &&
+                  p.city.nearest &&
+                  " · near " + p.city.nearest}
+              </small>
             </span>
             {p.isHost && <b>Host</b>}
             {p.contributed && <em>✓</em>}

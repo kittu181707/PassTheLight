@@ -99,22 +99,7 @@ dialog.panel h1 {
 .panel input {
   margin-top: 2px;
 }
-.options {
-  max-height: none;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  bottom: 100%;
-}
-.options [role="option"] {
-  padding: 5px;
-  font-size: 12px;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-.options small {
-  font-size: 10px;
-}
+
 .privacy {
   max-width: 64ch;
   margin: 4px auto;
@@ -553,18 +538,6 @@ aside p {
     position: absolute;
     right: 20px;
     top: 6px;
-  }
-  .panel .options {
-    top: auto;
-    bottom: 49px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .panel .picker {
-    position: static;
-  }
-  .panel .options {
-    left: 12px;
-    width: calc(100% - 24px);
   }
   .lobbyGrid {
     grid-template-columns: 190px 1fr;

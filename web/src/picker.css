@@ -1,0 +1,140 @@
+.picker .placeTrigger {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  justify-content: space-between;
+}
+.placeTrigger span,
+.placeRows span,
+.placeRows small,
+.placeAction {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.placeTrigger svg {
+  flex: none;
+}
+dialog.placeDialog {
+  margin: auto;
+  width: min(94vw, 520px);
+  max-width: none;
+  max-height: 98dvh;
+  background: #102644;
+  color: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 0;
+  box-shadow: 0 20px 80px #0008;
+}
+.placeBody {
+  padding: 12px 16px;
+}
+.placeTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.placeTop label {
+  font-weight: 600;
+  font-size: 16px;
+}
+.placeBody button {
+  padding: 0 10px;
+  background: transparent;
+  color: var(--gold);
+  border: 0;
+  min-height: 44px;
+  min-width: 44px;
+}
+.placeBody input {
+  width: 100%;
+  font-size: 16px;
+  margin: 5px 0;
+}
+.placeBody [role="status"]:not(:empty) {
+  padding: 8px 0;
+  font-size: 14px;
+}
+.placeRows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.placeRows [role="option"] {
+  display: grid;
+  align-content: center;
+  cursor: pointer;
+  padding: 5px 8px;
+  font-size: 14px;
+  line-height: 1.22;
+  min-height: 48px;
+  border-radius: 9px;
+  background: #ffffff07;
+}
+.placeRows [aria-selected="true"],
+.placeRows [role="option"]:hover {
+  background: #284668;
+  box-shadow: inset 0 0 0 1px #ffdc9366;
+}
+.placeRows small {
+  margin: 1px 0 0;
+}
+.placeAction {
+  display: block;
+  max-width: 100%;
+  margin: 2px auto 0;
+  font-size: 14px;
+}
+.placeBody small {
+  margin-top: 0;
+}
+@media (max-height: 480px) {
+  dialog.placeDialog {
+    width: min(96vw, 780px);
+  }
+  .placeRows {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .placeBody {
+    padding: 6px 12px;
+  }
+}
+
+.placeBody input {
+  background: #091b33;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 12px;
+  color: white;
+}
+.placeBody button:disabled {
+  cursor: default;
+}
+.placeRows [role="option"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.picker {
+  min-width: 0;
+}
+
+.placeBody {
+  min-height: min(410px, 96dvh);
+}
+@media (min-height: 635px) {
+  .placeBody {
+    min-height: min(600px, 96dvh);
+  }
+  .placeRows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .placeRows [role="option"] {
+    min-height: 48px;
+  }
+}
+@media (max-height: 480px) {
+  .placeBody {
+    min-height: min(305px, 96dvh);
+  }
+}

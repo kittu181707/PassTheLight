@@ -86,6 +86,93 @@ async function check(width, height) {
       json: { ...data, serverNow: Date.now() },
     });
   });
+  // Exercise the real picker, including a failed first download and retry.
+  try {
+    let attempts = 0;
+    const pattern = "**/cities.bin*";
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    await p.route(pattern, async (r) => {
+      if (++attempts === 1) {
+        await gate;
+        await r.abort();
+      } else await r.continue();
+    });
+    await p.goto(base + "create");
+    if (attempts) throw Error("places fetched before opening");
+    await p.locator(".placeTrigger").tap();
+    const search = p.getByRole("combobox"),
+      options = p.getByRole("option");
+    async function checkPicker(state) {
+      const errors = await p.locator(".placeDialog").evaluate((dialog) => {
+        const issues = [];
+        for (const box of [document.documentElement, dialog]) {
+          if (
+            box.scrollHeight > box.clientHeight + 1 ||
+            box.scrollWidth > box.clientWidth + 1
+          )
+            issues.push("overflow");
+        }
+        for (const el of dialog.querySelectorAll(
+          "button,input,[role=option]",
+        )) {
+          const r = el.getBoundingClientRect();
+          if (
+            r.height < 44 ||
+            r.width < 44 ||
+            r.top < 0 ||
+            r.left < 0 ||
+            r.bottom > innerHeight ||
+            r.right > innerWidth ||
+            !el.contains(
+              document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
+            )
+          )
+            issues.push(el.tagName + " hit or size");
+        }
+        return issues;
+      });
+      if (errors.length) throw Error(state + " " + errors.join(", "));
+      console.log(width, state, "PASS");
+    }
+    await p.getByText("Loading places…").waitFor();
+    try {
+      await checkPicker("loading");
+    } finally {
+      release();
+    }
+    await p.getByRole("button", { name: "Retry" }).tap();
+    await options.nth(7).waitFor({ timeout: 30000 });
+    await checkPicker("results");
+    await search.press("ArrowDown");
+    if ((await options.nth(1).getAttribute("aria-selected")) !== "true")
+      throw Error("ArrowDown");
+    await search.press("ArrowUp");
+    await search.press("Escape");
+    await p.locator(".placeTrigger").tap();
+    await search.fill("Starfield Hollowzz");
+    await p.getByText("Pick the nearest bigger place").tap();
+    await search.fill("a");
+    await options.nth(7).waitFor();
+    await checkPicker("nearest");
+    await search.fill("tenali andhra");
+    await options.filter({ hasText: "Tenali" }).first().tap();
+    await p
+      .locator(".placeTrigger")
+      .filter({ hasText: "Starfield Hollowzz" })
+      .waitFor();
+    await p.locator(".placeTrigger").tap();
+    await search.fill("zurich");
+    await options.filter({ hasText: "Zürich" }).first().waitFor();
+    await search.press("Enter");
+    await p.locator(".placeTrigger").filter({ hasText: "Zürich" }).waitFor();
+    if (attempts !== 2) throw Error("unexpected download count");
+  } catch (e) {
+    failures++;
+    console.log(width, "picker FAIL", e.message.slice(0, 140));
+  }
   await p.goto(base + "lab/layout#lobby");
   for (const phase of phases) {
     try {
