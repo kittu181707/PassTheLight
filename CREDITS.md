@@ -67,7 +67,7 @@ Direct dependencies and development tools. Fontsource supplies Cormorant Garamon
 | @types/three                              | 0.187.0  | MIT        |
 | lucide-react                              | 1.94.0   | ISC        |
 
-City names and coordinates were selected from GeoNames via geonamescache 3.0.2 (MIT). [GeoNames](https://www.geonames.org/) data is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We normalized names, selected 150 cities and rounded coordinates.
+[GeoNames](https://download.geonames.org/export/dump/) populated places, countries and administrative regions, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Rounded coordinates, normalized Tenali and sorted by population. Layout tests use playwright-core (Apache-2.0). Archive extraction uses fflate 0.8.4 (MIT).
 
 The globe uses [Natural Earth](https://www.naturalearthdata.com/) public domain land outlines through world-atlas. Camera mode downloads Google's [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) float16 model v1 on demand. The model is not redistributed in this repository.
 

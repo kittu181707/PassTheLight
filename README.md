@@ -80,6 +80,8 @@ Use an authenticated deployment profile with AWS_REGION set to ap-south-1. Confi
 
 Run `npm run race-test` with a refreshed config and permission to query the deployed ptl-main table. It creates an expiring test circle, races 25 calls across four catchers and checks one history entry.
 
+City search uses [GeoNames cities15000](https://download.geonames.org/export/dump/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with rounded coordinates and normalized names. Run `node scripts/build-cities.mjs` to rebuild.
+
 ## AI tools used
 
 See [AI tools](docs/AI_TOOLS.md) and [third-party credits](CREDITS.md).

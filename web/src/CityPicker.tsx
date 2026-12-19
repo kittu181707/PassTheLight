@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
-import { cities, type City } from "@ptl/shared";
+import { loadCities, type catalog } from "./cities";
+import { type City } from "@ptl/shared";
 import { MapPin, ChevronDown } from "lucide-react";
 export function CityPicker({
   city,
@@ -17,12 +18,21 @@ export function CityPicker({
   const q = city
     ? ""
     : query.trim().toLowerCase().replace("bangalore", "bengaluru");
-  const results = cities.filter((c) =>
-    (c.name + ", " + c.country).toLowerCase().includes(q),
-  );
+  const [search, ready] = useState<ReturnType<typeof catalog>>();
+  const [failed, fail] = useState(false);
+  function show() {
+    setOpen(true);
+    if (!search) {
+      fail(false);
+      void loadCities()
+        .then((fn) => ready(() => fn))
+        .catch(() => fail(true));
+    }
+  }
+  const results = open && search ? search(q) : [];
   function choose(c: City) {
     onChange(c);
-    setQuery(c.name + ", " + c.country);
+    setQuery([c.name, c.region, c.country].filter(Boolean).join(", "));
     setOpen(false);
     setIndex(0);
   }
@@ -48,7 +58,7 @@ export function CityPicker({
           onFocus={(e) => {
             e.target.select();
             setIndex(0);
-            setOpen(true);
+            show();
           }}
           onClick={() => setOpen(true)}
           onBlur={() => setOpen(false)}
@@ -56,7 +66,7 @@ export function CityPicker({
             setQuery(e.target.value);
             setIndex(0);
             onChange(undefined);
-            setOpen(true);
+            show();
           }}
           onKeyDown={(e) => {
             if (e.key === "Escape") {
@@ -69,7 +79,7 @@ export function CityPicker({
             }
             if (["ArrowUp", "ArrowDown"].includes(e.key)) {
               e.preventDefault();
-              setOpen(true);
+              show();
               const next = Math.max(
                 0,
                 Math.min(
@@ -96,19 +106,28 @@ export function CityPicker({
         >
           {results.map((c, i) => (
             <div
-              key={c.name}
+              key={i}
               id={list + i}
               role="option"
               aria-selected={i === index}
               onClick={() => choose(c)}
             >
-              {c.name} <small>{c.country}</small>
+              {c.name},{" "}
+              <small>{[c.region, c.country].filter(Boolean).join(", ")}</small>
             </div>
           ))}
-          {!results.length && <p>Try another spelling or a nearby city.</p>}
+          {!results.length && (
+            <p role="status">
+              {failed
+                ? "Close and reopen to reload cities."
+                : search
+                  ? "Try another spelling or a nearby city."
+                  : "Loading cities…"}
+            </p>
+          )}
         </div>
       )}
-      <small>Only your city is shared. No GPS needed.</small>
+      <small>Can’t find your town? Pick the nearest bigger city.</small>
     </div>
   );
 }

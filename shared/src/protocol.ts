@@ -15,25 +15,16 @@ const edge = z.enum(["left", "right", "top", "bottom"]);
 const atServer = { serverNow: time };
 const url = z.url();
 export const City = z.strictObject({
-  name: str,
-  country: str,
+  name: z.string().trim().min(1).max(80),
+  country: z.string().trim().min(1).max(80),
+  region: z.string().max(120).optional(),
   lat: z.number().min(-90).max(90),
   lon: z.number().min(-180).max(180),
 });
 export type City = z.infer<typeof City>;
 const person = {
   name,
-  city: City.refine(
-    (c) =>
-      cities.some(
-        (x) =>
-          x.name === c.name &&
-          x.country === c.country &&
-          x.lat === c.lat &&
-          x.lon === c.lon,
-      ),
-    "Choose a listed city",
-  ),
+  city: City,
 };
 export const Participant = z.strictObject({
   ...person,

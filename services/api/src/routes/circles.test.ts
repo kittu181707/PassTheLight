@@ -88,9 +88,9 @@ it("keeps the private snapshot free of tokens and hashes", async () => {
   expect(Snapshot.parse(state).ornaments).toHaveLength(1);
   expect(state.circle.readyAt).toBeUndefined();
 });
-it("rejects arbitrary cities, forged identities and over-capacity joins", async () => {
+it("rejects invalid coordinates, forged identities and over-capacity joins", async () => {
   expect(
-    (await api("join", "", { ...person, city: { ...person.city, lat: 0.13 } }))
+    (await api("join", "", { ...person, city: { ...person.city, lat: 91 } }))
       .status,
   ).toBe(400);
   expect(
