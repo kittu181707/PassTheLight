@@ -61,7 +61,7 @@ export function useCast(data: Snapshot, config: Config, session: Session) {
             await request(
               config,
               "ornaments",
-              { text: wishes[person.name], color: person.color },
+              { text: wishes[person.name] },
               options,
             );
           if (!active) return;

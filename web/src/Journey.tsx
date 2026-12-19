@@ -3,10 +3,7 @@ import { Memory } from "./Memory";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
-  Check,
-  Link2,
   RotateCcw,
-  UsersRound,
 } from "lucide-react";
 import type { Snapshot } from "@ptl/shared";
 import type { Session } from "./lib/session";
@@ -78,7 +75,6 @@ export function Journey({ config, session, data, hidden }: Props) {
     [notice, setNotice] = useState("");
   const lock = useRef(false),
     engine = useRef<StarEngine | null>(null);
-  const [copied, setCopied] = useState(false);
   const busy = !!pending || connection === "offline" || circle.status === "lit";
   const memory = data.ornaments.find((o) => o.pid === me);
   const canPass = !busy && key !== null;
@@ -252,58 +248,8 @@ export function Journey({ config, session, data, hidden }: Props) {
       done();
     }
   }
-  async function invite() {
-    try {
-      await navigator.clipboard.writeText(
-        location.origin + "/join/" + session.code,
-      );
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setNotice("Share circle code " + session.code);
-    }
-  }
-  const title =
-    mode === "holding"
-      ? "The light is yours"
-      : mode === "incoming"
-        ? "Catch the light"
-        : mode === "outgoing"
-          ? "Waiting for " + name(flight!.toId) + "…"
-          : flight
-            ? "The light is travelling"
-            : name(star.ownerId) + " holds the light";
-  const hint =
-    mode === "holding"
-      ? "Choose someone, then flick the star."
-      : mode === "incoming"
-        ? "From " +
-          name(flight!.fromId) +
-          " · Hold or swipe to catch" +
-          (flight!.hasVoice ? " · Voice wish inside" : "")
-        : flight
-          ? name(flight.fromId) + " → " + name(flight.toId)
-          : find(star.ownerId)?.city.name;
-  return (
-    <main className={hidden ? "journey observing" : "journey"}>
-      {!hidden && (
-        <>
-          {" "}
-          <div className="journeyMeta">
-            <span>
-              <UsersRound />
-              {participants.length} · {circle.name}
-            </span>
-            <button onClick={invite} aria-label="Copy invitation link">
-              {copied ? <Check /> : <Link2 />}
-              {copied ? "Copied" : session.code}
-            </button>
-          </div>
-          <div aria-live="polite">
-            <h1>{title}</h1>
-            <p>{hint}</p>
-          </div>
-          <StarStage
+  return <>
+                    <StarStage
             hidden={hidden}
             controller={engine}
             star={star}
@@ -312,9 +258,8 @@ export function Journey({ config, session, data, hidden }: Props) {
             onThrow={pass}
             onCatch={catchStar}
           />
-        </>
-      )}
-      <section className="handoff">
+      <section data-hud="actions" className="handoff action">
+        {hidden&&<span data-ellipsis>{flight?name(flight.fromId)+" → "+name(flight.toId):name(star.ownerId)+" holds the light"}</span>}
         <div role="status">
           {pending ||
             notice ||
@@ -388,6 +333,6 @@ export function Journey({ config, session, data, hidden }: Props) {
           />
         )}
       </section>
-    </main>
+    </>
   );
 }

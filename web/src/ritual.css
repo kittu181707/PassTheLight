@@ -1,58 +1,9 @@
-.ritual {
-  padding-top: clamp(88px, 12vh, 128px);
-  min-height: 100svh;
-  text-align: center;
-}
-.ritual .journey {
-  padding-top: 12px;
-  min-height: calc(100svh - clamp(88px, 12vh, 128px) - 46px);
-}
-.ritual:has(.simulation) .journey {
-  min-height: calc(100svh - clamp(88px, 12vh, 128px) - 98px);
-}
-.ritual nav,
-.simulation,
-.simulation button,
-.ritual nav button,
-.extras,
 .memoryButton,
 .memory .photoPick {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-}
-.ritual nav {
-  width: fit-content;
-  margin: auto;
-  background: #05132ba8;
-  border: 1px solid #c0d9f436;
-  border-radius: 38px;
-  padding: 4px;
-  gap: 0;
-}
-.ritual nav button {
-  border-radius: 32px;
-  color: #c8d7e8;
-  font-size: 14px;
-  padding: 9px 18px;
-}
-.ritual nav [aria-pressed="true"] {
-  color: #ffe0a2;
-  background: #ffffff16;
-}
-.simulation {
-  font-size: 13px;
-  padding: 6px 14px;
-  color: #ffe4b2;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-  background: #05152ab0;
-}
-.simulation button {
-  border: 1px solid #ffffff40;
-  padding: 6px 12px;
-  border-radius: 30px;
 }
 .pairing,
 .panel.displayMemory {
@@ -314,17 +265,6 @@
   margin: 0 auto;
 }
 @media (max-width: 760px) {
-  .ritual {
-    padding-top: 80px;
-  }
-  .ritual nav button {
-    font-size: 13px;
-    padding: 9px 12px;
-  }
-  .simulation {
-    font-size: 11px;
-    gap: 4px;
-  }
   .treeView {
     display: flex;
     flex-direction: column;

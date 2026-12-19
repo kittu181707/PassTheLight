@@ -163,149 +163,6 @@ dialog.panel h1 {
   width: min(22dvh, 160px);
   height: auto;
 }
-.ritual .simulation {
-  margin: 0;
-  padding: 0 4px;
-  gap: 6px;
-}
-.playStage {
-  padding: 5px 1vw;
-}
-.playStage > .fir,
-.treeView > .fir {
-  width: min(100%, 62dvh);
-  height: auto;
-  max-height: none;
-  justify-self: center;
-  align-self: center;
-}
-.player > .fir {
-  width: min(100%, 40dvh);
-}
-.playStage .starStage {
-  min-height: 0;
-  min-width: 0;
-  overflow: hidden;
-}
-.starStage .sceneCanvas {
-  pointer-events: none;
-}
-.playStage .journey h1 {
-  font-size: clamp(26px, 5dvh, 64px);
-  margin: 4px auto;
-}
-.playStage .journeyMeta {
-  font-size: 12px;
-}
-.playStage .journeyMeta span {
-  max-width: 45vw;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  display: block;
-}
-.playStage .handoff {
-  width: 100%;
-  padding: 8px;
-  gap: 5px;
-  border-radius: 20px;
-  grid-template-columns: minmax(0, 1fr);
-}
-.playStage .observing .handoff {
-  padding: 0;
-  border: none;
-  box-shadow: none;
-  background: none;
-}
-.handoff select {
-  max-width: 100%;
-  font-size: 14px;
-}
-.playStage .extras {
-  flex-wrap: nowrap;
-  gap: 8px;
-  width: 100%;
-}
-.extras button {
-  font-size: 12px;
-  line-height: 1.2;
-}
-.playStage .voice,
-.playStage .memoryButton {
-  min-width: 0;
-}
-.handoff .privacy {
-  margin: 0;
-}
-.playStage .playback {
-  font-size: 12px;
-  gap: 4px;
-}
-.playStage audio {
-  max-width: 100%;
-  height: 44px;
-}
-.members {
-  padding: 10px;
-}
-.roster small {
-  margin: 0;
-}
-.stageActions {
-  font-size: 13px;
-}
-.treeView {
-  min-height: 0;
-  flex: 1;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.treeView section {
-  padding: 5px;
-}
-.ending {
-  margin: 16px auto 6px;
-}
-.treeView .ending button {
-  min-height: 50px;
-  margin: 0;
-  font-size: 15px;
-  min-width: 140px;
-  padding: 0 18px;
-}
-.fir .treeGem {
-  width: clamp(44px, 10%, 65px);
-}
-.fir .treeGem .bauble {
-  width: 80%;
-}
-.player .fir .treeGem {
-  min-width: 0;
-  min-height: 0;
-  width: 10%;
-}
-.readyChip {
-  color: var(--gold);
-  border: 1px solid #ffda9470;
-  padding: 0 15px;
-  border-radius: 24px;
-}
-.mapControls {
-  flex-wrap: wrap;
-  gap: 3px;
-}
-.mapControls button {
-  padding: 4px;
-  font-size: 13px;
-}
-.world canvas {
-  width: min(100%, 48dvh);
-  display: block;
-}
-.world h2 {
-  font-size: 22px;
-  overflow-wrap: anywhere;
-}
 .memory textarea {
   resize: none;
   height: 72px;
@@ -334,42 +191,6 @@ aside p {
   margin: 2px 0;
 }
 @media (max-width: 899px) and (min-height: 501px) {
-  .playStage > .fir {
-    width: min(93vw, 52dvh);
-  }
-  .playStage.player > .fir {
-    width: 48px;
-    margin: 43px 0 0;
-    align-self: start;
-    justify-self: start;
-  }
-  .playStage .journey {
-    width: min(100%, 560px);
-    margin: auto;
-  }
-  .members {
-    padding: 4px 8px;
-  }
-  .stageActions {
-    flex-wrap: nowrap;
-  }
-  .treeView {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .treeView > .fir {
-    width: min(96vw, 53dvh);
-  }
-  .ending {
-    margin: 8px auto 0;
-    flex-wrap: nowrap;
-  }
-  .treeView .ending button {
-    padding: 0 10px;
-    min-width: 126px;
-    font-size: 14px;
-  }
   .lobbyGrid {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -420,9 +241,6 @@ aside p {
     margin: 0;
     font-size: 13px;
   }
-  .playStage .journey p {
-    font-size: 12px;
-  }
 }
 @media (max-height: 710px) {
   header {
@@ -433,35 +251,6 @@ aside p {
   }
   .panel form {
     gap: 5px;
-  }
-  .playStage .handoff {
-    padding: 3px;
-    gap: 3px;
-  }
-  .ritual .simulation {
-    font-size: 11px;
-  }
-  .playStage .privacy {
-    font-size: 10px;
-  }
-  .playStage .journey h1 {
-    font-size: 27px;
-  }
-  .ritual .playback audio {
-    width: 180px;
-  }
-  .ritual .voice audio {
-    width: 150px;
-  }
-  .playStage .journeyMeta {
-    font-size: 11px;
-  }
-  .treeView h1 {
-    font-size: 36px;
-    margin: 3px;
-  }
-  .ending {
-    margin: 5px auto;
   }
 }
 @media (max-height: 500px) and (min-width: 610px) {
@@ -534,93 +323,6 @@ aside p {
   .lobby .privacy {
     max-width: 100%;
   }
-  .playStage,
-  .playStage.spectator {
-    grid-template-columns: 1.5fr 1fr;
-    grid-template-rows: 1fr auto auto;
-    grid-template-areas: "star members" "star recall" "star actions";
-  }
-  .playStage.spectator {
-    grid-template-areas: "tree members" "tree recall" "tree actions";
-  }
-  .playStage.player > .fir {
-    width: 50px;
-    align-self: start;
-    justify-self: start;
-    margin: 42px 0 0;
-  }
-  .playStage .journey:not(.observing) {
-    display: grid;
-    grid-template-columns: 40% 60%;
-    grid-template-rows: auto 1fr;
-    align-items: stretch;
-  }
-  .playStage .journeyMeta {
-    display: none;
-  }
-  .playStage .journey .handoff {
-    grid-column: 2;
-    grid-row: 1/3;
-    align-self: center;
-  }
-  .playStage .journey .starStage {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .playStage .journey h1 {
-    font-size: 22px;
-  }
-  .playStage .journey p {
-    font-size: 11px;
-  }
-  .playStage .extras button {
-    font-size: 11px;
-  }
-  .roster[data-dense="true"] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .roster[data-dense="true"] [data-member] {
-    display: block;
-    position: relative;
-    padding: 3px 12px 3px 4px;
-  }
-  .roster[data-dense="true"] [data-member] small {
-    display: none;
-  }
-  .roster[data-dense="true"] [data-member] span {
-    display: inline-block;
-    max-width: 70%;
-  }
-  .progressLine {
-    flex-direction: column;
-  }
-  .playStage.spectator > .fir,
-  .treeView > .fir {
-    width: min(38vw, 74dvh);
-  }
-  .treeView {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .world {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-  }
-  .world canvas {
-    grid-column: 1;
-    grid-row: 1/3;
-    width: 65dvh;
-  }
-  .world h1,
-  .world .routeInfo {
-    grid-column: 2;
-  }
-  .mapDialog .readyChip {
-    position: absolute;
-    bottom: 6px;
-    right: 16%;
-  }
   .cinema video {
     max-height: 43dvh;
   }
@@ -672,43 +374,13 @@ aside p {
 #root .cinema .eyebrow {
   padding-inline: 32px;
 }
-.playStage .journeyMeta span svg {
-  display: inline-block;
-  margin-right: 6px;
-}
-.playStage .stageActions {
-  background: #081932a8;
-  border-radius: 24px;
-}
-.playStage .stageActions:empty {
-  display: none;
-}
-.roster .marker,
-.roster .trail {
-  pointer-events: none;
-}
-@media (max-height: 790px) and (min-width: 900px) {
-  .roster[data-dense="true"] [data-member] {
-    padding-block: 2px;
-  }
-  .progressLine {
-    margin-bottom: 6px;
-  }
-}
 @media (max-width: 600px) {
-  .roster[data-dense="true"] :is(.marker, .trail) {
-    top: -20px;
-    font-size: 11px;
-  }
   .lobby .back {
     font-size: 0;
     gap: 0;
   }
   .lobby h1 {
     padding-inline: 32px;
-  }
-  .player .journey h1 {
-    padding: 0 43px;
   }
 }
 @media (max-height: 500px) {
@@ -730,12 +402,5 @@ aside p {
   }
   #root .cinema h1 {
     margin: 2px;
-  }
-  #root .playStage.player > .fir {
-    margin: 0;
-    width: 30px;
-  }
-  #root .playStage.player .journey h1 {
-    padding-inline: 24px;
   }
 }
