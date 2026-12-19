@@ -7,7 +7,7 @@ import {
   RotateCcw,
   UsersRound,
 } from "lucide-react";
-import type { Snapshot, ResponseBody } from "@ptl/shared";
+import type { Snapshot } from "@ptl/shared";
 import type { Session } from "./lib/session";
 import { ApiFailure, request, serverTime, type Config } from "./lib/api";
 import { useCircle } from "./lib/realtime/circle";
@@ -77,7 +77,6 @@ export function Journey({ config, session, data, hidden }: Props) {
     [notice, setNotice] = useState("");
   const lock = useRef(false),
     engine = useRef<StarEngine | null>(null);
-  const [hops, setHops] = useState<ResponseBody<"journey">["hops"]>([]);
   const [copied, setCopied] = useState(false);
   const busy = !!pending || connection === "offline" || circle.status === "lit";
   const memory = data.ornaments.find((o) => o.pid === me);
@@ -136,16 +135,6 @@ export function Journey({ config, session, data, hidden }: Props) {
     const timeout = window.setTimeout(() => setNotice(""), 5000);
     return () => clearTimeout(timeout);
   }, [notice]);
-  useEffect(() => {
-    if (!star.hop || (mode !== "watching" && mode !== "outgoing")) return;
-    const stop = new AbortController();
-    void request(config, "journey", {}, { session, signal: stop.signal })
-      .then((result) => {
-        if (!stop.signal.aborted) setHops(result.hops.slice(-3));
-      })
-      .catch(() => {});
-    return () => stop.abort();
-  }, [config, session.code, session.participantId, star.hop, mode]);
   function begin(label: string) {
     if (
       lock.current ||
@@ -295,30 +284,35 @@ export function Journey({ config, session, data, hidden }: Props) {
           ? name(flight.fromId) + " → " + name(flight.toId)
           : find(star.ownerId)?.city.name;
   return (
-    <main className="journey">
-      <div className="journeyMeta">
-        <span>
-          <UsersRound />
-          {participants.length} · {circle.name}
-        </span>
-        <button onClick={invite} aria-label="Copy invitation link">
-          {copied ? <Check /> : <Link2 />}
-          {copied ? "Copied" : session.code}
-        </button>
-      </div>
-      <div aria-live="polite">
-        <h1>{title}</h1>
-        <p>{hint}</p>
-      </div>
-      <StarStage
-        hidden={hidden}
-        controller={engine}
-        star={star}
-        mode={mode}
-        disabled={busy || (mode === "holding" && !canPass)}
-        onThrow={pass}
-        onCatch={catchStar}
-      />
+    <main className={hidden ? "journey observing" : "journey"}>
+      {!hidden && (
+        <>
+          {" "}
+          <div className="journeyMeta">
+            <span>
+              <UsersRound />
+              {participants.length} · {circle.name}
+            </span>
+            <button onClick={invite} aria-label="Copy invitation link">
+              {copied ? <Check /> : <Link2 />}
+              {copied ? "Copied" : session.code}
+            </button>
+          </div>
+          <div aria-live="polite">
+            <h1>{title}</h1>
+            <p>{hint}</p>
+          </div>
+          <StarStage
+            hidden={hidden}
+            controller={engine}
+            star={star}
+            mode={mode}
+            disabled={busy || (mode === "holding" && !canPass)}
+            onThrow={pass}
+            onCatch={catchStar}
+          />
+        </>
+      )}
       <section className="handoff">
         <div role="status">
           {pending ||
@@ -333,24 +327,23 @@ export function Journey({ config, session, data, hidden }: Props) {
                 <audio controls src={received.url} preload="metadata" />
               </label>
             )}
-            <div className="people" role="group" aria-label="Pass to">
-              {[
-                ...participants
-                  .filter((p) => p.id !== me)
-                  .map((p) => ({ ...p, label: p.name })),
-                { id: "ANY", color: "#ffda94", label: "Anyone" },
-              ].map((p) => (
-                <button
-                  key={p.id}
-                  disabled={busy}
-                  aria-pressed={to === p.id}
-                  onClick={() => choose({ version: star.version, id: p.id })}
-                >
-                  <i style={{ background: p.color }} />
-                  {p.label}
-                </button>
-              ))}
-            </div>
+            <select
+              aria-label="Pass to"
+              value={to}
+              disabled={busy}
+              onChange={(e) =>
+                choose({ version: star.version, id: e.target.value })
+              }
+            >
+              {participants
+                .filter((p) => p.id !== me)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} · {p.city.name}
+                  </option>
+                ))}
+              <option value="ANY">Anyone</option>
+            </select>
             <div className="extras">
               {memory && (
                 <Memory
@@ -391,28 +384,6 @@ export function Journey({ config, session, data, hidden }: Props) {
             disabled={busy}
             onClick={recall}
           />
-        )}
-        {mode === "watching" && (
-          <div className="people">
-            {participants.map((p) => (
-              <span key={p.id}>
-                <i style={{ background: p.color }} />
-                {name(p.id)}
-              </span>
-            ))}
-          </div>
-        )}
-        {(mode === "watching" || mode === "outgoing") && (
-          <div className="hopTrail">
-            <small>
-              {star.hop} {star.hop === 1 ? "pass" : "passes"} so far
-            </small>
-            {hops.map((hop, i) => (
-              <span key={i}>
-                {name(hop.fromId)} → {name(hop.toId)}
-              </span>
-            ))}
-          </div>
         )}
       </section>
     </main>

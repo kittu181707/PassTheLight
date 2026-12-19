@@ -1,3 +1,4 @@
+import { sound } from "../../engine/audio";
 import { create } from "zustand";
 import { Envelope, type Snapshot } from "@ptl/shared";
 import {
@@ -11,6 +12,7 @@ import { forget, type Session } from "../session";
 import { channelPath } from "./channelPath";
 import { localState, reconcile } from "./reconcile";
 type State = {
+  pulses?: Record<string, number>;
   confirm?: (event: Envelope) => void;
   refresh?: () => Promise<void>;
   snapshot?: Snapshot;
@@ -30,6 +32,7 @@ export function enter(config: Config, session: Session) {
     again = false;
   let close: (() => void) | undefined, timer: number | undefined;
   const stop = new AbortController();
+  const heard = new Set<string>();
   let buffer: Envelope[] = [];
   useCircle.setState(
     { connection: "connecting", confirm: handle, refresh },
@@ -49,6 +52,22 @@ export function enter(config: Config, session: Session) {
     }
     const result = reconcile(s, e);
     if (result.state !== s) apply(result.state);
+    if (e.circle !== code) return;
+    if (
+      e.type === "star.thrown" &&
+      e.version >= s.star.version &&
+      !heard.has(e.data.transferId)
+    ) {
+      heard.add(e.data.transferId);
+      sound.jingle();
+    }
+    if (e.type === "ornament.added") {
+      const last = useCircle.getState().pulses ?? {};
+      if ((last[e.data.pid] ?? 0) < e.at) {
+        set({ pulses: { ...last, [e.data.pid]: e.at } });
+        sound.play("memory");
+      }
+    }
     if (result.refresh) void refresh();
   }
   async function refresh() {

@@ -54,7 +54,16 @@ export function useLighting(at?: number) {
   return { seconds, delta };
 }
 
-export function Fir({ data, lit }: { data?: Snapshot; lit: boolean }) {
+export function Fir({
+  data,
+  lit,
+  passive = false,
+}: {
+  data?: Snapshot;
+  lit: boolean;
+  passive?: boolean;
+}) {
+  const pulses = useCircle((s) => s.pulses);
   const base = useRef<HTMLCanvasElement>(null),
     bulbs = useRef<HTMLCanvasElement>(null);
   const anchor = useRef<HTMLDivElement>(null),
@@ -96,7 +105,9 @@ export function Fir({ data, lit }: { data?: Snapshot; lit: boolean }) {
           ))}
         </div>
       )}
-      <StarCanvas anchor={anchor} controller={controller} onReady={ready} />
+      {!passive && (
+        <StarCanvas anchor={anchor} controller={controller} onReady={ready} />
+      )}
       <div ref={anchor} className="topper" aria-hidden>
         ★
       </div>
@@ -117,9 +128,20 @@ export function Fir({ data, lit }: { data?: Snapshot; lit: boolean }) {
       {data?.participants.map((p, i) => {
         const item = data.ornaments.find((o) => o.pid === p.id);
         const [x, y] = spots[i]!;
+        if (!item) return null;
+        if (passive)
+          return (
+            <span
+              key={p.id + "-" + pulses?.[p.id]}
+              className="treeGem filled"
+              style={{ left: x + "%", top: y + "%", color: item.color }}
+            >
+              <i className="bauble" />
+            </span>
+          );
         return (
           <button
-            key={p.id}
+            key={p.id + "-" + pulses?.[p.id]}
             style={{
               left: x + "%",
               top: y + "%",

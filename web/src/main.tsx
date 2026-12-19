@@ -1,4 +1,5 @@
 import { MAX_PARTICIPANTS } from "@ptl/shared";
+import { deriveView } from "./phase";
 import { Ritual } from "./Ritual";
 import { lazy, Suspense } from "react";
 import { Volume2, VolumeX } from "lucide-react";
@@ -322,7 +323,7 @@ function Lobby() {
     config &&
     session &&
     data &&
-    (data.circle.startedAt !== undefined || data.circle.status === "lit")
+    deriveView(data, session.participantId, Date.now()) !== "lobby"
   )
     return (
       <Ritual
@@ -438,7 +439,7 @@ function Lobby() {
                     }}
                   >
                     {data.participants.length < 2
-                      ? "Waiting for a friend…"
+                      ? "Begin the journey"
                       : "Begin the journey"}
                     <ArrowRight />
                   </button>
@@ -645,8 +646,9 @@ function App() {
         <h1 id="help-title">How it works</h1>
         <ol>
           <li>
-            <strong>Gather your circle</strong>Invite up to seven friends or
-            family members with a link or code.
+            <strong>Gather your circle</strong>Invite up to{" "}
+            {MAX_PARTICIPANTS - 1} friends or family members with a link or
+            code.
           </li>
           <li>
             <strong>Pass the star</strong>Add a voice wish if you like, then
@@ -665,6 +667,7 @@ function App() {
     </ConfigContext.Provider>
   );
 }
+import "./stage.css";
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <App />

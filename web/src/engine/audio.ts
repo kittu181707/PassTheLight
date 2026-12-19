@@ -14,6 +14,16 @@ class StarSound {
     }
     if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => {});
   };
+  get unlocked() {
+    return this.ctx?.state === "running";
+  }
+  jingle() {
+    if (!this.unlocked || this.muted) return;
+    [1046.5, 1318.5, 1568, 2093].forEach((hz, i) => {
+      this.tone(hz, i * 0.145, 0.13, 0.58);
+      this.tone(hz * 2.013, i * 0.145 + 0.023, 0.04, 0.37);
+    });
+  }
   mute(value: boolean) {
     this.muted = value;
     if (this.master && this.ctx)

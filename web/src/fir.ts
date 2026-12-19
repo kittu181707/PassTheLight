@@ -1,15 +1,11 @@
 // The tree is drawn in a 600 × 700 portrait. Needles and snow are cached
 // on one canvas, so the countdown only needs to reveal the light layer.
-export const spots = [
-  [50, 27],
-  [36, 41],
-  [62, 45],
-  [47, 55],
-  [27, 66],
-  [69, 62],
-  [42, 78],
-  [73, 81],
-] as const;
+export const spots = Array.from({ length: 5 }, (_, r) =>
+  Array.from(
+    { length: r + 2 },
+    (_, i) => [50 + (i - (r + 1) / 2) * 16, 30 + r * 13] as const,
+  ),
+).flat();
 export function paintFir(
   base: HTMLCanvasElement,
   lights: HTMLCanvasElement,

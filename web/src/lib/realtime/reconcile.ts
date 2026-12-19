@@ -32,6 +32,17 @@ export function reconcile(
         },
         refresh: true,
       };
+    case "ornament.added":
+      return {
+        state: {
+          ...s,
+          ornaments: [
+            ...s.ornaments.filter((o) => o.pid !== e.data.pid),
+            e.data,
+          ],
+        },
+        refresh: true,
+      };
     case "star.thrown":
       return {
         state: {

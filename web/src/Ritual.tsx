@@ -5,7 +5,10 @@ import { Schedule, localDate } from "./Schedule";
 import { ApiFailure } from "./lib/api";
 import "./part3.css";
 import { useEffect, useRef, useState } from "react";
-import { TreePine, Star, QrCode, X } from "lucide-react";
+import { deriveView } from "./phase";
+import { Members } from "./Members";
+import { sound } from "./engine/audio";
+import { QrCode, X } from "lucide-react";
 import type { Snapshot } from "@ptl/shared";
 import { Journey } from "./Journey";
 import { Fir, useLighting } from "./Tree";
@@ -20,7 +23,15 @@ type Props = { data: Snapshot; session: Session; config: Config; qr: string };
 export function Ritual({ data, session, config, qr }: Props) {
   const { star, circle, participants } = data;
   const cast = useCast(data, config, session);
-  const [view, show] = useState(false);
+  const [silent, hint] = useState(!sound.unlocked);
+  useEffect(() => {
+    const unlock = () => {
+      sound.unlock();
+      hint(false);
+    };
+    window.addEventListener("click", unlock, { once: true });
+    return () => window.removeEventListener("click", unlock);
+  }, []);
   const [pending, setPending] = useState(false),
     [error, setError] = useState("");
   const map = useRef<HTMLDialogElement>(null);
@@ -36,13 +47,13 @@ export function Ritual({ data, session, config, qr }: Props) {
     !participants.find((p) => p.id === star.ownerId)?.isBot;
   const { seconds, delta } = useLighting(at);
   const lit = seconds === 0;
-  const tree = view || !!at;
-  const remaining = participants.filter((p) => !p.contributed);
+  const phase = deriveView(data, session.participantId, lit ? Infinity : -1);
+  const watching = phase === "stage";
+
   useEffect(() => {
     if (mode === "incoming") {
       pairing.current?.close();
       map.current?.close();
-      show(false);
     }
   }, [mode, star.version]);
   useEffect(() => {
@@ -80,13 +91,10 @@ export function Ritual({ data, session, config, qr }: Props) {
     }
   }
   return (
-    <div className="ritual">
+    <div className="ritual" data-phase={phase}>
       {circle.isDemo && (
         <section className="simulation">
-          <span>
-            Guided simulation: 3 friends are simulated.{" "}
-            {!at && "Scan the QR to add your own phone as a real participant."}
-          </span>
+          <span>3 simulated friends</span>
           {!at && (
             <button onClick={() => pairing.current?.showModal()}>
               <QrCode />
@@ -103,140 +111,77 @@ export function Ritual({ data, session, config, qr }: Props) {
           )}
         </section>
       )}
-      {!at && (
-        <nav aria-label="Circle view">
-          <button aria-pressed={!tree} onClick={() => show(false)}>
-            <Star />
-            {mode === "incoming" ? "Catch the star" : "Journey"}
-          </button>
-          <button aria-pressed={tree} onClick={() => show(true)}>
-            <TreePine />
-            {ready ? "Tree ready" : "Our tree"} ·{" "}
-            {participants.length - remaining.length}/{participants.length}
-          </button>
-          <button
-            aria-label="Journey globe"
-            onClick={() => {
-              setOpen(true);
-              map.current?.showModal();
-            }}
-          >
-            <Globe2 />
-            Globe
-          </button>
-        </nav>
-      )}
-      {!at && (
-        <div hidden={tree}>
-          {ready && isHost && (
-            <button className="readyLink" onClick={() => show(true)}>
-              Everyone’s here. Open the tree to start the countdown →
-            </button>
-          )}
+      {!at ? (
+        <div className={"playStage " + (watching ? "spectator" : "player")}>
+          <Fir data={data} lit={false} passive={!watching} />
           <Journey
-            hidden={tree}
+            hidden={watching}
             data={data}
             config={config}
             session={session}
           />
+          <Members data={data} />
+          <div className="stageActions">
+            {silent && !sound.muted && (
+              <button onClick={() => sound.unlock()}>Tap for sound</button>
+            )}
+            {isHost && ready && (
+              <>
+                <button
+                  className="primary"
+                  disabled={pending || connection === "offline"}
+                  onClick={() => light()}
+                >
+                  Light the tree
+                </button>
+                <Schedule
+                  disabled={pending || connection === "offline"}
+                  onSchedule={light}
+                />
+              </>
+            )}
+            {error && <p role="alert">{error}</p>}
+          </div>
         </div>
-      )}
-      {tree && (
+      ) : (
         <main className="treeView">
           <section>
             <div className="eyebrow">{circle.name}</div>
             <h1 aria-live="polite">
-              {lit
-                ? "Merry Christmas"
-                : at
-                  ? "All together now"
-                  : ready
-                    ? "Everyone’s here"
-                    : "Our Christmas tree"}
+              {lit ? "Merry Christmas" : "All together now"}
             </h1>
-            {at && seconds > 10 ? (
-              <>
-                <p>We’ll light the tree together</p>
-                <strong className="localTime">{localDate(at)}</strong>
-                <small>
-                  Shown in your time zone. Return here before the countdown.
-                </small>
-              </>
-            ) : at && !lit ? (
+            {seconds > 10 ? (
+              <strong className="localTime">{localDate(at)}</strong>
+            ) : !lit ? (
               <p className="countIn" role="status">
-                {seconds > 3
-                  ? "Gather around the tree…"
-                  : seconds > 0
-                    ? seconds
-                    : "Get ready…"}
+                {seconds > 0 && seconds <= 3 ? seconds : "Gather around…"}
               </p>
             ) : (
-              <p>
-                {lit
-                  ? "Different places. Same Christmas."
-                  : remaining.length
-                    ? "Still to hold the light · " +
-                      remaining.map((p) => p.name).join(", ")
-                    : !ready
-                      ? "Waiting for the star to land."
-                      : isHost
-                        ? "Start an eight-second countdown for everyone."
-                        : "Waiting for " + host?.name + " to light the tree."}
-              </p>
-            )}
-            {ready && isHost && !at && (
-              <button
-                className="primary"
-                disabled={pending || connection === "offline"}
-                onClick={() => light()}
-              >
-                {pending ? "Gathering everyone…" : "Light the tree"}
-                <TreePine />
-              </button>
-            )}
-            {ready && isHost && !at && (
-              <Schedule
-                disabled={pending || connection === "offline"}
-                onSchedule={light}
-              />
-            )}
-            {error && !at && <p role="alert">{error}</p>}
-            {!at && mode === "incoming" && (
-              <button className="primary" onClick={() => show(false)}>
-                Catch the star
-              </button>
-            )}
-            {at && (lit || seconds > 10) && (
-              <button
-                className="mapLink"
-                onClick={() => {
-                  setOpen(true);
-                  map.current?.showModal();
-                }}
-              >
-                <Globe2 />
-                See the journey
-              </button>
-            )}
-            {lit && (
               <>
-                <div className="greeting">✦</div>
-                <Keepsake
-                  config={config}
-                  session={session}
-                  host={isHost}
-                  title={circle.name}
-                />
+                <p>Different places. Same Christmas.</p>
+                <div className="ending">
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      setOpen(true);
+                      map.current?.showModal();
+                    }}
+                  >
+                    <Globe2 />
+                    See our route
+                  </button>
+                  <Keepsake
+                    config={config}
+                    session={session}
+                    host={isHost}
+                    title={circle.name}
+                  />
+                </div>
+                {new URLSearchParams(location.search).has("aws") && (
+                  <small>Lighting frame · +{delta} ms from target</small>
+                )}
               </>
             )}
-            {(!at || lit) && (
-              <small>Open a glass ornament to revisit its memory.</small>
-            )}
-            {at &&
-              delta !== undefined &&
-              new URLSearchParams(location.search).has("aws") && (
-                <small>Lighting frame · +{delta} ms from target</small>
-              )}
           </section>
           <Fir data={data} lit={lit} />
         </main>
