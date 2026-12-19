@@ -1,9 +1,17 @@
+import { remind } from "./lib/lighting";
 import { serveSite } from "./site";
 import { Health } from "@ptl/shared";
 import type { Input } from "./routes/circles";
 import { publish } from "./lib/events";
 import { circleRoute } from "./routes/circles";
-export async function handler(e: Input) {
+export async function handler(
+  e: Input,
+  context?: { invokedFunctionArn: string },
+) {
+  if (!e.requestContext) {
+    await remind(e);
+    return { statusCode: 204, body: "" };
+  }
   const path = e.rawPath,
     method = e.requestContext.http.method;
   const reply = (statusCode: number, body: object) => ({
@@ -19,7 +27,7 @@ export async function handler(e: Input) {
     path === "/circles" ||
     path.startsWith("/circles/")
   ) {
-    const { status, body } = await circleRoute(e);
+    const { status, body } = await circleRoute(e, context?.invokedFunctionArn);
     return reply(status, body);
   }
   if (method === "GET" && path === "/health")

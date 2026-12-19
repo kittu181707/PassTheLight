@@ -6,6 +6,13 @@ Direct dependencies and development tools. Fontsource supplies Cormorant Garamon
 | --------------------------------- | -------- | ---------- |
 | @aws-crypto/sha256-js             | 6.0.1    | Apache-2.0 |
 | @aws-sdk/client-dynamodb          | 3.1194.0 | Apache-2.0 |
+| @aws-sdk/client-scheduler         | 3.1194.0 | Apache-2.0 |
+| @mediapipe/tasks-vision           | 1.5.0    | Apache-2.0 |
+| d3-geo                            | 3.1.2    | ISC        |
+| @types/d3-geo                     | 3.1.1    | MIT        |
+| topojson-client                   | 3.1.0    | ISC        |
+| @types/topojson-client            | 3.1.5    | MIT        |
+| world-atlas                       | 2.0.2    | ISC        |
 | @aws-sdk/client-s3                | 3.1194.0 | Apache-2.0 |
 | @aws-sdk/credential-provider-node | 3.973.2  | Apache-2.0 |
 | @aws-sdk/lib-dynamodb             | 3.1194.0 | Apache-2.0 |
@@ -53,3 +60,5 @@ Direct dependencies and development tools. Fontsource supplies Cormorant Garamon
 | lucide-react                      | 1.94.0   | ISC        |
 
 City names and coordinates were selected from GeoNames via geonamescache 3.0.2 (MIT). [GeoNames](https://www.geonames.org/) data is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We normalized names, selected 150 cities and rounded coordinates.
+
+The globe uses [Natural Earth](https://www.naturalearthdata.com/) public domain land outlines through world-atlas. Camera mode downloads Google's [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) float16 model v1 on demand. The model is not redistributed in this repository.

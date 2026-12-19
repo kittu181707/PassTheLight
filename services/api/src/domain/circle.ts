@@ -152,10 +152,18 @@ export function transition(
   guard(participant, "invalid_session", 401);
   if (move.action === "light") {
     guard(me === meta.hostId, "host_only", 403);
-    guard(move.body.at === undefined, "scheduling_unavailable", 400);
+    const at = move.body.at;
+    if (at !== undefined) {
+      guard(
+        at >= now + 180000 && at < ttl * 1000 - 60000,
+        "invalid_light_time",
+        400,
+      );
+      meta.scheduledFor = at;
+    }
     guard(meta.readyAt && s.state === "held", "circle_not_ready");
     meta.status = "lit";
-    meta.lightAt = now + 8000;
+    meta.lightAt = at ?? now + 8000;
     events.push({
       ...base,
       type: "tree.countdown",
