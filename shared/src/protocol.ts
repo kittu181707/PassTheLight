@@ -14,10 +14,18 @@ const recipient = z.union([Id, z.literal("ANY")]);
 const edge = z.enum(["left", "right", "top", "bottom"]);
 const atServer = { serverNow: time };
 const url = z.url();
+const placeText = z
+  .string()
+  .max(80)
+  .regex(/^[^\p{Cc}<>]*$/u)
+  .trim();
+export const placeName = placeText.min(1);
 export const City = z.strictObject({
-  name: z.string().trim().min(1).max(80),
-  country: z.string().trim().min(1).max(80),
-  region: z.string().max(120).optional(),
+  name: placeName,
+  country: placeName,
+  region: placeText.optional(),
+  approximate: z.boolean().optional(),
+  nearest: placeName.optional(),
   lat: z.number().min(-90).max(90),
   lon: z.number().min(-180).max(180),
 });
