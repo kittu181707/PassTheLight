@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { Snapshot } from "@ptl/shared";
-import { paintFir, spots } from "./fir";
+import { spots } from "./fir";
+import { paintFirPlate } from "./firPlate";
 import { sound } from "./engine/audio";
 import { serverTime } from "./lib/api";
 import { StarCanvas } from "./StarCanvas";
@@ -87,7 +88,7 @@ export function Fir({
   useEffect(() => {
     if (countdown) dialog.current?.close();
   }, [countdown]);
-  useEffect(() => paintFir(base.current!, bulbs.current!), []);
+  useEffect(() => paintFirPlate(base.current!, bulbs.current!), []);
   useEffect(() => {
     engine?.setTier(data?.ornaments.length ?? 6);
     if (lit) engine?.illuminate();
