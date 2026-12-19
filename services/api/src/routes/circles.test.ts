@@ -20,7 +20,9 @@ const person = { name: "Ada", city: cities[0] };
 async function api(op: string, token = "", body: unknown = {}) {
   const request = {
     rawPath: op === "create" ? "/circles" : "/circles/" + code + "/" + op,
-    requestContext: { http: { method: op === "state" ? "GET" : "POST" } },
+    requestContext: {
+      http: { method: op === "state" || op === "journey" ? "GET" : "POST" },
+    },
     body: JSON.stringify(body),
     headers: { authorization: "Bearer " + token },
   };
@@ -36,9 +38,13 @@ beforeEach(async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   mocked.reset();
   rows.clear();
-  mocked.on(QueryCommand).callsFake(() => ({
+  mocked.on(QueryCommand).callsFake(({ ExpressionAttributeValues }) => ({
     Items: [...rows.values()]
-      .filter((r) => r.sk >= "META")
+      .filter((r) =>
+        ExpressionAttributeValues[":history"]
+          ? r.sk.startsWith("H#")
+          : r.sk >= "META",
+      )
       .sort((a, b) => a.sk.localeCompare(b.sk)),
   }));
   mocked.on(GetCommand).callsFake(({ Key }) => ({ Item: rows.get(Key.sk) }));
@@ -212,4 +218,14 @@ it("never includes private fields in published changes or logs", async () => {
   const logs = JSON.stringify(vi.mocked(console.info).mock.calls);
   expect(logs).not.toContain(host);
   expect(logs).not.toContain("Personal text");
+});
+
+it("preserves the recall clock and shares only public hop details", async () => {
+  const { transferId } = await toss();
+  expect((await api("state", guest)).star.thrownAt).toEqual(expect.any(Number));
+  await take(guest, transferId);
+  expect((await api("journey", host)).hops).toEqual([
+    { fromId: pid(host), toId: pid(guest), at: expect.any(Number) },
+  ]);
+  expect((await api("journey")).status).toBe(401);
 });

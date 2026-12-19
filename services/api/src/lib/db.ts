@@ -200,3 +200,25 @@ export function contention(error: unknown) {
     )
   );
 }
+
+export async function journey(room: Room) {
+  const hops = [];
+  let cursor: Record<string, unknown> | undefined;
+  do {
+    const page = await db.send(
+      new QueryCommand({
+        TableName: table(),
+        KeyConditionExpression: "pk = :pk AND begins_with(sk, :history)",
+        ExpressionAttributeValues: { ":pk": room.meta.pk, ":history": "H#" },
+        ConsistentRead: true,
+        ExclusiveStartKey: cursor,
+      }),
+    );
+    for (const row of page.Items ?? []) {
+      const { fromId, toId, at } = HistoryItem.parse(row);
+      hops.push({ fromId, toId, at });
+    }
+    cursor = page.LastEvaluatedKey;
+  } while (cursor);
+  return hops;
+}

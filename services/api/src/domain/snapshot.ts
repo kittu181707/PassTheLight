@@ -24,6 +24,7 @@ export async function snapshot(room: Room) {
           fromId: s.fromId,
           toId: s.toId,
           spin: s.spin,
+          thrownAt: s.thrownAt,
           edge: s.edge,
           hasVoice: s.hasVoice,
         }),

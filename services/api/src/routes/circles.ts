@@ -24,6 +24,7 @@ import {
   read,
   contention,
   lastCatch,
+  journey,
 } from "../lib/db";
 import { upload, validMedia, signed } from "../lib/media";
 import { publish } from "../lib/events";
@@ -109,7 +110,7 @@ export async function circleRoute(e: Input) {
       !match ||
       !Id.safeParse(match[1]).success ||
       !(method === "GET"
-        ? match[2] === "state"
+        ? match[2] === "state" || match[2] === "journey"
         : method === "POST" && allowed.includes(match[2]!))
     )
       throw new Problem(404, "unknown_route");
@@ -118,7 +119,7 @@ export async function circleRoute(e: Input) {
     const identity = route === "join" ? session() : undefined;
     const action = route as Move["action"];
     const move =
-      route === "state" || route === "uploads"
+      route === "state" || route === "journey" || route === "uploads"
         ? undefined
         : ({ action, body: parse(action, e) } as Move);
     const tid = crypto.randomUUID();
@@ -132,6 +133,7 @@ export async function circleRoute(e: Input) {
         if (!pid) throw new Problem(401, "invalid_session");
         me = pid;
       }
+      if (route === "journey") return ok({ hops: await journey(room) });
       if (route === "state") return ok(await snapshot(room));
       if (route === "uploads") {
         if (room.meta.status === "lit")

@@ -69,7 +69,12 @@ export const Star = z
       state: z.literal("held"),
       lastTransferId: str.optional(),
     }),
-    z.strictObject({ ...base, state: z.literal("in_flight"), ...flight }),
+    z.strictObject({
+      ...base,
+      state: z.literal("in_flight"),
+      thrownAt: time.optional(),
+      ...flight,
+    }),
   ])
   .refine(
     (s) =>
