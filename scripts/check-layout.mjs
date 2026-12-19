@@ -461,6 +461,13 @@ async function check(width, height, scale = 1, zoom = 1) {
         );
         await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
       }
+      if (phase === "guest-ready") {
+        await p.locator(".browseGems").tap();
+        const memory = p.locator(".displayMemory[open]");
+        await memory.locator("select").tap({ trial: true });
+        await memory.locator(".close").tap();
+        await memory.waitFor({ state: "hidden" });
+      }
       // Capture trusted taps without letting the fixture navigate or invoke live actions.
       if (capture) {
         const current = await p.evaluate(inspect);

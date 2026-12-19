@@ -243,6 +243,9 @@
   height: 0;
   color: transparent;
 }
+.displayMemory {
+  pointer-events: auto;
+}
 .displayMemory select {
   background: #112641;
   max-width: 70%;
