@@ -1,4 +1,3 @@
-import { Palm, HandButton } from "./Palm";
 import {
   useEffect,
   useRef,
@@ -33,7 +32,6 @@ export function StarStage({
   onThrow,
   onCatch,
 }: Props) {
-  const [camera, enable] = useState(false);
   const [engine, setEngine] = useState<StarEngine>();
   const pointer = useRef<{
     id: number;
@@ -49,10 +47,6 @@ export function StarStage({
   const spin = star.state === "in_flight" ? star.spin : undefined;
   const last = useRef<string>("");
   const active = mode === "holding" || mode === "incoming";
-  const available = !!engine && active && !disabled && !hidden;
-  useEffect(() => {
-    enable(false);
-  }, [available, version]);
   useEffect(() => {
     if (!engine)
       return () => {
@@ -77,14 +71,14 @@ export function StarStage({
     if (mode === "holding") engine?.reset();
   }
   function down(e: PointerEvent<HTMLDivElement>) {
-    if (!active || disabled || !e.isPrimary || e.button !== 0) return;
+    if (hidden || !active || disabled || !e.isPrimary || e.button !== 0) return;
     const p = point(e),
       starPos = engine?.position;
     const near =
       !starPos ||
       Math.hypot(p.x - starPos.x, p.y - starPos.y) < starPos.radius * 1.45 + 16;
     if (!near && mode === "holding") return;
-    enable(false);
+
     e.currentTarget.setPointerCapture(e.pointerId);
     pointer.current = { id: e.pointerId, ...p, vx: 0, vy: 0 };
     if (mode === "holding") {
@@ -153,18 +147,6 @@ export function StarStage({
         if (pointer.current) cancel();
       }}
     >
-      {available &&
-        (camera ? (
-          <Palm
-            engine={controller}
-            incoming={mode === "incoming"}
-            onThrow={onThrow}
-            onCatch={onCatch}
-            stop={() => enable(false)}
-          />
-        ) : (
-          <HandButton start={() => enable(true)} />
-        ))}
       <StarCanvas controller={controller} onReady={setEngine} />
       {active ? (
         <span className="flatStar" aria-hidden>

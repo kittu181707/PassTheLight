@@ -15,7 +15,6 @@ Direct dependencies and development tools. Fontsource supplies Cormorant Garamon
 | @fontsource/noto-sans-tamil               | 5.3.1    | OFL-1.1    |
 | @fontsource/noto-sans-bengali             | 5.3.1    | OFL-1.1    |
 | @aws-sdk/client-scheduler                 | 3.1194.0 | Apache-2.0 |
-| @mediapipe/tasks-vision                   | 1.5.0    | Apache-2.0 |
 | d3-geo                                    | 3.1.2    | ISC        |
 | @types/d3-geo                             | 3.1.1    | MIT        |
 | topojson-client                           | 3.1.0    | ISC        |
@@ -69,6 +68,6 @@ Direct dependencies and development tools. Fontsource supplies Cormorant Garamon
 
 [GeoNames](https://download.geonames.org/export/dump/) populated places, countries and administrative regions, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Rounded coordinates, normalized Tenali and sorted by population. Layout tests use playwright-core (Apache-2.0). Archive extraction uses fflate 0.8.4 (MIT).
 
-The globe uses [Natural Earth](https://www.naturalearthdata.com/) public domain land outlines through world-atlas. Camera mode downloads Google's [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) float16 model v1 on demand. The model is not redistributed in this repository.
+The globe uses [Natural Earth](https://www.naturalearthdata.com/) public domain land outlines through world-atlas.
 
 The private film layer packages the Linux [FFmpeg](https://ffmpeg.org/) 9.0.2 executable from [imageio-ffmpeg 0.8.2](https://pypi.org/project/imageio-ffmpeg/0.8.2/). The wrapper is BSD-2-Clause. The bundled encoder is a GPL-enabled version 3 build with libx264. Native binaries are downloaded at build time and are not committed to this repository. The project generates its own score, star, snow, glass and village.

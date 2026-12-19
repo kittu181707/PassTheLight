@@ -60,9 +60,3 @@
 .lab canvas[data-failed] ~ section .fallback {
   display: block;
 }
-
-.lab .handStart,
-.lab .handControls {
-  top: clamp(88px, 12svh, 130px);
-  bottom: auto;
-}

@@ -3,10 +3,7 @@
 }
 .ritual .mapLink,
 .mapControls,
-.schedule summary,
-.handControls,
-.handControls button,
-.handStart {
+.schedule summary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -76,59 +73,4 @@ dialog.mapDialog {
 }
 .mapControls button {
   padding: 8px;
-}
-.handStart,
-.handControls {
-  position: absolute;
-  bottom: 4px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: 95%;
-  width: max-content;
-  padding: 9px 15px;
-  border-radius: 22px;
-  border: 1px solid #fff3;
-  background: #09172cdd;
-  font-size: 13px;
-  color: #ffe6b0;
-  z-index: 1;
-}
-.handControls button {
-  flex-shrink: 0;
-  color: white;
-}
-.handStart:hover {
-  background: #213c58;
-}
-.palmFeed {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-  transform: scaleX(-1);
-  z-index: -2;
-  opacity: 0.9;
-}
-.starStage:has(.palmFeed) {
-  min-height: clamp(275px, 42svh, 520px);
-}
-@media (max-width: 510px) {
-  .ritual nav button {
-    font-size: 12px;
-    gap: 5px;
-    padding: 8px 10px;
-  }
-  .ritual nav svg {
-    width: 15px;
-  }
-  .handControls {
-    font-size: 12px;
-  }
-}
-@media (max-width: 390px) {
-  .ritual nav button svg {
-    display: none;
-  }
 }

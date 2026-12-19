@@ -19,12 +19,6 @@ Christmas is closer than you think. When the people you love are in different ci
 3. Flick the star or use Throw. On the receiving phone, hold, swipe or press Catch. Every first catch adds a new ornament.
 4. Open Our tree. Once everyone has held the star and it has landed, the host can start an eight-second countdown. Tap an ornament to revisit its memory.
 
-### Use your hand
-
-Choose a recipient and select **Use camera** on HTTPS or localhost. Hold an open palm in view until the star follows it. Sweep quickly to send. On the receiving device, hold an open palm still to catch. You can switch back to touch or use the buttons. The disconnected development route `/lab` also supports camera throws.
-
-Camera mode loads the MediaPipe runtime from the site and a hand model from Google Storage when requested. The browser runs inference locally. The app does not send camera frames or landmarks to the server. It sends the same edge and spin as a touch throw. Stop camera or switch tabs to end capture. Optional voice notes and selected photos are separate uploads.
-
 ### Follow the light
 
 Open **Globe** to rotate the Earth by dragging or using the arrow keys. Step through the completed passes, replay an arc and compare distances. Locations come from chosen cities. No device location is requested.
