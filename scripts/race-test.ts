@@ -175,6 +175,12 @@ async function run() {
         history.Items?.[0]?.transferId?.S === transferId &&
         history.Items?.[0]?.toId?.S === winner.participantId,
     );
+    for (let i = 0; i < 50 && !seen.some((e) => e.type === "star.caught"); i++)
+      await pause(100);
+    console.log(
+      "Received events",
+      seen.map((e) => e.type + ("version" in e ? " v" + e.version : "")),
+    );
     const star = seen.filter(
       (e) => e.type === "star.thrown" || e.type === "star.caught",
     );
