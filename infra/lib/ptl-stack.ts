@@ -1,5 +1,9 @@
 import {
   Stack,
+  ArnFormat,
+  Size,
+  aws_stepfunctions as sfn,
+  aws_stepfunctions_tasks as tasks,
   CfnOutput,
   Duration,
   Expiration,
@@ -89,6 +93,57 @@ export function onSubscribe(ctx) {
         STAGE: this.node.tryGetContext("stage") === "dev" ? "dev" : "prod",
       },
     });
+    const layer = new lambda.LayerVersion(this, "FilmTools", {
+      code: lambda.Code.fromAsset(resolve("../services/api/dist/film-layer")),
+      compatibleArchitectures: [lambda.Architecture.X86_64],
+      compatibleRuntimes: [lambda.Runtime.NODEJS_24_X],
+    });
+    const renderer = new NodejsFunction(this, "FilmRenderer", {
+      entry: resolve("../services/api/src/film/render.ts"),
+      runtime: lambda.Runtime.NODEJS_24_X,
+      architecture: lambda.Architecture.X86_64,
+      layers: [layer],
+      memorySize: 6144,
+      ephemeralStorageSize: Size.mebibytes(1536),
+      timeout: Duration.minutes(6),
+      bundling: {
+        minify: true,
+        bundleAwsSDK: true,
+        externalModules: ["@napi-rs/canvas"],
+      },
+      environment: {
+        TABLE_NAME: table.tableName,
+        MEDIA_BUCKET: media.bucketName,
+      },
+    });
+    table.grantReadData(renderer);
+    media.grantRead(renderer, "c/*");
+    media.grantPut(renderer, "reels/*");
+    const task = new tasks.LambdaInvoke(this, "Make keepsake", {
+      lambdaFunction: renderer,
+      payloadResponseOnly: true,
+      retryOnServiceExceptions: false,
+    });
+    const machine = new sfn.StateMachine(this, "FilmWorkflow", {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+      timeout: Duration.minutes(7),
+      stateMachineType: sfn.StateMachineType.STANDARD,
+    });
+    machine.grantStartExecution(fn);
+    fn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["states:DescribeExecution"],
+        resources: [
+          this.formatArn({
+            service: "states",
+            resource: "execution",
+            resourceName: machine.stateMachineName + ":*",
+            arnFormat: ArnFormat.COLON_RESOURCE_NAME,
+          }),
+        ],
+      }),
+    );
+    fn.addEnvironment("FILM_MACHINE", machine.stateMachineArn);
     const group = new scheduler.CfnScheduleGroup(this, "LightingGroup");
     const role = new iam.Role(this, "LightingInvoker", {
       assumedBy: new iam.ServicePrincipal("scheduler.amazonaws.com", {

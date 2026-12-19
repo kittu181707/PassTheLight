@@ -71,3 +71,18 @@ export async function signed(key?: string) {
     { expiresIn: 3600 },
   );
 }
+
+export function filmLink(Key: string, download: boolean) {
+  return getSignedUrl(
+    client,
+    new GetObjectCommand({
+      Bucket: bucket(),
+      Key,
+      ResponseContentType: "video/mp4",
+      ResponseContentDisposition:
+        (download ? "attachment" : "inline") +
+        '; filename="Pass-the-Light.mp4"',
+    }),
+    { expiresIn: 900 },
+  );
+}

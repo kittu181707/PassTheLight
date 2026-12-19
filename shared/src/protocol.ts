@@ -174,7 +174,14 @@ const upload = z.discriminatedUnion("kind", [
 const response = <T extends z.ZodRawShape>(shape: T) =>
   z.strictObject({ ...shape, ...atServer });
 // Route names represent the operation. The circle code is a path parameter.
+const filmState = response({
+  status: z.enum(["idle", "rendering", "ready", "failed", "exhausted"]),
+  url: url.optional(),
+  download: url.optional(),
+});
 export const routes = {
+  film: [empty, filmState],
+  render: [z.strictObject({ confirmed: z.literal(true) }), filmState],
   time: [empty, response({})],
   create: [
     join.extend({ circleName: name.optional() }),

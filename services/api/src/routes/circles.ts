@@ -1,3 +1,4 @@
+import { film } from "../lib/film";
 import { scheduleReminder } from "../lib/lighting";
 import { setTimeout as delay } from "node:timers/promises";
 import type { APIGatewayProxyEventV2 } from "aws-lambda";
@@ -43,6 +44,7 @@ const allowed = [
   "uploads",
   "ornaments",
   "light",
+  "render",
 ];
 function parse<K extends Operation>(key: K, e: Input): RequestBody<K> {
   if ((e.body?.length ?? 0) > 8192) throw new Problem(413, "body_too_large");
@@ -140,7 +142,7 @@ export async function circleRoute(e: Input, arn?: string) {
       !match ||
       !Id.safeParse(match[1]).success ||
       !(method === "GET"
-        ? match[2] === "state" || match[2] === "journey"
+        ? match[2] === "state" || match[2] === "journey" || match[2] === "film"
         : method === "POST" && allowed.includes(match[2]!))
     )
       throw new Problem(404, "unknown_route");
@@ -149,7 +151,11 @@ export async function circleRoute(e: Input, arn?: string) {
     const identity = route === "join" ? session() : undefined;
     const action = route as Move["action"];
     const move =
-      route === "state" || route === "journey" || route === "uploads"
+      route === "film" ||
+      route === "render" ||
+      route === "state" ||
+      route === "journey" ||
+      route === "uploads"
         ? undefined
         : ({ action, body: parse(action, e) } as Move);
     const tid = crypto.randomUUID();
@@ -162,6 +168,10 @@ export async function circleRoute(e: Input, arn?: string) {
         );
         if (!pid) throw new Problem(401, "invalid_session");
         me = pid;
+      }
+      if (route === "render" || route === "film") {
+        if (route === "render") parse("render", e);
+        return ok(await film(room, me, route === "render"));
       }
       if (route === "journey") return ok({ hops: await journey(room) });
       if (route === "state") return ok(await snapshot(room));

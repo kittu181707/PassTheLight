@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prebuild": "node ../scripts/film-layer.mjs",
+    "predeploy": "node ../scripts/film-layer.mjs",
     "build": "cdk synth --quiet --no-lookups --no-version-reporting",
     "deploy": "cdk deploy --require-approval never --no-version-reporting"
   },
