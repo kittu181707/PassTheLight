@@ -442,12 +442,14 @@ html[data-compact] .ritual .roster[data-dense="true"] small {
   display: none;
 }
 
-html[data-compact] .lobbyGrid ul[data-dense="true"] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-html[data-compact] .lobbyGrid li span small {
-  display: none;
-}
-html[data-compact] .lobbyGrid li {
-  min-height: 29px;
+@media (min-height: 501px) {
+  html[data-compact] .lobbyGrid ul[data-dense="true"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-compact] .lobbyGrid li span small {
+    display: none;
+  }
+  html[data-compact] .lobbyGrid li {
+    min-height: 29px;
+  }
 }
