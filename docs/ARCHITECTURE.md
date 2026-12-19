@@ -30,3 +30,13 @@ The subscription handler rejects wildcard channel paths. Circle codes are still 
 The host confirms a UTC instant through the existing authenticated light endpoint. The service checks host identity, readiness, flight state and expiry. For future times it creates a one-time EventBridge Scheduler invocation 90 seconds before the target, then conditionally commits the frozen circle and absolute lighting time. A failed scheduler request leaves the circle open. A losing transaction may leave a redundant one-time reminder, which checks the committed time before publishing and is automatically deleted after invocation.
 
 The invocation role is scoped to the lighting group and API Lambda. The API can create prefixed schedules in that group and pass that role to Scheduler. The browser has no scheduling credentials. The Lambda checks the saved time and repeats the same countdown event. Clients use the committed target, corrected by the estimated server clock offset. [EventBridge schedule precision](https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html) is one minute, so delivery time cannot drive the final frame.
+
+## Private keepsake
+
+GET /circles/{code}/film authenticates a circle member. POST /circles/{code}/render also requires the host, confirmed agreement and a committed lighting time in the past. The API checks up to three deterministic Standard workflow execution names based on circle code, creation timestamp and attempt number. Concurrent requests use the same name and input. Only a failed execution permits another attempt. No token, raw wish, photo or signed URL is put in workflow input.
+
+A dedicated x86-64 Lambda with 6144 MB memory, 1536 MB temporary storage and a six-minute timeout reads the frozen circle and its ordered history. The renderer reads only participant media in the circle, decodes bounded JPEG and audio inputs, draws 24 frames per second and streams raw RGBA to FFmpeg with the stereo score. Music recedes during speech. The renderer writes a single fast-start MP4 under reels/ and removes its temporary working directory. The workflow has a seven-minute timeout.
+
+The bucket remains private. The API signs playback and attachment requests separately for 15 minutes only after success. Clients can request new links until circle expiry. The bucket lifecycle applies to films. The host controls when billable rendering begins.
+
+The infra workspace prebuild and predeploy scripts assemble the layer under services/api/dist. The layer contains the native Linux canvas binding, FFmpeg and typefaces, independent of the computer used to deploy. The main API and the browser do not load the encoder.

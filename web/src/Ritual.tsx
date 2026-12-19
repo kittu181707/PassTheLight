@@ -1,3 +1,4 @@
+import { Keepsake } from "./Keepsake";
 import { lazy, Suspense } from "react";
 import { Globe2 } from "lucide-react";
 import { Schedule, localDate } from "./Schedule";
@@ -217,7 +218,17 @@ export function Ritual({ data, session, config, qr }: Props) {
                 See the journey
               </button>
             )}
-            {lit && <div className="greeting">✦</div>}
+            {lit && (
+              <>
+                <div className="greeting">✦</div>
+                <Keepsake
+                  config={config}
+                  session={session}
+                  host={isHost}
+                  title={circle.name}
+                />
+              </>
+            )}
             {(!at || lit) && (
               <small>Open a glass ornament to revisit its memory.</small>
             )}

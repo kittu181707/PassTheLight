@@ -25,13 +25,21 @@ Open **Globe** to rotate the Earth by dragging or using the arrow keys. Step thr
 
 Once everyone has held the star and it has landed, the host can light the tree immediately or choose **Schedule for later**. Select a local time at least three minutes ahead and more than a minute before the circle expires. Check the displayed time and zone before confirming. The decision is final and closes invitations, handoffs and edits. Each guest sees the time in their own zone. Keep the circle open or return to it before that time. The reminder updates connected sessions and does not send push notifications.
 
+### Take the film home
+
+After the lights come on, open **Christmas keepsake**. The host should ask everyone first, confirm their agreement, then select **Create our film**. The film includes names, selected cities, written wishes, the saved photo and voice on each ornament, and the path of the star. It uses no live camera footage. On journeys longer than 14 passes the film groups repeated trips into the trail while keeping first arrivals and the last handoff.
+
+Return on the same device to watch or download the 720p MP4 while the circle is active. Download it before the circle expires seven days after creation. Anyone with a signed link can use it for 15 minutes. A downloaded copy can be kept or shared independently. Keep it private.
+
+The renderer is started on demand. AWS Step Functions calls a dedicated Lambda that draws the scenes, synthesizes a stereo score and uses FFmpeg to encode the private S3 object. See [Part 4](docs/reports/P8.md) and the [architecture notes](docs/ARCHITECTURE.md).
+
 ### Try it solo
 
 On a connected deployment choose Experience a demo. Enter your name and city, then throw to Amma. Three labeled simulated friends catch, leave wishes and pass the star using the real API. Keep this tab open. Pair phone shows a QR for another participant. The simulated participants use real AWS resources. Demo credentials stay in memory and session storage in the originating tab.
 
 See the [short writeup and recording script](docs/WALKTHROUGH.md).
 
-The P2 backend is live in Mumbai. The deployed page still shows the title. The frontend and L1 through L3 features are in source. The combined deployment and device checks are pending.
+The P2 backend is live in Mumbai. The deployed page still shows the title. The frontend and L1 through L4 features are in source. The combined deployment and device checks are pending.
 
 ## AWS architecture
 
@@ -49,6 +57,8 @@ npm run dev
 Open the URL printed by Vite. Use `npm run dev:https` on a trusted local network for HTTPS testing with a self-signed certificate.
 
 Run `npm run typecheck`, `npm test`, `npm run lint` and `npm run build` for local verification. Build bundles the API, synthesizes CDK locally and compiles the web app. It does not deploy.
+
+The infrastructure build and deployment automatically prepare the Linux film layer. First use needs access to the npm registry and files.pythonhosted.org. The verified archives are cached in services/api/dist/cache.
 
 Run `npm run doctor` with an authenticated AWS CLI profile to check STS identity and CDK support. Set AWS_PROFILE to select a named profile. The default region is ap-south-1.
 

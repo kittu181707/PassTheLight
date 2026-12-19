@@ -41,3 +41,11 @@ During the local block, open /lab on the disconnected dev server. Check all four
 - With two devices, try an open palm catch, then a touch return. Confirm one ownership transition per throw, and verify the controls remain usable without a camera. Check mobile Safari, Android Chrome and desktop.
 - Compare globe routes to the authenticated journey. Check repeated cities, an ocean crossing, drag, arrow keys, replay, reduced motion, and a pass arriving while viewing the globe.
 - During the live block, start a separate ready circle early enough for a scheduled lighting at least five minutes later. Check non-host denial, times in the past and beyond expiry, a final confirmation from the host, and local display in two time zones. Verify one schedule, the advance AppSync reminder and automatic schedule deletion. Confirm a refresh preserves the target and late clients show the lit tree. Compare actual frames across devices. Confirm immediate lighting still works in another circle.
+
+### Part 4 · Private film
+
+- Run the queued storyboard and access cases with the local suite. Before using AWS, review film-layer size, Lambda quotas and expected render charges.
+- Use consenting test participants and staged media. Check pre-lighting and non-host denial, missing agreement and repeated clicks. Confirm there is only one execution and that state input excludes tokens and media.
+- Time a representative render from request to download readiness. Target roughly two minutes. Record Lambda duration, memory and errors. Confirm failure leaves the tree usable. Reopen the same circle while rendering.
+- Review the opening, passes, glass ornaments, full portraits, long names, supported scripts, voice waveform and lighting sequence. Check the mix using headphones. Include silent holders, a 30-second wish, WebM Opus, Safari MP4, repeated cities, portrait and landscape photos. Check for missing glyphs and clipped speech.
+- Verify H.264/AAC playback, seeking and MP4 downloads in phone and desktop browsers. Verify anonymous S3 denial, expired links, new links, and a different circle’s isolation. Keep signed links, personal media and credentials out of recordings.

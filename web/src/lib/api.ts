@@ -109,7 +109,7 @@ export async function request<K extends Operation>(
           Id.parse(options.session?.code ?? options.code) +
           "/" +
           op;
-  const get = ["time", "state", "journey"].includes(op);
+  const get = ["time", "state", "journey", "film"].includes(op);
   const start = Date.now();
   const response = await fetch(config.apiUrl + path, {
     method: get ? "GET" : "POST",

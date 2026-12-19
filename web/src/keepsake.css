@@ -1,0 +1,97 @@
+.filmTicket {
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+  gap: 18px;
+  border: 1px solid #fedb8e99;
+  padding: 15px 26px;
+  border-radius: 18px;
+  background: linear-gradient(125deg, #243955ee, #071329f0);
+  box-shadow:
+    0 8px 25px #01081f52,
+    inset 0 0 24px #fff2b108;
+}
+.filmTicket > svg {
+  width: 30px;
+  height: 30px;
+  color: var(--gold);
+}
+.filmTicket strong {
+  font: 600 25px/1.05 var(--serif);
+  color: #fff0cd;
+}
+.treeView .filmTicket small {
+  font-size: 12px;
+  margin: 5px 0 0;
+}
+.filmTicket:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 26px #ffcf7733;
+}
+dialog.cinema {
+  width: min(94vw, 820px);
+  text-align: center;
+  padding: 42px 24px 28px;
+  overflow-wrap: anywhere;
+  background: radial-gradient(ellipse at 50% -10%, #274668, #081529 73%);
+}
+.cinema h1 {
+  font-size: clamp(34px, 6vw, 56px);
+}
+.cinema h2 {
+  justify-content: center;
+  color: var(--gold);
+  font: 600 32px var(--serif);
+}
+.cinema video {
+  width: 100%;
+  max-height: 52svh;
+  aspect-ratio: 16/9;
+  background: #010617;
+  border-radius: 10px;
+  margin: 24px auto 12px;
+}
+.cinema .primary {
+  width: fit-content;
+  margin: 20px auto;
+  display: flex;
+}
+.cinema p {
+  font:
+    400 15px/1.6 Inter,
+    sans-serif;
+  max-width: 52ch;
+  margin: 14px auto;
+  color: #cbd9ea;
+}
+.cinema .filmConsent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+  font:
+    400 14px/1.55 Inter,
+    sans-serif;
+  max-width: 56ch;
+  margin: 22px auto;
+}
+.filmConsent input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold);
+}
+.filmShine {
+  font-size: 68px;
+  color: var(--gold);
+  text-shadow: 0 0 38px #ffb334;
+  animation: breathe 2s ease-in-out infinite;
+}
+.refreshFilm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--gold);
+  padding: 10px;
+}
