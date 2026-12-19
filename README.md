@@ -4,7 +4,7 @@ Christmas is closer than you think. When the people you love are in different ci
 
 **Different places. Same Christmas.**
 
-[Open Pass the Light](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/) · [Try the guided demo](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/demo) · [Deployment checks](docs/reports/P9.md)
+[Open Pass the Light](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/) · [Try the guided demo](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/demo) · [Deployment checks](docs/reports/P10.md)
 
 ## How it works
 
@@ -83,4 +83,4 @@ See [AI tools](docs/AI_TOOLS.md) and [third-party credits](CREDITS.md).
 
 ## Limitations
 
-The local preview includes the winter homepage and invitation forms. Circle connections are disabled by default in development. The lobby requires a connected session. Try the interactive star at `/lab` in development. Handoffs and optional voice wishes require a connected circle. Preview the lighting locally at `/lab/tree`. The preview uses decorative ornaments. The guided demo requires AWS. See the [Part 2 report](docs/reports/P6.md) and [combined testing plan](docs/TESTING.md). Treat invitation codes as private. Anyone with the code can listen to circle events, including names, cities and written wishes. Signed media links require an authenticated snapshot and expire after an hour. See the [P2 report](docs/reports/P2.md) and [cleanup checklist](docs/CLEANUP.md).
+The local preview includes the winter homepage and invitation forms. Circle connections are disabled by default in development. The lobby requires a connected session. Try the interactive star at `/lab` in development. Handoffs and optional voice wishes require a connected circle. Preview the lighting locally at `/lab/tree`. The preview uses decorative ornaments. The guided demo requires AWS. See the [Part 2 report](docs/reports/P6.md) and [combined testing plan](docs/TESTING.md). Treat invitation codes as private. Anyone with the code can listen to circle events, including names, cities and written wishes. Signed ornament media links require an authenticated snapshot and expire after an hour. Film links expire after 15 minutes. See the [P2 report](docs/reports/P2.md) and [cleanup checklist](docs/CLEANUP.md).
