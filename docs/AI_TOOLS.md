@@ -4,3 +4,4 @@
 - OpenAI Codex helped refine the experience, reconciled the specification with the planning decisions, implemented the P0 workspaces and contracts, and ran the local checks.
 - OpenAI Codex implemented the P1 infrastructure, HTTPS fallback, API and smoke tests and verified them against AWS.
 - OpenAI Codex implemented and tested P2, including DynamoDB transitions, signed media, AppSync events and live race verification.
+- OpenAI Codex implemented the P3 interface, original canvas illustration, session management, event reconciliation, diagnostics and deferred test cases.

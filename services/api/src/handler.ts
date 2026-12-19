@@ -47,7 +47,7 @@ export async function handler(e: Input) {
   if (
     method === "GET" &&
     process.env.SITE_BUCKET &&
-    /^\/(?:$|assets\/|config\.json$|join\/|c\/|demo$)/.test(path)
+    /^\/(?:$|assets\/|config\.json$|create$|join(?:\/|$)|c\/|demo$)/.test(path)
   )
     return serveSite(path);
   return reply(404, { error: { code: "not_found", message: "Unknown route" } });

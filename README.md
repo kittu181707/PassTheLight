@@ -8,7 +8,7 @@ Christmas is closer than you think. When the people you love are in different ci
 
 The planned experience lets one person flick a star off their screen and another catch it with an optional voice wish. Each person gets an ornament. The host can bring the group together for a synchronized tree lighting.
 
-The P2 backend is live in Mumbai. The browser currently shows the title only.
+The P2 backend is live in Mumbai. The deployed page still shows the title. The P3 frontend is available locally.
 
 ## AWS architecture
 
@@ -45,4 +45,4 @@ See [AI tools](docs/AI_TOOLS.md) and [third-party credits](CREDITS.md).
 
 ## Limitations
 
-The site is a placeholder. Use the API for now. Treat invitation codes as private. Anyone with the code can listen to circle events, including names, cities and written wishes. Signed media links require an authenticated snapshot and expire after an hour. See the [P2 report](docs/reports/P2.md) and [cleanup checklist](docs/CLEANUP.md).
+The local preview includes the winter homepage and invitation forms. Circle connections are disabled by default in development. The lobby requires a connected session. The interactive star and guided demo are planned. See the [P3 report](docs/reports/P3.md) and [combined testing plan](docs/TESTING.md). Treat invitation codes as private. Anyone with the code can listen to circle events, including names, cities and written wishes. Signed media links require an authenticated snapshot and expire after an hour. See the [P2 report](docs/reports/P2.md) and [cleanup checklist](docs/CLEANUP.md).
