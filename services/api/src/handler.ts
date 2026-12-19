@@ -14,7 +14,11 @@ export async function handler(e: Input) {
     },
     body: JSON.stringify({ ...body, serverNow: Date.now() }),
   });
-  if (path === "/circles" || path.startsWith("/circles/")) {
+  if (
+    (method === "POST" && path === "/demo") ||
+    path === "/circles" ||
+    path.startsWith("/circles/")
+  ) {
     const { status, body } = await circleRoute(e);
     return reply(status, body);
   }

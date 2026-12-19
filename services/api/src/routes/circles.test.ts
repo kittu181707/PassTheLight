@@ -229,3 +229,30 @@ it("preserves the recall clock and shares only public hop details", async () => 
   ]);
   expect((await api("journey")).status).toBe(401);
 });
+
+it("creates three simulated participants with usable private sessions", async () => {
+  rows.clear();
+  const response = await handler({
+    rawPath: "/demo",
+    requestContext: { http: { method: "POST" } },
+    body: JSON.stringify(person),
+  });
+  expect(response.statusCode).toBe(201);
+  const demo = JSON.parse(response.body);
+  code = demo.code;
+  host = demo.token;
+  const state = await api("state", host);
+  expect(state.circle.isDemo).toBe(true);
+  expect(state.circle.readyAt).toBeUndefined();
+  expect(
+    state.participants
+      .filter((p: { isBot: boolean }) => p.isBot)
+      .map((p: { name: string }) => p.name),
+  ).toEqual(["Amma", "Priya", "Arjun"]);
+  expect(demo.botTokens).toHaveLength(3);
+  const bot = demo.botTokens[0];
+  expect(JSON.stringify(state)).not.toContain(bot.token);
+  const sent = await toss(bot.participantId);
+  expect((await take(bot.token, sent.transferId)).status).toBe(200);
+  expect((await api("light", bot.token)).status).toBe(403);
+});

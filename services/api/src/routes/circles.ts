@@ -10,6 +10,7 @@ import {
 import {
   pidOf,
   initial,
+  guidedCircle,
   transition,
   Problem,
   type Move,
@@ -89,6 +90,34 @@ export async function circleRoute(e: Input) {
     finish({ status: created ? 201 : 200, body });
   try {
     const method = e.requestContext.http.method;
+    if (method === "POST" && e.rawPath === "/demo") {
+      route = "demo";
+      const data = parse("demo", e);
+      const host = session(),
+        bots = [session(), session(), session()];
+      me = host.participantId;
+      for (let i = 0; i < 3; i++) {
+        code = id();
+        try {
+          await create(guidedCircle(code, host, bots, data, Date.now()));
+          return ok(
+            {
+              code,
+              participantId: me,
+              token: host.token,
+              botTokens: bots.map(({ participantId, token }) => ({
+                participantId,
+                token,
+              })),
+            },
+            true,
+          );
+        } catch (err) {
+          if (!contention(err)) throw err;
+        }
+      }
+      throw new Problem(503, "retry_creation");
+    }
     if (method === "POST" && e.rawPath === "/circles") {
       route = "create";
       const data = parse("create", e);

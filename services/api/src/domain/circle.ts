@@ -1,3 +1,4 @@
+import { cities } from "@ptl/shared";
 import type { Items, Envelope, RequestBody, Participant } from "@ptl/shared";
 export type Room = {
   meta: Items["circle"];
@@ -292,4 +293,36 @@ export function transition(
     events,
     result: { transferId: tid, version },
   };
+}
+
+// Create the complete cast in the same transaction as the host. Only hashes
+// reach the participant rows. Bot credentials are returned once to the host.
+export function guidedCircle(
+  code: string,
+  host: Identity,
+  guests: Identity[],
+  data: RequestBody<"demo">,
+  now: number,
+) {
+  const room = initial(
+    code,
+    host,
+    { ...data, circleName: "Christmas across the miles" },
+    now,
+  );
+  room.meta.isDemo = true;
+  delete room.meta.readyAt;
+  const cast = [
+    ["Amma", "Vijayawada"],
+    ["Priya", "Bengaluru"],
+    ["Arjun", "London"],
+  ] as const;
+  cast.forEach(([name, place], i) => {
+    const city = cities.find((c) => c.name === place)!;
+    room.people.push({
+      ...member(room.meta, guests[i]!, { name, city }, i + 1, now + i + 1),
+      isBot: true,
+    });
+  });
+  return room;
 }
