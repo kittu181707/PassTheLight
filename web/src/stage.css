@@ -32,3 +32,15 @@ padding:max(6px,env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-rig
 .ritual{--foot:calc(60px + 3dvh);--tree:52dvh}
 .ritual .members{width:23vw;justify-self:start;align-self:center}
 }
+
+.ritual{--size:clamp(112px,14vmin,200px);--lift:min(16dvh,16vw);--tip:calc(var(--foot) + var(--tree)*.946)}
+.starAnchor,.ritual .flatStar{position:absolute;pointer-events:none;left:50%;bottom:calc(var(--tip) + var(--lift));width:var(--size);height:var(--size);transform:translate(-50%,50%);font-size:var(--size);line-height:1;color:var(--gold)}
+.starStage .sceneCanvas[data-ready]+.flatStar{display:none}
+.ritual[data-lit=true]{--lift:0px;--size:clamp(46px,10vmin,116px)}
+.ritual .grove .treeGem{width:9%;min-width:0;pointer-events:none}
+.ritual .fir{container-type:size}
+.ritual .treeGem .bauble{font-size:4.5cqw;color:inherit;text-align:center}
+.ritual .treeGem:before{height:28%;top:-19%}
+.browseGems{position:absolute;inset:12% 8% 8%;pointer-events:auto;width:84%;height:80%;background:transparent;border:none;z-index:2}
+.ritual .topper{top:5.4%;height:0;color:transparent}
+.displayMemory select{background:#112641;max-width:70%;padding:4px;border-radius:10px}

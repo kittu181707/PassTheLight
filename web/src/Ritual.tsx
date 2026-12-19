@@ -106,7 +106,7 @@ export function Ritual({ data, session, config, qr }: Props) {
         <button aria-label={muted?"Enable sound":"Mute sound"} onClick={()=>{sound.mute(!muted);mute(!muted);if(muted)sound.play("memory")}}>{muted?<VolumeX/>:<Volume2/>}</button>
       </div>
       <Members data={data}/>
-      <Journey hidden={watching} data={data} config={config} session={session} />
+      <Journey lit={lit} hidden={watching} data={data} config={config} session={session} />
       {ready&&!at&&<div data-hud="ready" className="action readyAction">{isHost?<button className="primary" disabled={pending||connection==="offline"} onClick={light}>Light the tree</button>:<span role="status">Waiting for {host?.name} to light the tree</span>}</div>}
       {!!at&&<h1 data-hud="greeting" className="greeting" aria-live="polite">{lit?"Merry Christmas":seconds>0&&seconds<=3?seconds:""}</h1>}
       {lit&&<div data-hud="ending" className="action ending">

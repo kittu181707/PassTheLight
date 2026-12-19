@@ -19,7 +19,7 @@ import { Voice } from "./Voice";
 import "./journey.css";
 
 type Props = {
-  hidden: boolean;
+  hidden: boolean;lit:boolean;
   config: Config;
   session: Session;
   data: Snapshot;
@@ -51,7 +51,7 @@ function Recall({
     </button>
   );
 }
-export function Journey({ config, session, data, hidden }: Props) {
+export function Journey({ config, session, data, hidden,lit }: Props) {
   const { star, participants, circle } = data;
   const { connection, confirm, refresh } = useCircle();
   const me = session.participantId,
@@ -248,8 +248,8 @@ export function Journey({ config, session, data, hidden }: Props) {
       done();
     }
   }
-  return <>
-                    <StarStage
+  return (<>
+                    <StarStage focus={!!circle.lightAt||!!circle.readyAt&&star.state==="held"&&!find(star.ownerId)?.isBot} lit={lit}
             hidden={hidden}
             controller={engine}
             star={star}

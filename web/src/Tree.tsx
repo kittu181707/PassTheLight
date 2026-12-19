@@ -121,11 +121,11 @@ export function Fir({
           ))}
         </div>
       )}
-      {!passive && (
+      {!data && !passive && (
         <StarCanvas anchor={anchor} controller={controller} onReady={ready} />
       )}
       <div ref={anchor} className="topper" aria-hidden>
-        ★
+        {!data&&"★"}
       </div>
       {!data &&
         spots.map(([x, y], i) => (
@@ -141,44 +141,20 @@ export function Fir({
             <i className="bauble" />
           </span>
         ))}
-      {data?.participants.map((p, i) => {
-        const item = data.ornaments.find((o) => o.pid === p.id);
-        const [x, y] = spots[i]!;
-        if (!item) return null;
-        if (passive)
-          return (
-            <span
-              key={p.id + "-" + pulses?.[p.id]}
-              className="treeGem filled"
-              style={{ left: x + "%", top: y + "%", color: item.color }}
-            >
-              <i className="bauble" />
-            </span>
-          );
-        return (
-          <button
-            key={p.id + "-" + pulses?.[p.id]}
-            style={{
-              left: x + "%",
-              top: y + "%",
-              color: item?.color ?? p.color,
-            }}
-            className={item ? "treeGem filled" : "treeGem"}
-            disabled={!item || countdown}
-            aria-label={"Open " + p.name + "’s ornament"}
-            onClick={() => {
-              setRetry(false);
-              select(p.id);
-              sound.play("memory");
-              dialog.current?.showModal();
-            }}
-          >
-            <i className="bauble">
-              {item?.photoUrl ? <img alt="" src={item.photoUrl} /> : p.name[0]}
-            </i>
-          </button>
-        );
+      {data&&data.ornaments.slice().sort((a,b)=>a.createdAt-b.createdAt).map((item,i)=>{
+        const [x,y]=spots[i]!;
+        const p=data.participants.find(p=>p.id===item.pid);
+        return <span key={item.pid+"-"+pulses?.[item.pid]} className="treeGem filled" style={{left:x+"%",top:y+"%",color:p?.color??item.color}}>
+        <i className="bauble">{item.photoUrl?<img alt="" src={item.photoUrl}/>:p?.name[0]}</i></span>
       })}
+      {data&&!countdown&&data.ornaments.length>0&&<button className="browseGems" aria-label="Explore ornaments" onClick={e=>{
+        const rect=base.current!.getBoundingClientRect()
+        const x=(e.clientX-rect.left)*100/rect.width,y=(e.clientY-rect.top)*100/rect.height;
+        const dist=(i:number)=>Math.hypot(spots[i]![0]-x,spots[i]![1]-y)
+        const items=data.ornaments.slice().sort((a,b)=>a.createdAt-b.createdAt);
+        const closest=items.reduce((best,_,i)=>dist(i)<dist(best)?i:best,0);
+        setRetry(false);select(items[e.detail?closest:0]!.pid);sound.play("memory");dialog.current?.showModal()
+      }}/>}
       <dialog
         className="panel memory displayMemory"
         aria-label="Circle memory"
@@ -195,7 +171,7 @@ export function Fir({
         {person && ornament && (
           <>
             <i className="bauble" style={{ color: ornament.color }} />
-            <h1>{person.name}</h1>
+            <select aria-label="Choose ornament" value={selected} onChange={e=>{setRetry(false);select(e.target.value)}}>{data?.participants.filter(p=>data.ornaments.some(o=>o.pid===p.id)).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
             <small>
               {person.city.name}, {person.city.country}
             </small>
