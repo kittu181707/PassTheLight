@@ -3,5 +3,5 @@ node_modules
 **/cdk.out
 package-lock.json
 web/public/config.json
-SPEC.md
+web/src/land.json
 

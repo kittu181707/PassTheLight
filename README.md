@@ -4,14 +4,14 @@ Christmas is closer than you think. When the people you love are in different ci
 
 **Different places. Same Christmas.**
 
-[Open Pass the Light](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/) · [Try the guided demo](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/demo) · [Deployment checks](docs/reports/P10.md)
+[Open Pass the Light](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/) · [Try the guided demo](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/demo)
 
 ## How it works
 
 1. Invite up to 19 friends by QR, link or code. The host selects **Begin the journey**. Everyone leaves the lobby together. A late guest joins the current stage.
-2. Watch the star travel between names. A check means someone has held it. Each holder gets an ornament and can add a wish, photo or up to 30 seconds of voice. Choose a person or Anyone. Flick or tap Throw. Hold, swipe or tap Catch. No camera is used.
-3. When the star has landed, the host can light the tree, schedule a time after everyone has had a turn, or confirm **Light anyway** if a friend is away. Scheduling closes the circle. Allow up to one minute for the scheduled countdown to start. Everyone sees **3, 2, 1, Merry Christmas**.
-4. **See our route** follows each pass on the globe. Pause, drag, replay or switch to overview. **Our film** shows progress, playback and download. Both are available to everyone.
+2. Watch the star travel between names. A check means someone has held it. Each holder gets an ornament in their own color. Before throwing, add an optional wish, photo or voice message of up to 30 seconds. Choose a person or Anyone. Flick or tap Throw. Hold, swipe or tap Catch. No camera is needed.
+3. After everyone has held the star and the final catch has landed, the host can select **Light the tree**. Everyone sees the same countdown and the star settles on the tree.
+4. **Our route** follows each pass on the globe. Pause, drag, replay or switch to overview. **Our film** shows progress, playback and download. Both are available to everyone.
 5. To try it solo, use the guided demo, throw to Amma and leave the tab open. Three simulated friends pass the star back through the real API.
 
 ### Privacy and cost
@@ -27,7 +27,6 @@ flowchart LR
   Browser -->|HTTPS| Gateway[API Gateway] --> API[Lambda]
   API --> DB[DynamoDB]
   API --> Events[AppSync Events] --> Browser
-  API --> Scheduler[EventBridge Scheduler] --> API
   API --> Workflow[Step Functions] --> Render[Lambda + FFmpeg]
   Render --> DB
   Render --> Events
@@ -42,11 +41,10 @@ flowchart LR
 | DynamoDB | Guard ownership, membership and lighting with conditional transactions. |
 | AppSync Events | Deliver changes to subscribed browsers. |
 | S3 | Store assets, photos, audio and films privately and support signed media links. |
-| EventBridge Scheduler | Trigger a future lighting for the host. |
 | Step Functions | Start a uniquely named workflow for each reserved film attempt. |
 | Lambda and FFmpeg | Draw the route and memories, mix the score and encode the MP4. |
 
-Read the [walkthrough](docs/WALKTHROUGH.md), [architecture](docs/ARCHITECTURE.md) and [verification report](docs/reports/P10.md).
+See [Architecture](docs/ARCHITECTURE.md) and [Testing](docs/TESTING.md).
 
 ## Run it
 
@@ -77,10 +75,10 @@ Run `npm run race-test` with a refreshed config and permission to query the depl
 
 City search uses [GeoNames cities1000](https://download.geonames.org/export/dump/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with rounded coordinates and normalized names. Opening the picker downloads `web/src/cities.bin` (172,450 places, 1,890,657 gzip bytes). Search by city, region or country. If your town is missing, type its name and choose a nearby place for the globe. Never enter a home address. Run `node scripts/build-cities.mjs` to rebuild.
 
-## AI tools used
+The globe uses a precomputed grid of land dots from Natural Earth. Run `node scripts/build-land.mjs` to regenerate it locally.
 
-See [AI tools](docs/AI_TOOLS.md) and [third-party credits](CREDITS.md).
+## Local previews and credits
 
-## Limitations
+Local development starts with cloud connections disabled. Use `/lab` for the star, `/lab/tree` for decorative lighting and `/lab/layout#holding` for a simulated circle. Real handoffs and the guided demo require a configured deployment.
 
-The local preview includes the winter homepage and invitation forms. Circle connections are disabled by default in development. The lobby requires a connected session. Try the interactive star at `/lab` in development. Handoffs and optional voice wishes require a connected circle. Preview the lighting locally at `/lab/tree`. The preview uses decorative ornaments. The guided demo requires AWS. See the [Part 2 report](docs/reports/P6.md) and [combined testing plan](docs/TESTING.md). Treat invitation codes as private. Anyone with the code can listen to circle events, including names, cities and written wishes. Signed ornament media links require an authenticated snapshot and expire after an hour. Film links expire after 15 minutes. See the [P2 report](docs/reports/P2.md) and [cleanup checklist](docs/CLEANUP.md).
+See [third-party credits](CREDITS.md) and the [license](LICENSE). Claude assisted with the initial specification. OpenAI Codex assisted with implementation and verification.

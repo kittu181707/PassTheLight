@@ -67,6 +67,6 @@ Direct dependencies and development tools. Fontsource supplies Cormorant Garamon
 
 [GeoNames](https://download.geonames.org/export/dump/) `cities1000.zip`, `countryInfo.txt` and `admin1CodesASCII.txt`, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The generated `web/src/cities.bin` contains 172,450 places in 1,890,657 gzip bytes. We rounded coordinates, grouped by country and region, normalized Thenali to Tenali and shortened an overlength township name to Dysart et al. Layout tests use playwright-core (Apache-2.0). Archive extraction uses fflate 0.8.4 (MIT).
 
-The globe uses [Natural Earth](https://www.naturalearthdata.com/) public domain land outlines through world-atlas.
+The globe uses [Natural Earth](https://www.naturalearthdata.com/) public domain 50m land polygons through world-atlas. The app distributes a sampled grid of land dots.
 
 The private film layer packages the Linux [FFmpeg](https://ffmpeg.org/) 9.0.2 executable from [imageio-ffmpeg 0.8.2](https://pypi.org/project/imageio-ffmpeg/0.8.2/). The wrapper is BSD-2-Clause. The bundled encoder is a GPL-enabled version 3 build with libx264. Native binaries are downloaded at build time and are not committed to this repository. The project generates its own score, star, snow, glass and village.

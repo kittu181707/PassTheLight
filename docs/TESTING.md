@@ -1,17 +1,21 @@
-# P11 city verification
+# Testing
 
-Use `node scripts/build-cities.mjs` to compare three archives. For an offline rebuild pass a directory holding all three ZIPs, countryInfo.txt and admin1CodesASCII.txt. The checked-in asset uses GeoNames cities1000 (172,450 places, 1,890,657 gzip bytes). Upstream counts can change.
+Use Node 24, npm and Chrome. Set CHROME_PATH if the browser is installed outside a standard path.
 
-Run `npm test` for ranking, normalization, validation, approximate locations and existing snapshots. Run `npm run check:layout` for six touch viewports including a held download, failure and Retry, eight results, keyboard selection and a missing place. With the production build in Chrome, enable 4× CPU and Slow 4G, open the picker with a cold cache and search for Tenali Andhra. Separate time to first result from warm worker time and DOM updates.
+```sh
+npm run typecheck
+npm test
+npm run lint
+npm run build
+npm run check:layout
+```
 
-Use three synthetic participants to check Mumbai, Pippara and a made-up village near Tenali. Reload each lobby, check the names and make two passes. Do not light a live tree for city tests. To inspect the route, override the returned snapshot in the test browser only, setting status to lit and lightAt in the past. Block lighting and render requests. Use real journey data.
+The layout check runs a local Vite server with synthetic participants and fixture responses. It blocks microphone capture. It checks document and panel overflow, visible bounds, HUD placement, tree edges, star transparency and touch targets. It also exercises picker retry, keyboard selection and nearby places. The screenshots in `docs/screens/p12/` are local review artifacts. Set LAYOUT_WORKERS=1 on slower machines.
 
-# P10 verification
+For visual checks open `/lab/layout#holding` in development. Other fixtures include `memory`, `incoming`, `stage20`, `guest-ready`, `host-ready`, `countdown`, `lit`, `route-near`, `route-far`, `generating` and `ready`. Inspect soft keyboard behavior, assistive technology and reduced motion on physical devices separately.
 
-Run npm run typecheck, npm test, npm run lint, npm run build and npm run check:layout. Set CHROME_PATH if Chrome is installed elsewhere. The layout script starts its own local Vite server, blocks microphone capture, and supplies mock API responses. The dev fixture is /lab/layout with a phase hash such as #stage20. Test touch centers and target sizes, page overflow, film controls, route replay and a throttled frame sample.
+## Connected checks
 
-After an approved deployment use npm run pull-config, npm run smoke -- --production and npm run race-test. Confirm one catch and history row and a final 20-person snapshot. Never log tokens, codes or temporary media links.
+After deployment run `npm run pull-config`, `npm run smoke -- --production` and `npm run race-test`. The race needs DynamoDB read permission and creates a temporary circle. Keep participant tokens, invitation codes and signed media URLs private.
 
-For live tests use disposable circles with synthetic data. Every lighting including a demo incurs render charges. Check synchronized entry, a reload mid-flight, the throw bell, Anyone contention, recovery, the three countdown beats and route zoom. Verify one execution per lighting, inspect Lambda duration and peak memory and decode downloads. Use the P10 report to distinguish measured cases from follow-up work.
-
-On physical phones check iOS Safari and Android touch, audio unlock, soft keyboards, landscape, reduced motion, real cellular latency, and the long-session film link refresh. Verify expiry separately after seven days.
+Use synthetic names and disposable circles. Test the picker with Mumbai, Pippara and an unlisted village near Tenali. Reload to verify persisted names. Confirm that Begin moves all sessions into the scene, that one recipient wins a catch and that the lighting button only appears for the host after everyone has held the star. A live lighting automatically starts a billable render. Use local fixtures for countdown, route and film checks when renders are out of scope.

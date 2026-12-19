@@ -11,19 +11,19 @@ Browser ── HTTPS ── API Gateway ── Lambda ── private S3 site
                                      └── private S3 media
 ```
 
-Lambda signs publications with its IAM role. Only development deployments expose POST /debug/publish. It accepts no user-controlled channel or content and emits a random ping to /circle/DEBUGROOM. Remove the route at P12. Use a production deployment between development sessions to disable it.
+Lambda signs publications with its IAM role. Only development deployments expose POST /debug/publish. It accepts no user-controlled channel or content and emits a random ping to /circle/DEBUGROOM. Use a production deployment between development sessions to disable it.
 
 ## Site delivery
 
-The original stack failed when CloudFront returned HTTP 403 requiring account verification. API Gateway and Lambda now serve the small built files over HTTPS. S3 remains private. This shares API request limits and incurs Lambda work on page loads. Hashed assets are cacheable. The index and config are not cached. Use direct signed S3 transfers for participant media.
+API Gateway and Lambda serve the small built files over HTTPS. S3 remains private. This shares API request limits and incurs Lambda work on page loads. Hashed assets are cacheable. The index and config are not cached. Use direct signed S3 transfers for participant media.
 
-After AWS Support verifies the account, the CDK context flag `-c cloudfront=true` selects a CloudFront distribution with an origin access control. Review cdk diff first. This option has not been verified live. Keep the same hosting flag on future deployments.
+The CDK context flag `-c cloudfront=true` selects a CloudFront distribution with an origin access control. Review cdk diff first. This option has not been verified live. Keep the same hosting flag on future deployments.
 
 ## Circle consistency
 
 Each mutation checks the circle revision in a DynamoDB transaction. A catch also checks the flight ID, recipient and star version, writes history and updates the first-time holder’s ornament before publishing. Reads skip history and confirm the revision after the query. The receiving client must reconcile from the snapshot on reconnect. A silent throw carries no previous wish. A participant's first turn creates one ornament regardless of recording permission.
 
-The subscription handler rejects wildcard channel paths. Circle codes are still sensitive. The client should retry transient catch failures with the same transfer ID and reconcile from a snapshot. The account has ten concurrent Lambda executions in Mumbai.
+The subscription handler rejects wildcard channel paths. Circle codes are still sensitive. The client should retry transient catch failures with the same transfer ID and reconcile from a snapshot.
 
 The host commits startedAt once. AppSync broadcasts the same start immediately and again after 180 ms. Clients apply the first start without waiting for any pending snapshot and ignore duplicate notices. The host can also use the authenticated Begin response. Visible waiting guests check the snapshot every 650–800 ms in small rooms, scaling up to 2.4–2.55 seconds at capacity to limit traffic. The normal ten-second safety refresh resumes on start. Joining clears readyAt even during play. The room cap is 20. Older rows with a limit of eight remain readable. Active legacy circles use creation time as a fallback start.
 
@@ -35,9 +35,13 @@ A worker inflates the file and decodes country and admin1 runs, UTF-8 names, fou
 
 A missing place stores the typed name in `city.name`, sets `approximate` to true and saves the nearby place name in `nearest`. Region, country and coordinates come from that selection. Existing locations omit both optional fields. Shared schemas enforce lengths and coordinate bounds and reject control characters and angle brackets without consulting the dataset.
 
-## Scheduled lighting
+## Shared scene and lighting
 
-The host freezes the circle with a revision-guarded transaction. For a schedule, a one-time EventBridge invocation checks the saved time and reserves lightAt four seconds after delivery. Scheduler has minute precision. Clients use server time and animation frames for the last three beats. An early lighting bypasses readiness only and requires a held star.
+A single viewport contains a centered fir, a transparent WebGL star and the controls. Each first catch creates an ornament in the participant's color. Its creation time determines its slot. The browser computes the star anchor and tree tip from the same dimensions.
+
+The host sends an empty lighting request. The API requires a held star and a saved readiness timestamp. DynamoDB guards the revision, host and readiness. The server sets lightAt four seconds ahead. Each client uses the server clock offset and animation frames to display 3, 2 and 1.
+
+The lazy route view uses an orthographic projection and a cached 1.75° grid sampled with geoContains from Natural Earth 50m land polygons. It draws visible segments of each great-circle route, zooms to each pair and ends on an overview. No map service is required.
 
 ## Private keepsake
 
