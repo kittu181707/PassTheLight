@@ -6,6 +6,7 @@
     "infra/bin",
     "infra/lib",
     "web/src",
-    "web/vite.config.ts"
+    "web/vite.config.ts",
+    "scripts/*.ts"
   ]
 }

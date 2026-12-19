@@ -14,26 +14,30 @@
   "scripts": {
     "dev": "npm run dev -w web",
     "dev:https": "npm run dev:https -w web",
-    "build": "npm run build --workspaces --if-present",
+    "build": "npm run build -w web && npm run build -w services/api && npm run build -w infra",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",
     "doctor": "node scripts/doctor.mjs",
-    "deploy": "node scripts/pending.mjs deploy",
-    "pull-config": "node scripts/pending.mjs pull-config",
-    "smoke": "node scripts/pending.mjs smoke",
-    "race-test": "node scripts/pending.mjs race-test"
+    "deploy": "npm run build -w web && npm run deploy -w infra",
+    "pull-config": "node scripts/pull-config.mjs",
+    "smoke": "tsx scripts/smoke.ts",
+    "race-test": "node scripts/pending.mjs race-test",
+    "deploy:dev": "npm run build -w web && npm run deploy -w infra -- -c stage=dev"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
+    "@types/ws": "8.18.2",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "globals": "17.15.0",
     "prettier": "3.10.3",
+    "tsx": "4.23.16",
     "typescript": "5.9.3",
     "typescript-eslint": "8.76.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "ws": "8.23.4"
   }
 }

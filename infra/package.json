@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "cdk synth --quiet --no-lookups --no-version-reporting"
+    "build": "cdk synth --quiet --no-lookups --no-version-reporting",
+    "deploy": "cdk deploy --require-approval never --no-version-reporting"
   },
   "dependencies": {
     "aws-cdk-lib": "2.279.0",
