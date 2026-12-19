@@ -5,6 +5,9 @@ dialog.cinema {
   overflow-wrap: anywhere;
   background: radial-gradient(ellipse at 50% -10%, #274668, #081529 73%);
 }
+#root .cinema .eyebrow {
+  padding-inline: 52px;
+}
 .cinema h1 {
   font-size: clamp(34px, 6vw, 56px);
 }
@@ -15,23 +18,66 @@ dialog.cinema {
 }
 .cinema video {
   width: 100%;
-  max-height: 52svh;
+  max-height: 50svh;
   aspect-ratio: 16/9;
   background: #010617;
-  border-radius: 10px;
-  margin: 24px auto 12px;
+  border-radius: 14px;
+  margin: 20px auto 12px;
+  box-shadow: 0 12px 34px #01081799;
+}
+.filmActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px auto;
 }
 .cinema .primary {
   width: fit-content;
-  margin: 20px auto;
-  display: flex;
+  margin: 0;
+  display: inline-flex;
+}
+.filmShare {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.shareIcon {
+  width: 46px;
+  height: 46px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  color: #f4f8ff;
+  background: linear-gradient(155deg, #1b3456cc, #08152add);
+  border: 1px solid #cce2ff44;
+  box-shadow:
+    0 8px 22px #01081766,
+    inset 0 1px 0 #ffffff2a;
+  backdrop-filter: blur(14px);
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+.shareIcon:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  background: linear-gradient(155deg, #274a75e0, #0e2240ee);
+}
+.shareIcon.whatsapp:hover {
+  border-color: #55e08a;
+  color: #7ef2a9;
 }
 .cinema p {
   font:
-    400 15px/1.6 Inter,
+    400 14px/1.55 Inter,
     sans-serif;
   max-width: 52ch;
-  margin: 14px auto;
+  margin: 10px auto;
   color: #cbd9ea;
 }
 .filmShine {
@@ -47,4 +93,14 @@ dialog.cinema {
   font-size: 14px;
   color: var(--gold);
   padding: 10px;
+}
+@media (max-height: 500px) {
+  .filmActions {
+    margin: 4px auto;
+    gap: 8px;
+  }
+  .shareIcon {
+    width: 44px;
+    height: 44px;
+  }
 }

@@ -1,8 +1,11 @@
+import { CarolLoop } from "./music";
+
 export type Cue = "touch" | "catch" | "memory" | "finale" | "throw";
 class StarSound {
   private ctx?: AudioContext;
   private master?: GainNode;
   private sustained?: () => void;
+  private music = new CarolLoop();
   muted = false;
   unlock = () => {
     if (!window.AudioContext) return;
@@ -11,8 +14,11 @@ class StarSound {
       this.master = this.ctx.createGain();
       this.master.gain.value = this.muted ? 0 : 0.32;
       this.master.connect(this.ctx.destination);
+      this.music.attach(this.ctx, this.master);
+      this.music.setMuted(this.muted);
     }
     if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => {});
+    this.music.start();
   };
   get unlocked() {
     return this.ctx?.state === "running";
@@ -26,12 +32,16 @@ class StarSound {
   }
   mute(value: boolean) {
     this.muted = value;
+    this.music.setMuted(value);
     if (this.master && this.ctx)
       this.master.gain.setTargetAtTime(
         value ? 0 : 0.32,
         this.ctx.currentTime,
         0.018,
       );
+  }
+  duck(value: boolean) {
+    this.music.setDucked(value);
   }
   private tone(hz: number, delay: number, volume: number, duration: number) {
     const c = this.ctx!;

@@ -242,7 +242,13 @@ export function Fir({
                 aria-label="Voice wish"
                 controls
                 src={ornament.voiceUrl}
-                onError={() => setRetry(true)}
+                onPlay={() => sound.duck(true)}
+                onPause={() => sound.duck(false)}
+                onEnded={() => sound.duck(false)}
+                onError={() => {
+                  sound.duck(false);
+                  setRetry(true);
+                }}
               />
             )}
             {!ornament.text && !ornament.photoUrl && !ornament.voiceUrl && (

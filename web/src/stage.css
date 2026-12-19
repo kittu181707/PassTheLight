@@ -143,6 +143,30 @@
   visibility: hidden;
   pointer-events: none;
 }
+/* Keep the room members warmly visible beside the lit tree celebration */
+.ritual[data-lit="true"] .members {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.ritual[data-lit="true"] .sceneTop {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: none;
+}
+.ritual[data-lit="true"] .sceneTop > :not(.soundToggle) {
+  visibility: hidden;
+  pointer-events: none;
+}
+.ritual[data-lit="true"] .sceneTop .soundToggle {
+  visibility: visible;
+  pointer-events: auto;
+}
+@media (max-width: 899px) {
+  .ritual[data-lit="true"] .members {
+    margin-top: 8px;
+  }
+}
 .greeting {
   grid-area: 1/1;
   align-self: center;
@@ -349,8 +373,7 @@
 .ritual .ending button {
   min-width: 110px;
 }
-.ritual[data-phase="countdown"] .sceneTop,
-.ritual[data-lit="true"] .sceneTop {
+.ritual[data-phase="countdown"] .sceneTop {
   visibility: hidden;
 }
 .ritual .handoff .primary {

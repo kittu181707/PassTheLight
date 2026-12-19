@@ -137,6 +137,7 @@ export function Ritual({ data, session, config, qr }: Props) {
           {copied ? "Copied" : session.code}
         </button>
         <button
+          className="soundToggle"
           aria-label={muted ? "Enable sound" : "Mute sound"}
           onClick={() => {
             sound.mute(!muted);

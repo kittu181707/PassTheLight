@@ -3,16 +3,19 @@ import type { Snapshot } from "@ptl/shared";
 export function Members({ data }: { data: Snapshot }) {
   const panel = useRef<HTMLDivElement>(null),
     marker = useRef<HTMLDivElement>(null);
-  const { participants: people, star } = data;
+  const { participants: people, star, circle } = data;
   const count = people.filter((p) => p.contributed).length;
   const flying = star.state === "in_flight";
+  const lit = circle.status === "lit";
   const name = (id: string) =>
     people.find((p) => p.id === id)?.name ?? "Anyone";
-  const label = flying
-    ? name(star.fromId) +
-      " → " +
-      (star.toId === "ANY" ? "In the air" : name(star.toId))
-    : name(star.ownerId) + " holds the light";
+  const label = lit
+    ? "Together across cities"
+    : flying
+      ? name(star.fromId) +
+        " → " +
+        (star.toId === "ANY" ? "In the air" : name(star.toId))
+      : name(star.ownerId) + " holds the light";
   const last = useRef(-1);
   useLayoutEffect(() => {
     const box = panel.current!,
