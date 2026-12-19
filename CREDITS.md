@@ -48,6 +48,8 @@ Direct dependencies and development tools. Fontsource supplies Cormorant Garamon
 | qrcode                            | 1.5.4    | MIT        |
 | react-router                      | 8.5.5    | MIT        |
 | zustand                           | 5.1.0    | MIT        |
+| three                             | 0.187.0  | MIT        |
+| @types/three                      | 0.187.0  | MIT        |
 | lucide-react                      | 1.94.0   | ISC        |
 
 City names and coordinates were selected from GeoNames via geonamescache 3.0.2 (MIT). [GeoNames](https://www.geonames.org/) data is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We normalized names, selected 150 cities and rounded coordinates.
