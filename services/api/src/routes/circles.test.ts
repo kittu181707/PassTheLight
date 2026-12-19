@@ -43,6 +43,13 @@ beforeEach(async () => {
   }));
   mocked.on(GetCommand).callsFake(({ Key }) => ({ Item: rows.get(Key.sk) }));
   mocked.on(TransactWriteCommand).callsFake(({ TransactItems }) => {
+    const expected = TransactItems[0]?.Put?.ExpressionAttributeValues?.[":r"];
+    if (expected !== undefined && expected !== rows.get("META")?.revision) {
+      throw Object.assign(Error("stale"), {
+        name: "TransactionCanceledException",
+        CancellationReasons: [{ Code: "ConditionalCheckFailed" }],
+      });
+    }
     for (const w of TransactItems)
       if (w.Put)
         rows.set(w.Put.Item.sk, JSON.parse(JSON.stringify(w.Put.Item)));
@@ -176,4 +183,33 @@ it("separates write contention from service errors", async () => {
 it("refuses expired circles before the TTL sweep", async () => {
   rows.get("META")!.ttl = 1;
   expect((await api("state", host)).status).toBe(404);
+});
+
+it("reconciles concurrent catches when the mocked revision changes", async () => {
+  const flight = await toss();
+  const results = await Promise.all(
+    [guest, other, guest, other].map((tok) => take(tok, flight.transferId)),
+  );
+  expect(
+    results.filter((r) => r.status === 200 && !r.alreadyCaught),
+  ).toHaveLength(1);
+  expect(results.filter((r) => r.alreadyCaught)).toHaveLength(1);
+  expect(results.filter((r) => r.status === 409)).toHaveLength(2);
+  expect(rows.get("STAR")?.version).toBe(3);
+  expect([...rows.keys()].filter((k) => k.startsWith("H#"))).toHaveLength(1);
+});
+it("rejects missing objects, oversized payloads and unrecognized paths", async () => {
+  expect((await api("unknown", host)).status).toBe(404);
+  expect((await api("join", "", { name: "x".repeat(9000) })).status).toBe(413);
+  rows.clear();
+  expect((await api("state", host)).status).toBe(404);
+});
+it("never includes private fields in published changes or logs", async () => {
+  await api("ornaments", host, { text: "Personal text", color: "#ffffff" });
+  await take(guest, (await toss()).transferId);
+  const events = JSON.stringify(vi.mocked(publish).mock.calls);
+  expect(events).not.toMatch(/tokenHash|voiceKey|voiceUrl|photoUrl|photoKey/);
+  const logs = JSON.stringify(vi.mocked(console.info).mock.calls);
+  expect(logs).not.toContain(host);
+  expect(logs).not.toContain("Personal text");
 });

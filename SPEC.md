@@ -115,7 +115,7 @@ Keys: `pk` (S), `sk` (S). On-demand billing. TTL attribute `ttl` (epoch seconds)
 
 | Item | pk | sk | Attributes |
 |---|---|---|---|
-| Circle | `C#{code}` | `META` | name, hostId, status (`gathering` or `lit`), createdAt, lightAt?, readyAt?, scheduledFor?, maxParticipants (8), isDemo |
+| Circle | `C#{code}` | `META` | name, hostId, revision (internal optimistic lock), status (`gathering` or `lit`), createdAt, lightAt?, readyAt?, scheduledFor?, maxParticipants (8), isDemo |
 | Participant | `C#{code}` | `P#{pid}` | name, city{name,country,lat,lon}, color, isHost, isBot, tokenHash, contributed (bool), joinedAt |
 | Star | `C#{code}` | `STAR` | ownerId, state (`held` or `in_flight`), version (number), fromId?, toId? (pid or `ANY`), transferId?, lastTransferId?, hop (number), edge?, spin?, hasVoice?, voiceKey?, thrownAt?, updatedAt |
 | Ornament | `C#{code}` | `O#{pid}` | pid, text?, voiceKey?, photoKey?, color, createdAt (one per participant by key design) |
@@ -131,7 +131,7 @@ Initial state at circle creation: STAR `{ownerId: hostId, state: held, version: 
 
 States: `held` (owner has it) and `in_flight` (thrown, waiting for catcher).
 
-Use conditional writes or transactions. Guard any read with a version condition at write time.
+Use conditional writes or transactions. The P2 implementation uses transactional puts guarded by the previous metadata revision and the star conditions below. Each successful mutation increments the internal revision, independently of the star version. Guard any read with a version condition at write time.
 
 Store the exit edge (left, right, top or bottom) on each flight. Enter from the opposite edge. Ask for microphone access only on explicit recording. Skipping or declining access permits a silent throw. Validate the sender owns the uploaded key. Set hasVoice from the optional key. Store the wish on the sender's ornament and associate it with this transfer only. Return a signed voiceUrl on catch or retry when present. Offer manual playback if needed. Preserve the key in history and clear flight fields on catch or recall. Silent throws never replay an earlier wish.
 

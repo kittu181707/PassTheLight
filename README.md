@@ -8,11 +8,11 @@ Christmas is closer than you think. When the people you love are in different ci
 
 The planned experience lets one person flick a star off their screen and another catch it with an optional voice wish. Each person gets an ornament. The host can bring the group together for a synchronized tree lighting.
 
-P1 is live in Mumbai. The browser currently shows the title only.
+The P2 backend is live in Mumbai. The browser currently shows the title only.
 
 ## AWS architecture
 
-The proposed [technical specification](SPEC.md) uses DynamoDB for ownership, Lambda for transfers and AppSync Events for live updates. The [deployment notes](docs/ARCHITECTURE.md) explain the HTTPS fallback and the two realtime clients.
+The [backend](SPEC.md) uses DynamoDB for ownership, Lambda for transfers and AppSync Events for live updates. The [deployment notes](docs/ARCHITECTURE.md) explain the HTTPS fallback and the two realtime clients.
 
 ## Run it
 
@@ -37,10 +37,12 @@ Use an authenticated deployment profile with AWS_REGION set to ap-south-1. Confi
 - Run `npm run deploy` to turn off debug publishing. Refresh the config, then run `npm run smoke -- --production` to verify subscriptions, debug isolation and browser publish denial.
 - Keep config.json out of version control. Rotate the browser key before its 90-day expiry.
 
+Run `npm run race-test` with a refreshed config and permission to query the deployed ptl-main table. It creates an expiring test circle, races 25 calls across four catchers and checks one history entry.
+
 ## AI tools used
 
 See [AI tools](docs/AI_TOOLS.md) and [third-party credits](CREDITS.md).
 
 ## Limitations
 
-The site is a placeholder. Circle creation, handoffs and voice wishes are planned. See the [P1 report](docs/reports/P1.md) and [cleanup checklist](docs/CLEANUP.md).
+The site is a placeholder. Use the API for now. Treat invitation codes as private. Anyone with the code can listen to circle events, including names, cities and written wishes. Signed media links require an authenticated snapshot and expire after an hour. See the [P2 report](docs/reports/P2.md) and [cleanup checklist](docs/CLEANUP.md).

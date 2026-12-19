@@ -7,8 +7,8 @@ The PassTheLightApp stack uses ap-south-1. CDK defines the infrastructure direct
 ```text
 Browser ── HTTPS ── API Gateway ── Lambda ── private S3 site
                                      ├── AppSync Events ── WebSocket ── browsers
-                                     ├── DynamoDB (P2)
-                                     └── private S3 media (P2)
+                                     ├── DynamoDB
+                                     └── private S3 media
 ```
 
 Lambda signs publications with its IAM role. Only development deployments expose POST /debug/publish. It accepts no user-controlled channel or content and emits a random ping to /circle/DEBUGROOM. Remove the route at P12. Use a production deployment between development sessions to disable it.
@@ -19,6 +19,8 @@ The original stack failed when CloudFront returned HTTP 403 requiring account ve
 
 After AWS Support verifies the account, the CDK context flag `-c cloudfront=true` selects a CloudFront distribution with an origin access control. Review cdk diff first. This option has not been verified live. Keep the same hosting flag on future deployments.
 
-## Next milestone
+## Circle consistency
 
-Guard every transfer with a conditional write, append history atomically, then publish. The receiving client must reconcile from the snapshot on reconnect. A silent throw carries no previous wish. A participant's first turn creates one ornament regardless of recording permission.
+Each mutation checks the circle revision in a DynamoDB transaction. A catch also checks the flight ID, recipient and star version, writes history and updates the first-time holder’s ornament before publishing. Reads skip history and confirm the revision after the query. The receiving client must reconcile from the snapshot on reconnect. A silent throw carries no previous wish. A participant's first turn creates one ornament regardless of recording permission.
+
+The subscription handler rejects wildcard channel paths. Circle codes are still sensitive. The client should retry transient catch failures with the same transfer ID and reconcile from a snapshot. The account has ten concurrent Lambda executions in Mumbai.

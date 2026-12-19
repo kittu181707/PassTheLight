@@ -1,3 +1,4 @@
+import { setTimeout as pause } from "node:timers/promises";
 import { readFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
 import { Amplify } from "aws-amplify";
@@ -74,10 +75,20 @@ async function run() {
     const { transferId, version } = routes.throw[1].parse(thrown.body);
     const attempt = (p: ResponseBody<"join">) =>
       post(prefix + "/catch", { transferId }, p.token);
+    const initialStatuses: number[] = [];
+    let retries = 0;
     const results = await Promise.all(
       Array.from({ length: 25 }, async (_, i) => {
         const p = players[i % 4]!;
-        const { status, body } = await attempt(p);
+        let result = await attempt(p);
+        initialStatuses.push(result.status);
+        // Retry only transient throttling and unavailable responses with the same transfer and bearer.
+        for (let n = 0; n < 5 && [429, 503].includes(result.status); n++) {
+          retries++;
+          await pause(150 * 2 ** n + Math.random() * 450);
+          result = await attempt(p);
+        }
+        const { status, body } = result;
         return {
           pid: p.participantId,
           status,
@@ -86,6 +97,19 @@ async function run() {
             routes.catch[1].parse(body).alreadyCaught === true,
         };
       }),
+    );
+    console.log(
+      "Initial HTTP responses",
+      initialStatuses.sort().join(" "),
+      "transient retries",
+      retries,
+    );
+    console.log(
+      "Final HTTP responses",
+      results
+        .map((x) => x.status)
+        .sort()
+        .join(" "),
     );
     const won = results.filter((x) => x.status === 200 && !x.retry);
     const winners = new Set(
