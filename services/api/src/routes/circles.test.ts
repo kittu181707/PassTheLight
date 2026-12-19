@@ -266,9 +266,16 @@ it("guards begin and preserves the shared start across retries and late joins", 
   delete meta.startedAt;
   expect((await api("begin", guest)).status).toBe(403);
   expect((await toss()).status).toBe(409);
+  vi.mocked(publish)
+    .mockClear()
+    .mockRejectedValueOnce(Error("missed first broadcast"));
   const start = await api("begin", host);
   expect(start.status).toBe(200);
   expect((await api("begin", host)).startedAt).toBe(start.startedAt);
+  expect(publish).toHaveBeenCalledTimes(2);
+  expect(vi.mocked(publish).mock.calls[0]).toEqual(
+    vi.mocked(publish).mock.calls[1],
+  );
   const late = await api("join", "", person);
   expect((await api("state", late.token)).circle.startedAt).toBe(
     start.startedAt,

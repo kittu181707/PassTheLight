@@ -25,7 +25,7 @@ Each mutation checks the circle revision in a DynamoDB transaction. A catch also
 
 The subscription handler rejects wildcard channel paths. Circle codes are still sensitive. The client should retry transient catch failures with the same transfer ID and reconcile from a snapshot. The account has ten concurrent Lambda executions in Mumbai.
 
-The host commits startedAt once. Clients reconcile circle.begun against snapshots. Joining clears readyAt even during play. The room cap is 20. Older rows with a limit of eight remain readable. Active legacy circles use creation time as a fallback start. The browser fetches compressed GeoNames data on demand.
+The host commits startedAt once. AppSync broadcasts the same start immediately and again after 180 ms. Clients apply the first start without waiting for any pending snapshot and ignore duplicate notices. The host can also use the authenticated Begin response. Visible waiting guests check the snapshot every 650–800 ms in small rooms, scaling up to 2.4–2.55 seconds at capacity to limit traffic. The normal ten-second safety refresh resumes on start. Joining clears readyAt even during play. The room cap is 20. Older rows with a limit of eight remain readable. Active legacy circles use creation time as a fallback start. The browser fetches compressed GeoNames data on demand.
 
 ## Scheduled lighting
 

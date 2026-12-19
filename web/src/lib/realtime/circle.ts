@@ -40,8 +40,34 @@ export function enter(config: Config, session: Session) {
   );
   useMetrics.setState({ log: [] });
   const set = useCircle.setState;
+  let poll: number | undefined;
+  function scheduleRefresh() {
+    window.clearTimeout(poll);
+    if (disposed || invalid) return;
+    const state = useCircle.getState().snapshot;
+    const waiting =
+      state &&
+      state.circle.startedAt === undefined &&
+      state.circle.status === "gathering" &&
+      state.star.ownerId !== participantId;
+    // Limit fallback traffic from a full lobby. Stop fast checks on the first start signal.
+    const ms = waiting
+      ? Math.max(650, state.participants.length * 120) + Math.random() * 150
+      : 10000;
+    poll = window.setTimeout(() => {
+      scheduleRefresh();
+      if (!reading) void refresh();
+    }, ms);
+  }
   function apply(state: Snapshot) {
+    const prior = useCircle.getState().snapshot;
     set({ snapshot: state, mode: localState(state.star, participantId) });
+    if (
+      !prior ||
+      state.circle.startedAt !== prior.circle.startedAt ||
+      state.participants.length !== prior.participants.length
+    )
+      scheduleRefresh();
   }
   function handle(e: Envelope) {
     if (disposed || invalid) return;
@@ -112,6 +138,7 @@ export function enter(config: Config, session: Session) {
       if (disposed) return;
       if (err instanceof ApiFailure && [401, 404].includes(err.status)) {
         invalid = true;
+        window.clearTimeout(poll);
         forget(code);
         disconnect();
         set({ connection: "expired", error: err.message }, true);
@@ -167,7 +194,13 @@ export function enter(config: Config, session: Session) {
           const parsed = Envelope.safeParse(message.event);
           if (!parsed.success || parsed.data.circle !== code) return;
           recordEvent(parsed.data);
-          if (!connected || reading) buffer.push(parsed.data);
+          // Start is monotonic. Never hold it behind a slow or failed snapshot.
+          if (
+            parsed.data.type === "circle.begun" &&
+            useCircle.getState().snapshot
+          )
+            handle(parsed.data);
+          else if (!connected || reading) buffer.push(parsed.data);
           else handle(parsed.data);
         },
         error: lost,
@@ -195,14 +228,14 @@ export function enter(config: Config, session: Session) {
   window.addEventListener("offline", offline);
   window.addEventListener("online", connect);
   document.addEventListener("visibilitychange", visible);
-  const poll = window.setInterval(refresh, 10000);
+  scheduleRefresh();
   if (navigator.onLine) void connect();
   else offline();
   return () => {
     disposed = true;
     disconnect();
     stop.abort();
-    clearInterval(poll);
+    window.clearTimeout(poll);
     window.removeEventListener("offline", offline);
     window.removeEventListener("online", connect);
     document.removeEventListener("visibilitychange", visible);

@@ -18,6 +18,8 @@ export function reconcile(
   }
   switch (e.type) {
     case "circle.begun":
+      if (s.circle.startedAt !== undefined || s.circle.status === "lit")
+        return ignore;
       return {
         state: { ...s, circle: { ...s.circle, startedAt: e.data.startedAt } },
         refresh: false,

@@ -285,6 +285,7 @@ function Lobby({ fixture }: { fixture?: Session } = {}) {
   const config = useContext(ConfigContext);
   const session = fixture ?? restore(code);
   const { snapshot, connection, error } = useCircle();
+  const [starting, setStarting] = useState(false);
   const [qr, setQr] = useState(""),
     [message, setMessage] = useState("");
   const location = useLocation();
@@ -434,21 +435,37 @@ function Lobby({ fixture }: { fixture?: Session } = {}) {
                   <button
                     className="primary begin"
                     disabled={
-                      data.participants.length < 2 || connection === "offline"
+                      starting ||
+                      data.participants.length < 2 ||
+                      connection === "offline"
                     }
                     onClick={async () => {
-                      if (!session || !config) return;
+                      if (!session || !config || starting) return;
+                      setStarting(true);
                       try {
-                        await request(config, "begin", {}, { session });
-                        await useCircle.getState().refresh?.();
+                        const { startedAt } = await request(
+                          config,
+                          "begin",
+                          {},
+                          { session },
+                        );
+                        useCircle
+                          .getState()
+                          .confirm?.({
+                            circle: code,
+                            type: "circle.begun",
+                            data: { startedAt },
+                            at: startedAt,
+                          });
                       } catch {
                         setMessage("Could not begin. Please try again.");
+                        await useCircle.getState().refresh?.();
+                      } finally {
+                        setStarting(false);
                       }
                     }}
                   >
-                    {data.participants.length < 2
-                      ? "Begin the journey"
-                      : "Begin the journey"}
+                    {starting ? "Starting…" : "Begin the journey"}
                     <ArrowRight />
                   </button>
                 ) : (

@@ -135,7 +135,7 @@ Use conditional writes or transactions. The P2 implementation uses transactional
 
 Store the exit edge (left, right, top or bottom) on each flight. Enter from the opposite edge. Ask for microphone access only on explicit recording. Skipping or declining access permits a silent throw. Validate the sender owns the uploaded key. Set hasVoice from the optional key. Store the wish on the sender's ornament and associate it with this transfer only. Return a signed voiceUrl on catch or retry when present. Offer manual playback if needed. Preserve the key in history and clear flight fields on catch or recall. Silent throws never replay an earlier wish.
 
-**Begin** requires the host, two or more participants and gathering status. Persist startedAt once under the META revision guard. Further host calls return the same timestamp. No handoff before begin. Late joins reopen readiness until the host commits lighting.
+**Begin** requires the host, two or more participants and gathering status. Persist startedAt once under the META revision guard. Publish the same committed start twice, 180 ms apart. Apply the first received start immediately even during a snapshot read. Ignore duplicates. Further host calls return the same timestamp. No handoff before begin. Late joins reopen readiness until the host commits lighting.
 
 **Throw** (owner, `held` to `in_flight`)
 - Pre-check: recipient is `ANY` or an existing participant other than the thrower.
@@ -221,7 +221,7 @@ Validation with zod (schemas live in `shared/`). Name 1-24 chars, text up to 140
 
 Client rules:
 1. On entering a circle: subscribe and buffer events, fetch a snapshot, then reconcile buffered events.
-2. On every reconnect, tab becoming visible, and every 10 s as a safety net: refetch snapshot and reconcile (publish can fail after a successful DB write; the database is the truth).
+2. On reconnect, visibility and every 10 s during play (faster for visible guests waiting in the lobby): refetch snapshot and reconcile (publish can fail after a successful DB write; the database is the truth).
 3. Version guard for star events as described in section 6.
 4. Estimate clock offset to the server from `serverNow` in responses (median of the last 5 round-trip midpoint samples). All synchronized moments (the countdown) use `lightAt - offset`.
 

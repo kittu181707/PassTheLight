@@ -74,3 +74,17 @@ it("loads only sessions matching the stored circle and participant", () => {
   forget(code);
   expect(restore(code)).toBeUndefined();
 });
+
+it("applies the shared start once without resetting a later flight", () => {
+  const begun: Envelope = {
+    type: "circle.begun",
+    circle: code,
+    at: 1,
+    data: { startedAt: 1 },
+  };
+  const started = reconcile(before, begun).state;
+  expect(started.circle.startedAt).toBe(1);
+  const sent = reconcile(started, flight).state;
+  expect(reconcile(sent, begun).state).toBe(sent);
+  expect(reconcile(before, { ...begun, circle: recipient }).state).toBe(before);
+});

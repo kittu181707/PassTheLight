@@ -13,3 +13,4 @@
 - OpenAI Codex assisted with the combined AWS deployment, automated Chrome checks, local test fixes, the project writeup and a captioned demo assembled from test screenshots and the sample film.
 
 - OpenAI Codex implemented the owner-supplied P10 redesign, generated the GeoNames asset and prepared automated layout and synthetic deployment checks.
+- OpenAI Codex investigated delayed lobby exits and added redundant start delivery, guest recovery and regression checks.

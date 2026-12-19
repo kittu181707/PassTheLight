@@ -227,7 +227,14 @@ export async function circleRoute(e: Input, arn?: string) {
         await delay(Math.floor(Math.random() * 20) + 15 * (attempt + 1));
         continue;
       }
-      if (
+      if (move.action === "begin") {
+        // A participant can join while AppSync is still registering its subscription.
+        // Repeat the same committed timestamp independently, never the transaction.
+        await Promise.all([
+          emit(code, change.events),
+          delay(180).then(() => emit(code, change.events)),
+        ]);
+      } else if (
         move.action === "light" &&
         change.meta.lightAt &&
         process.env.FILM_MACHINE
