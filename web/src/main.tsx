@@ -1,3 +1,4 @@
+import { MAX_PARTICIPANTS } from "@ptl/shared";
 import { Ritual } from "./Ritual";
 import { lazy, Suspense } from "react";
 import { Volume2, VolumeX } from "lucide-react";
@@ -217,7 +218,7 @@ function Details({
             ? "Pass a real star to three simulated friends. You can invite a second device too."
             : joining
               ? "Find the people who invited you."
-              : "Create a private circle for up to eight people."}
+              : `Create a private circle for up to ${MAX_PARTICIPANTS} people.`}
         </p>
         <form onSubmit={submit}>
           {preview && (
@@ -400,7 +401,9 @@ function Lobby() {
               <div>
                 <h2>
                   <UsersRound /> Your circle{" "}
-                  <span>{data.participants.length} / 8</span>
+                  <span>
+                    {data.participants.length} / {MAX_PARTICIPANTS}
+                  </span>
                 </h2>
                 <ul aria-live="polite">
                   {data.participants.map((p) => (

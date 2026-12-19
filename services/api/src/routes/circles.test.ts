@@ -1,3 +1,5 @@
+import { MAX_PARTICIPANTS } from "@ptl/shared";
+import { memberColor } from "../domain/circle";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { mockClient } from "aws-sdk-client-mock";
 import {
@@ -86,7 +88,7 @@ it("keeps the private snapshot free of tokens and hashes", async () => {
   expect(Snapshot.parse(state).ornaments).toHaveLength(1);
   expect(state.circle.readyAt).toBeUndefined();
 });
-it("rejects arbitrary cities, forged identities and ninth participants", async () => {
+it("rejects arbitrary cities, forged identities and over-capacity joins", async () => {
   expect(
     (await api("join", "", { ...person, city: { ...person.city, lat: 0.13 } }))
       .status,
@@ -95,7 +97,7 @@ it("rejects arbitrary cities, forged identities and ninth participants", async (
     (await api("throw", host, { to: "ANY", edge: "top", actor: pid(guest) }))
       .status,
   ).toBe(400);
-  for (let i = 0; i < 5; i++)
+  for (let i = 0; i < MAX_PARTICIPANTS - 3; i++)
     expect((await api("join", "", person)).status).toBe(201);
   expect((await api("join", "", person)).status).toBe(409);
 });
@@ -278,4 +280,28 @@ it("requires a second participant", async () => {
   delete rows.get("META")!.startedAt;
   for (const token of [guest, other]) rows.delete("P#" + pid(token));
   expect((await api("begin", host)).status).toBe(409);
+});
+
+it("assigns distinct high contrast colours", () => {
+  const colors = Array.from({ length: MAX_PARTICIPANTS }, (_, i) =>
+    memberColor(i),
+  );
+  expect(new Set(colors).size).toBe(MAX_PARTICIPANTS);
+  function luminance(hex: string) {
+    return hex
+      .slice(1)
+      .match(/../g)!
+      .reduce((sum, v, i) => {
+        const x = parseInt(v, 16) / 255;
+        return (
+          sum +
+          [0.2126, 0.7152, 0.0722][i]! *
+            (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)
+        );
+      }, 0);
+  }
+  for (const c of colors)
+    expect(
+      (luminance(c) + 0.05) / (luminance("#081930") + 0.05),
+    ).toBeGreaterThan(4.5);
 });

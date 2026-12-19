@@ -1,6 +1,7 @@
 import cities from "./cities.json";
 export { cities };
 import { z } from "zod";
+export const MAX_PARTICIPANTS = 20;
 export const APP_NAME = "Pass the Light";
 export const Health = z.strictObject({ ok: z.literal(true) });
 export const Id = z.string().regex(/^[A-HJ-NP-Z2-9]{8}$/);
@@ -98,9 +99,9 @@ export type Ornament = z.infer<typeof Ornament>;
 export const Hop = z.strictObject({ fromId: Id, toId: Id, at: time });
 export const Snapshot = z.strictObject({
   circle: Circle,
-  participants: z.array(Participant).min(1).max(8),
+  participants: z.array(Participant).min(1).max(MAX_PARTICIPANTS),
   star: Star,
-  ornaments: z.array(Ornament).max(8),
+  ornaments: z.array(Ornament).max(MAX_PARTICIPANTS),
   ...atServer,
 });
 export type Snapshot = z.infer<typeof Snapshot>;
@@ -114,7 +115,7 @@ export const CircleItem = Circle.omit({ code: true }).extend({
   hostId: Id,
   revision: z.int().positive(),
   createdAt: time,
-  maxParticipants: z.literal(8),
+  maxParticipants: z.int().min(2).max(MAX_PARTICIPANTS),
 });
 export const ParticipantItem = Participant.omit({ id: true }).extend({
   ...row,

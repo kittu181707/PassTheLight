@@ -1,4 +1,4 @@
-import { cities } from "@ptl/shared";
+import { cities, MAX_PARTICIPANTS } from "@ptl/shared";
 import type { Items, Envelope, RequestBody, Participant } from "@ptl/shared";
 export type Room = {
   meta: Items["circle"];
@@ -43,6 +43,25 @@ const colors = [
   "#e6bcff",
   "#ffe8ba",
 ];
+export function memberColor(index: number) {
+  if (colors[index]) return colors[index]!;
+  const hue = (index * 137.507764) % 360,
+    light = 0.73,
+    sat = 0.78;
+  const channel = (n: number) => {
+    const k = (n + hue / 30) % 12;
+    return Math.round(
+      255 *
+        (light -
+          sat *
+            Math.min(light, 1 - light) *
+            Math.max(-1, Math.min(k - 3, 9 - k, 1))),
+    )
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return "#" + channel(0) + channel(8) + channel(4);
+}
 function member(
   meta: Room["meta"],
   identity: Identity,
@@ -57,7 +76,7 @@ function member(
     ttl: meta.ttl,
     name: data.name,
     city: data.city,
-    color: colors[index]!,
+    color: memberColor(index),
     isHost: index === 0,
     isBot: false,
     tokenHash,
@@ -103,7 +122,7 @@ export function initial(
     hostId,
     createdAt: now,
     status: "gathering",
-    maxParticipants: 8,
+    maxParticipants: MAX_PARTICIPANTS,
     isDemo: false,
     readyAt: now,
   };
@@ -139,7 +158,7 @@ export function transition(
     base = { circle: pk.slice(2), at: now };
   guard(meta.status === "gathering", "circle_already_lit");
   if (move.action === "join") {
-    guard(people.length < 8, "circle_full");
+    guard(people.length < MAX_PARTICIPANTS, "circle_full");
     guard(
       identity && !people.some((p) => pidOf(p) === identity.participantId),
       "participant_conflict",

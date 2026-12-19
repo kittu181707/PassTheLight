@@ -5,6 +5,7 @@ import { Amplify } from "aws-amplify";
 import { events } from "aws-amplify/api";
 import {
   cities,
+  MAX_PARTICIPANTS,
   Envelope,
   routes,
   Snapshot,
@@ -193,6 +194,26 @@ async function run() {
         star[1]?.type === "star.caught" &&
         star[1].version === 3,
     );
+    for (let n = players.length + 1; n < MAX_PARTICIPANTS; n++) {
+      for (let attempt = 0; ; attempt++) {
+        const join = await post(prefix + "/join", {
+          name: "Join " + n,
+          city: cities[0],
+        });
+        if (join.status === 201) break;
+        if (attempt >= 5 || ![409, 429, 503].includes(join.status))
+          throw Error("Join failed " + join.status);
+        await pause(150 * 2 ** attempt);
+      }
+    }
+    const final = await fetch(apiUrl + prefix + "/state", {
+      headers: { authorization: "Bearer " + host.token },
+    });
+    check(
+      "Full circle joined",
+      Snapshot.parse(await final.json()).participants.length ===
+        MAX_PARTICIPANTS,
+    );
   } finally {
     live.close();
   }
@@ -200,7 +221,7 @@ async function run() {
 const timer = setTimeout(() => {
   console.error("Race timed out");
   process.exit(1);
-}, 60000);
+}, 120000);
 run()
   .catch((err) => {
     console.error(err instanceof Error ? err.message : "Race failed");

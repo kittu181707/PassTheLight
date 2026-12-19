@@ -68,9 +68,12 @@ export async function read(code: string): Promise<Room> {
       }),
     );
     if (check.Item?.revision !== meta.revision) continue;
+    const star = StarItem.parse(rows.find((r) => r.sk === "STAR"));
+    // A pre-v1.2 circle already passing the star must not fall back to its lobby.
+    if (meta.isDemo || star.version > 1) meta.startedAt ??= meta.createdAt;
     return {
       meta,
-      star: StarItem.parse(rows.find((r) => r.sk === "STAR")),
+      star,
       people: rows
         .filter((r) => r.sk.startsWith("P#"))
         .map((r) => ParticipantItem.parse(r)),
