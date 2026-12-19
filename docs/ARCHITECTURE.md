@@ -25,7 +25,15 @@ Each mutation checks the circle revision in a DynamoDB transaction. A catch also
 
 The subscription handler rejects wildcard channel paths. Circle codes are still sensitive. The client should retry transient catch failures with the same transfer ID and reconcile from a snapshot. The account has ten concurrent Lambda executions in Mumbai.
 
-The host commits startedAt once. AppSync broadcasts the same start immediately and again after 180 ms. Clients apply the first start without waiting for any pending snapshot and ignore duplicate notices. The host can also use the authenticated Begin response. Visible waiting guests check the snapshot every 650–800 ms in small rooms, scaling up to 2.4–2.55 seconds at capacity to limit traffic. The normal ten-second safety refresh resumes on start. Joining clears readyAt even during play. The room cap is 20. Older rows with a limit of eight remain readable. Active legacy circles use creation time as a fallback start. The browser fetches compressed GeoNames data on demand.
+The host commits startedAt once. AppSync broadcasts the same start immediately and again after 180 ms. Clients apply the first start without waiting for any pending snapshot and ignore duplicate notices. The host can also use the authenticated Begin response. Visible waiting guests check the snapshot every 650–800 ms in small rooms, scaling up to 2.4–2.55 seconds at capacity to limit traffic. The normal ten-second safety refresh resumes on start. Joining clears readyAt even during play. The room cap is 20. Older rows with a limit of eight remain readable. Active legacy circles use creation time as a fallback start.
+
+## Place search
+
+Opening the picker starts a single download of the Vite-hashed `cities.bin` containing GeoNames cities1000 (172,450 places, 1,890,657 gzip bytes). Static assets are immutable for one year. The API bundle excludes the full dataset and index. Queries stay in the browser.
+
+A worker inflates the file and decodes country and admin1 runs, UTF-8 names, four-decimal coordinates and population byte planes. It builds population-ordered prefix and character-pair lists once. After an 80 ms debounce it returns up to eight results, using the least common query pair for secondary matches. Failed loads can be retried.
+
+A missing place stores the typed name in `city.name`, sets `approximate` to true and saves the nearby place name in `nearest`. Region, country and coordinates come from that selection. Existing locations omit both optional fields. Shared schemas enforce lengths and coordinate bounds and reject control characters and angle brackets without consulting the dataset.
 
 ## Scheduled lighting
 

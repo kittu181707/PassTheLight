@@ -66,7 +66,7 @@ Direct dependencies and development tools. Fontsource supplies Cormorant Garamon
 | @types/three                              | 0.187.0  | MIT        |
 | lucide-react                              | 1.94.0   | ISC        |
 
-[GeoNames](https://download.geonames.org/export/dump/) populated places, countries and administrative regions, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Rounded coordinates, normalized Tenali and sorted by population. Layout tests use playwright-core (Apache-2.0). Archive extraction uses fflate 0.8.4 (MIT).
+[GeoNames](https://download.geonames.org/export/dump/) `cities1000.zip`, `countryInfo.txt` and `admin1CodesASCII.txt`, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The generated `web/src/cities.bin` contains 172,450 places in 1,890,657 gzip bytes. We rounded coordinates, grouped by country and region, normalized Thenali to Tenali and shortened an overlength township name to Dysart et al. Layout tests use playwright-core (Apache-2.0). Archive extraction uses fflate 0.8.4 (MIT).
 
 The globe uses [Natural Earth](https://www.naturalearthdata.com/) public domain land outlines through world-atlas.
 

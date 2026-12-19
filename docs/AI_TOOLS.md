@@ -14,3 +14,4 @@
 
 - OpenAI Codex implemented the owner-supplied P10 redesign, generated the GeoNames asset and prepared automated layout and synthetic deployment checks.
 - OpenAI Codex investigated delayed lobby exits and added redundant start delivery, guest recovery and regression checks.
+- OpenAI Codex packed the P11 GeoNames data, implemented indexed search and approximate places, and prepared browser and schema checks.

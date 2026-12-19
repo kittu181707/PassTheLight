@@ -116,7 +116,7 @@ Keys: `pk` (S), `sk` (S). On-demand billing. TTL attribute `ttl` (epoch seconds)
 | Item | pk | sk | Attributes |
 |---|---|---|---|
 | Circle | `C#{code}` | `META` | name, hostId, revision (internal optimistic lock), status (`gathering` or `lit`), createdAt, startedAt?, lightAt?, readyAt?, scheduledFor?, filmAttempt?, filmStatus?, maxParticipants (20, accepts legacy 8), isDemo |
-| Participant | `C#{code}` | `P#{pid}` | name, city{name,region?,country,lat,lon}, color, isHost, isBot, tokenHash, contributed (bool), joinedAt |
+| Participant | `C#{code}` | `P#{pid}` | name, city{name,region?,country,lat,lon,approximate?,nearest?}, color, isHost, isBot, tokenHash, contributed (bool), joinedAt |
 | Star | `C#{code}` | `STAR` | ownerId, state (`held` or `in_flight`), version (number), fromId?, toId? (pid or `ANY`), transferId?, lastTransferId?, hop (number), edge?, spin?, hasVoice?, voiceKey?, thrownAt?, updatedAt |
 | Ornament | `C#{code}` | `O#{pid}` | pid, text?, voiceKey?, photoKey?, color, createdAt (one per participant by key design) |
 | History | `C#{code}` | `H#{version zero-padded to 6}` | fromId, toId, transferId, at, voiceKey? |
@@ -196,7 +196,9 @@ All responses are JSON and include `serverNow` (epoch ms). Errors: `{ "error": {
 **Snapshot** = `{ circle:{code,name,status,startedAt?,filmStatus?,lightAt?,readyAt?,isDemo}, participants:[{id,name,city,color,isHost,isBot,contributed}], star:{ownerId,state,version,fromId?,toId?,transferId?,lastTransferId?,hop,edge?,hasVoice?,spin?}, ornaments:[{pid,text?,color,voiceUrl?,photoUrl?,createdAt}], serverNow }`.
 `voiceUrl` and `photoUrl` are presigned GET URLs, 1 hour expiry. Never return tokens or hashes.
 
-Validation with zod (schemas live in `shared/`). Name 1-24 chars, text up to 140 chars, city and country names 1–80 characters, region optional, latitude ±90°, longitude ±180°. The browser lazy-loads GeoNames. The server only validates the shape and bounds.
+Validation with zod (schemas live in `shared/`). Name 1-24 chars, text up to 140 chars, city and country names 1–80 characters, optional region up to 80 characters, latitude ±90°, longitude ±180°. Reject control characters and angle brackets in location text. Optional `approximate` is boolean and optional `nearest` is a name of 1–80 characters. The server only checks shape and bounds.
+
+Open the picker to load GeoNames cities1000 (172,450 places, 1,890,657 gzip bytes). Show loading and retry states. Search normalized city, region and country after 80 ms. Return up to eight results by exact name, prefix, word start and substring, with population breaking ties. When a place is missing, preserve the typed name and use a nearby selection for coordinates, region and country. Show “near” in member lists. The globe, ornaments and keepsake read the saved name.
 
 ---
 
@@ -277,7 +279,7 @@ Visual and audio direction:
 - Participant tokens only in `Authorization` headers (no cookies), stored in `localStorage` per circle code.
 - API Gateway stage throttling enabled (e.g. 20 req/s steady, 50 burst). Lambda validates everything with zod. Circle size cap 20. Content caps in section 9.
 - Realtime API key can only connect and subscribe. Circle codes are 8 random chars, so channel names are unguessable capabilities. Known limitation (state it honestly in the README): anyone holding a code can listen to that circle's event stream; media is only reachable via short-lived signed URLs returned to authenticated participants.
-- Locations are city-level only, chosen by the participant from a bundled list. No GPS, no IP geolocation.
+- Locations are city-level only, chosen from the bundled list or approximated using a nearby place chosen by the participant. No GPS, no IP geolocation.
 - Logs are structured JSON (route, circle, outcome, condition result, latency) with no tokens, names or text content.
 - Never commit secrets, API keys, `web/public/config.json`, or `cdk.out`.
 - Everything expires: DynamoDB TTL 7 days, S3 lifecycle 7 days.

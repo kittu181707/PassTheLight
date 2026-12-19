@@ -75,7 +75,7 @@ Use an authenticated deployment profile with AWS_REGION set to ap-south-1. Confi
 
 Run `npm run race-test` with a refreshed config and permission to query the deployed ptl-main table. It creates an expiring test circle, races 25 calls across four catchers and checks one history entry before expanding the circle to 20.
 
-City search uses [GeoNames cities15000](https://download.geonames.org/export/dump/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with rounded coordinates and normalized names. Run `node scripts/build-cities.mjs` to rebuild.
+City search uses [GeoNames cities1000](https://download.geonames.org/export/dump/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with rounded coordinates and normalized names. Opening the picker downloads `web/src/cities.bin` (172,450 places, 1,890,657 gzip bytes). Search by city, region or country. If your town is missing, type its name and choose a nearby place for the globe. Never enter a home address. Run `node scripts/build-cities.mjs` to rebuild.
 
 ## AI tools used
 
