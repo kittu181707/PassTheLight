@@ -245,20 +245,14 @@ export function Ritual({ data, session, config, qr }: Props) {
         >
           <X />
         </button>
-        {open && circle.filmStatus === "ready" && (
-          <button
-            className="readyChip"
-            onClick={() => {
-              map.current?.close();
-              showFilm(true);
-            }}
-          >
-            Film ready · Watch
-          </button>
-        )}
         {open && (
           <Suspense fallback={<p>Loading globe…</p>}>
             <Globe
+              close={() => map.current?.close()}
+              film={() => {
+                map.current?.close();
+                showFilm(true);
+              }}
               session={session}
               participants={participants}
               config={config}

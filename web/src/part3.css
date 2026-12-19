@@ -1,43 +1,171 @@
-.ritual nav {
-  max-width: 98vw;
+#root dialog.mapDialog {
+  margin: 0;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  background: radial-gradient(ellipse, #071b3394, #030f24db);
+  color: white;
 }
-.ritual .mapLink,
-.mapControls{display:flex;gap:8px;justify-content:center;align-items:center}
-.localTime {
-  display: block;
-  margin: 16px auto;
-  font: 600 32px/1.1 var(--serif);
-  color: var(--gold);
+.mapDialog::backdrop {
+  background: #030e2099;
 }
-dialog.mapDialog {
-  width: min(580px, 96vw);
-  text-align: center;
-  padding: 32px 18px 22px;
+.mapDialog[open] {
+  animation: atlasFade 0.6s both;
 }
-.world h1 {
-  font-size: clamp(32px, 5vw, 44px);
-  margin: 8px auto 0;
+@keyframes atlasFade {
+  from {
+    opacity: 0;
+  }
+}
+.mapDialog .close {
+  z-index: 2;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}
+.world,
+.world canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
 .world canvas {
-  touch-action: none;
   cursor: grab;
-  width: min(100%, 52svh);
-  margin: 0 auto;
 }
 .world canvas:active {
   cursor: grabbing;
 }
-.world h2 {
+.atlasHead,
+.routeInfo {
+  position: absolute;
+  inset: max(12px, env(safe-area-inset-top)) 76px auto 4vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+.atlasHead h2 {
+  font: 600 clamp(24px, 3vw, 40px)/1.1 var(--serif);
+  margin: 0;
+}
+.atlasHead span,
+.world button {
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 26px;
+  background: #132c47cc;
+  border: 1px solid #add8f52b;
+  color: #d7eafd;
+}
+.routeInfo {
+  inset: auto 12px max(12px, env(safe-area-inset-bottom));
+  flex-direction: column;
+  text-align: center;
+}
+.world button {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  font: 600 28px var(--serif);
-  margin: 7px 0 0;
+  pointer-events: auto;
 }
-.world small {
-  color: var(--muted);
+.world button:hover {
+  background: #24455f;
 }
-.mapControls {
-  color: var(--gold);
+.world button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
-.mapControls button {
-  padding: 8px;
+#root .routeInfo p {
+  color: #ffe5b2;
+  font: 600 clamp(18px, 2.1vw, 29px)/1.15 var(--serif);
+  margin: 0;
+  max-width: 100%;
+}
+.mapControls,
+.routeEnd,
+.timeline {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.routeEnd button:first-child {
+  color: #301d08;
+  background: #ffdb97;
+}
+.timeline {
+  width: min(520px, 96%);
+  gap: 0;
+}
+.timeline span {
+  flex: 1;
+  max-width: 140px;
+  min-width: 0;
+  font-size: 10px;
+  color: #9ab8ce;
+}
+.timeline span:before {
+  display: block;
+  content: "";
+  margin: 2px 0;
+  height: 9px;
+  background:
+    radial-gradient(circle, #7392a9 3px, transparent 4px),
+    linear-gradient(#86a5b761, #86a5b761) center/100% 1px no-repeat;
+}
+.timeline [data-past="true"]:before {
+  background:
+    radial-gradient(circle, #ffdf87 3px, transparent 4px),
+    linear-gradient(#ffcf7d80, #ffcf7d80) center/100% 1px no-repeat;
+}
+@media (max-width: 599px) {
+  .atlasHead {
+    flex-direction: column;
+    align-items: start;
+  }
+  .atlasHead span {
+    font-size: 11px;
+    padding: 4px 9px;
+  }
+  .world button {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 509px) {
+  .atlasHead {
+    top: 9px;
+  }
+  .routeInfo {
+    bottom: 6px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+    gap: 2px;
+  }
+  .routeInfo p,
+  .timeline {
+    grid-column: 1/-1;
+  }
+  .world button {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .mapControls:only-child {
+    grid-column: 1/-1;
+  }
+  .mapControls:not(:has(+ .routeEnd)) {
+    grid-column: 1/-1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapDialog[open] {
+    animation: none;
+  }
 }
