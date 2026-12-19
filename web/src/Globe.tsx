@@ -1,23 +1,12 @@
 import { useMemo, useEffect, useRef, useState } from "react";
-import {
-  geoDistance,
-  geoGraticule10,
-  geoInterpolate,
-  geoOrthographic,
-  geoCentroid,
-  geoPath,
-} from "d3-geo";
-import land from "./land.json";
+import { geoDistance, geoInterpolate, geoCentroid } from "d3-geo";
+import * as T from "three";
+import earthNightUrl from "./earth-night.jpg";
 import type { Participant, ResponseBody } from "@ptl/shared";
 import { request, type Config } from "./lib/api";
 import type { Session } from "./lib/session";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-const dots = land.map(([x, y]): [number, number, number] => {
-  const a = (x! * Math.PI) / 180,
-    b = (y! * Math.PI) / 180;
-  return [Math.cos(a) * Math.cos(b), Math.sin(a) * Math.cos(b), Math.sin(b)];
-});
-const grid = geoGraticule10();
+
 type Pair = [number, number];
 const point = (p: Participant): Pair => [p.city.lon, p.city.lat];
 type Hop = ResponseBody<"journey">["hops"][number];
@@ -29,6 +18,33 @@ type Props = {
   close: () => void;
   film: () => void;
 };
+
+// Exact match to Three.js SphereGeometry default equirectangular UV mapping
+function latLonToVec3(lon: number, lat: number, radius = 1): T.Vector3 {
+  const phi = (lon * Math.PI) / 180;
+  const theta = (lat * Math.PI) / 180;
+  const cl = Math.cos(theta);
+  return new T.Vector3(
+    radius * cl * Math.cos(phi),
+    radius * Math.sin(theta),
+    -radius * cl * Math.sin(phi),
+  );
+}
+
+function makeGlowSpriteTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "rgba(255,252,235,1)");
+  g.addColorStop(0.18, "rgba(255,222,126,0.9)");
+  g.addColorStop(0.45, "rgba(255,168,62,0.34)");
+  g.addColorStop(1, "rgba(255,128,24,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  return new T.CanvasTexture(c);
+}
+
 export default function Globe({
   participants,
   session,
@@ -37,7 +53,8 @@ export default function Globe({
   close,
   film,
 }: Props) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const glCanvas = useRef<HTMLCanvasElement>(null);
+  const hudCanvas = useRef<HTMLCanvasElement>(null);
   const [hops, setHops] = useState<Hop[]>([]),
     [failed, fail] = useState(false),
     [retry, bump] = useState(0);
@@ -48,7 +65,11 @@ export default function Globe({
   const dragging = useRef<Pair | null>(null);
   const cursor = useRef(playing ? 0 : Infinity),
     offset = useRef<Pair>([0, 0]);
-  const [drag, redraw] = useState(0);
+  const playingRef = useRef(playing);
+  const indexRef = useRef(index);
+  playingRef.current = playing;
+  indexRef.current = index;
+
   const route = useMemo(() => {
     const person = (id: string) => participants.find((p) => p.id === id);
     const pairs = new Set<string>(),
@@ -56,6 +77,7 @@ export default function Globe({
         a: Participant;
         b: Participant;
         track: ReturnType<typeof geoInterpolate>;
+        distRad: number;
       }[] = [];
     const places = new Map<string, Participant>();
     let km = 0;
@@ -66,10 +88,11 @@ export default function Globe({
       const key = [String(point(a)), String(point(b))].sort().join(":");
       places.set(String(point(a)), a);
       places.set(String(point(b)), b);
-      km += geoDistance(point(a), point(b)) * 6371;
+      const distRad = geoDistance(point(a), point(b));
+      km += distRad * 6371;
       if (hops.length > 12 && pairs.has(key)) continue;
       pairs.add(key);
-      legs.push({ a, b, track: geoInterpolate(point(a), point(b)) });
+      legs.push({ a, b, track: geoInterpolate(point(a), point(b)), distRad });
     }
     if (!legs.length)
       places.set(String(point(participants[0]!)), participants[0]!);
@@ -77,26 +100,361 @@ export default function Globe({
   }, [hops, participants]);
   const { legs, places } = route;
   const current = legs[index];
+
   useEffect(() => {
     if (!count) return;
     const ctrl = new AbortController();
     fail(false);
     void request(config, "journey", {}, { session, signal: ctrl.signal })
       .then((result) => {
-        if (!ctrl.signal.aborted) {
-          setHops(result.hops);
-        }
+        if (!ctrl.signal.aborted) setHops(result.hops);
       })
       .catch(() => {
         if (!ctrl.signal.aborted) fail(true);
       });
     return () => ctrl.abort();
   }, [config, count, session.code, session.participantId, retry]);
+
   useEffect(() => {
-    const c = canvas.current!,
-      ctx = c.getContext("2d")!;
-    let frame = 0,
-      previous = performance.now();
+    const canvas = glCanvas.current!;
+    const overlay = hudCanvas.current!;
+    const ctx = overlay.getContext("2d")!;
+
+    let renderer: T.WebGLRenderer;
+    try {
+      renderer = new T.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      return;
+    }
+    renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(38, 16 / 9, 0.1, 100);
+    const R = 1.0;
+
+    const disposables: { dispose(): void }[] = [];
+    const track = <X extends { dispose(): void }>(x: X) => {
+      disposables.push(x);
+      return x;
+    };
+
+    // Deep space twinkling starfield
+    const starCount = 900;
+    const sPos = new Float32Array(starCount * 3);
+    const sSize = new Float32Array(starCount);
+    for (let i = 0; i < starCount; i++) {
+      const r = 14 + Math.random() * 18;
+      const th = Math.acos(2 * Math.random() - 1);
+      const ph = Math.random() * Math.PI * 2;
+      sPos[i * 3] = r * Math.sin(th) * Math.cos(ph);
+      sPos[i * 3 + 1] = r * Math.cos(th);
+      sPos[i * 3 + 2] = r * Math.sin(th) * Math.sin(ph);
+      sSize[i] = Math.pow(Math.random(), 2.8) * 3.0 + 0.7;
+    }
+    const sGeo = track(new T.BufferGeometry());
+    sGeo.setAttribute("position", new T.BufferAttribute(sPos, 3));
+    sGeo.setAttribute("aSize", new T.BufferAttribute(sSize, 1));
+    const sMat = track(
+      new T.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uRatio: { value: 1 } },
+        vertexShader: `
+          attribute float aSize;
+          uniform float uRatio;
+          void main() {
+            gl_PointSize = aSize * uRatio;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          void main() {
+            float d = length(gl_PointCoord - 0.5);
+            float a = smoothstep(0.5, 0.08, d) * 0.8;
+            if (a < 0.01) discard;
+            gl_FragColor = vec4(0.84, 0.91, 1.0, a);
+          }
+        `,
+      }),
+    );
+    scene.add(new T.Points(sGeo, sMat));
+
+    // Exact NASA Black Marble-style night Earth sphere
+    const loader = new T.TextureLoader();
+    const earthTex = track(loader.load(earthNightUrl));
+    earthTex.colorSpace = T.SRGBColorSpace;
+    earthTex.anisotropy = 4;
+
+    const earthUniforms = {
+      uMap: { value: earthTex },
+      uTime: { value: 0 },
+    };
+    const earthGeo = track(new T.SphereGeometry(R, 72, 48));
+    const earthMat = track(
+      new T.ShaderMaterial({
+        uniforms: earthUniforms,
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vNormalWorld;
+          varying vec3 vPosWorld;
+          void main() {
+            vUv = uv;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vPosWorld = wp.xyz;
+            vNormalWorld = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uMap;
+          varying vec2 vUv;
+          varying vec3 vNormalWorld;
+          varying vec3 vPosWorld;
+          void main() {
+            vec3 N = normalize(vNormalWorld);
+            vec3 V = normalize(cameraPosition - vPosWorld);
+            vec3 moonDir = normalize(vec3(-0.62, 0.58, 0.55));
+            float diff = 0.5 + 0.5 * max(0.0, dot(N, moonDir));
+            float ndotv = max(0.0, dot(N, V));
+            float fresnel = pow(1.0 - ndotv, 2.8);
+
+            // Convert sRGB texture sample to rich bright night tones + warm amber glow
+            vec3 tex = texture2D(uMap, vUv).rgb;
+            vec3 srgb = pow(max(tex, vec3(0.0)), vec3(0.62));
+            float lightMask = smoothstep(0.08, 0.42, srgb.r - srgb.b * 0.68);
+            vec3 floorLift = vec3(0.032, 0.068, 0.13);
+            vec3 base = max(floorLift, srgb * (1.28 + 0.68 * diff));
+            // Crisp golden city-light bloom
+            vec3 cityGlow = vec3(1.0, 0.82, 0.42) * lightMask * (0.9 + srgb.r * 1.6);
+            // Subtle moonlit specular sheen on oceans
+            vec3 H = normalize(moonDir + V);
+            float spec = pow(max(0.0, dot(N, H)), 30.0) * (1.0 - lightMask) * 0.26;
+            vec3 col = base + cityGlow + vec3(0.32, 0.62, 0.96) * spec;
+            // Sapphire Rayleigh atmosphere scattering across limb
+            col += vec3(0.24, 0.62, 1.0) * fresnel * 0.88;
+            col += vec3(0.65, 0.88, 1.0) * pow(1.0 - ndotv, 5.5) * 0.52;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+      }),
+    );
+    scene.add(new T.Mesh(earthGeo, earthMat));
+
+    // Whisper-thin animated procedural cloud veil
+    const cloudGeo = track(new T.SphereGeometry(R * 1.012, 48, 36));
+    const cloudMat = track(
+      new T.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uTime: earthUniforms.uTime },
+        vertexShader: `
+          varying vec3 vP;
+          varying vec3 vN;
+          varying vec3 vW;
+          void main() {
+            vP = position;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vW = wp.xyz;
+            vN = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          varying vec3 vP;
+          varying vec3 vN;
+          varying vec3 vW;
+          float hash(vec3 p) {
+            p = fract(p * 0.3183099 + 0.1);
+            p *= 17.0;
+            return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+          }
+          float noise(vec3 x) {
+            vec3 i = floor(x);
+            vec3 f = fract(x);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                  mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+              mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                  mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+              f.z
+            );
+          }
+          float fbm(vec3 p) {
+            float v = 0.0;
+            float a = 0.5;
+            for (int i = 0; i < 4; i++) {
+              v += a * noise(p);
+              p = p * 2.15 + vec3(1.7, 9.2, 4.3);
+              a *= 0.5;
+            }
+            return v;
+          }
+          void main() {
+            vec3 p = normalize(vP) * 3.8 + vec3(uTime * 0.015, 0.0, uTime * 0.01);
+            float c = smoothstep(0.50, 0.80, fbm(p));
+            vec3 V = normalize(cameraPosition - vW);
+            float rim = smoothstep(0.05, 0.72, max(0.0, dot(normalize(vN), V)));
+            gl_FragColor = vec4(0.84, 0.91, 1.0, c * rim * 0.30);
+          }
+        `,
+      }),
+    );
+    const cloudMesh = new T.Mesh(cloudGeo, cloudMat);
+    scene.add(cloudMesh);
+
+    // Outer sapphire atmospheric rim halo (smooth Gaussian limb falloff — zero hard edge!)
+    const haloGeo = track(new T.SphereGeometry(R * 1.19, 64, 48));
+    const haloMat = track(
+      new T.ShaderMaterial({
+        side: T.BackSide,
+        transparent: true,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+        vertexShader: `
+          varying vec3 vN;
+          varying vec3 vW;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vW = wp.xyz;
+            vN = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vN;
+          varying vec3 vW;
+          void main() {
+            vec3 V = normalize(cameraPosition - vW);
+            float edge = max(0.0, dot(normalize(vN), -V));
+            float intensity = pow(edge, 4.2) * 0.95;
+            gl_FragColor = vec4(0.26, 0.66, 1.0, intensity);
+          }
+        `,
+      }),
+    );
+    scene.add(new T.Mesh(haloGeo, haloMat));
+
+    // Precompute 3D great-circle flight arcs + glowing tubes
+    const glowTex = track(makeGlowSpriteTexture());
+    const arcGroup = new T.Group();
+    scene.add(arcGroup);
+    const arcItems = legs.map((l) => {
+      const segs = 72;
+      const peak = Math.min(0.36, 0.05 + l.distRad * 0.22);
+      const pts: T.Vector3[] = [];
+      for (let i = 0; i <= segs; i++) {
+        const u = i / segs;
+        const [lon, lat] = l.track(u);
+        const lift = Math.sin(u * Math.PI) * peak;
+        pts.push(latLonToVec3(lon, lat, R + 0.008 + lift));
+      }
+      const curve = new T.CatmullRomCurve3(pts);
+      const tubeGeo = track(new T.TubeGeometry(curve, segs, 0.0072, 8, false));
+      const tubeMat = track(
+        new T.MeshBasicMaterial({
+          color: "#ffe39a",
+          transparent: true,
+          opacity: 0.9,
+          blending: T.AdditiveBlending,
+          depthWrite: false,
+        }),
+      );
+      const mesh = new T.Mesh(tubeGeo, tubeMat);
+      arcGroup.add(mesh);
+
+      const haloTubeGeo = track(
+        new T.TubeGeometry(curve, segs, 0.019, 6, false),
+      );
+      const haloTubeMat = track(
+        new T.MeshBasicMaterial({
+          color: "#ffac3c",
+          transparent: true,
+          opacity: 0.25,
+          blending: T.AdditiveBlending,
+          depthWrite: false,
+        }),
+      );
+      const haloMesh = new T.Mesh(haloTubeGeo, haloTubeMat);
+      arcGroup.add(haloMesh);
+
+      return { mesh, haloMesh, tubeGeo, haloTubeGeo, tubeMat, haloTubeMat, curve, segs };
+    });
+
+    // Blazing comet head sprite for active hop
+    const comet = new T.Sprite(
+      track(
+        new T.SpriteMaterial({
+          map: glowTex,
+          color: "#fff2be",
+          transparent: true,
+          blending: T.AdditiveBlending,
+          depthWrite: false,
+        }),
+      ),
+    );
+    comet.visible = false;
+    comet.scale.setScalar(0.16);
+    scene.add(comet);
+
+    // Subtle trail sparks behind comet
+    const trail = Array.from({ length: 8 }, (_, k) => {
+      const sp = new T.Sprite(
+        track(
+          new T.SpriteMaterial({
+            map: glowTex,
+            color: "#ffd072",
+            opacity: 0.65 * (1 - k / 9),
+            transparent: true,
+            blending: T.AdditiveBlending,
+            depthWrite: false,
+          }),
+        ),
+      );
+      sp.scale.setScalar(0.08 * (1 - k / 10));
+      sp.visible = false;
+      scene.add(sp);
+      return sp;
+    });
+
+    // Beacon glow sprites at city coordinates
+    const placeBeacons = new Map<string, { p: Participant; pos: T.Vector3; glow: T.Sprite; dot: T.Mesh }>();
+    const dotGeo = track(new T.SphereGeometry(0.012, 12, 12));
+    for (const p of places) {
+      const key = String(point(p));
+      const pos = latLonToVec3(p.city.lon, p.city.lat, R + 0.008);
+      const glow = new T.Sprite(
+        track(
+          new T.SpriteMaterial({
+            map: glowTex,
+            color: "#ffc864",
+            opacity: 0.8,
+            transparent: true,
+            blending: T.AdditiveBlending,
+            depthWrite: false,
+          }),
+        ),
+      );
+      glow.position.copy(pos);
+      glow.scale.setScalar(0.14);
+      scene.add(glow);
+
+      const dotMat = track(new T.MeshBasicMaterial({ color: "#ffe7a3" }));
+      const dot = new T.Mesh(dotGeo, dotMat);
+      dot.position.copy(pos);
+      scene.add(dot);
+      placeBeacons.set(key, { p, pos, glow, dot });
+    }
+
     const mid = geoCentroid({
       type: "MultiPoint",
       coordinates: places.map(point),
@@ -105,278 +463,187 @@ export default function Globe({
     const duration = Math.min(2150, 28800 / Math.max(legs.length, 1));
     const views = legs.map((l) => ({
       point: l.track(0.5),
-      zoom:
-        0.74 /
-        Math.max(0.00005, Math.sin(geoDistance(point(l.a), point(l.b)) / 2)),
+      zoom: Math.min(2.6, Math.max(1.0, 0.92 / Math.max(0.28, Math.sin(l.distRad / 2)))),
     }));
-    const wide = { point: center, zoom: 1 };
-    const projection = geoOrthographic().clipAngle(90);
+    const wide = { point: center, zoom: 1.0 };
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const tau = Math.PI * 2;
-    const surfaceLayer = document.createElement("canvas");
-    const layer = surfaceLayer.getContext("2d")!;
-    let lastView = "";
-    function draw(now: number) {
-      const dpr = Math.min(devicePixelRatio, 2),
-        w = c.clientWidth,
-        h = c.clientHeight;
-      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
-        c.width = Math.round(w * dpr);
-        c.height = Math.round(h * dpr);
-      }
+    const totalIndices = arcItems[0]?.tubeGeo.index?.count ?? 0;
+
+    let frame = 0;
+    let running = true;
+    let previous = performance.now();
+    let elapsed = 0;
+    const tmpVec = new T.Vector3();
+    const camDir = new T.Vector3();
+
+    const resize = () => {
+      const w = Math.max(1, canvas.clientWidth);
+      const h = Math.max(1, canvas.clientHeight);
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h, false);
+      overlay.width = Math.round(w * dpr);
+      overlay.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      if (playing && legs.length)
-        cursor.current += Math.min(80, now - previous) / duration;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      sMat.uniforms.uRatio!.value = dpr;
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    resize();
+
+    function draw(now: number) {
+      if (!running) return;
+      const dt = Math.min(0.08, Math.max(0, (now - previous) / 1000));
       previous = now;
-      const n = Math.min(legs.length, Math.floor(cursor.current)),
-        leg = legs[n];
-      if (index !== n) select(n);
+      if (!still) elapsed += dt;
+      earthUniforms.uTime.value = elapsed;
+      cloudMesh.rotation.y = elapsed * 0.012;
+
+      const w = Math.max(1, canvas.clientWidth);
+      const h = Math.max(1, canvas.clientHeight);
+      const short = h < 510;
+      const portrait = w < 600;
+      const safeTop = short ? 50 : portrait ? 86 : 78;
+      const safeBottom = short ? 102 : portrait ? 183 : 170;
+
+      if (playingRef.current && legs.length) {
+        cursor.current += (dt * 1000) / duration;
+      }
+      const n = Math.min(legs.length, Math.floor(cursor.current));
+      const leg = legs[n];
+      if (indexRef.current !== n) select(n);
+
       const u = leg
         ? cursor.current - n
         : ((cursor.current - n) * duration) / 1500;
-      const f = Math.min(1, u / (leg ? 0.42 : 0.75)),
-        t = f * f * (3 - 2 * f);
-      const before = views[n - 1] ?? wide,
-        after = views[n] ?? wide;
+      const f = Math.min(1, u / (leg ? 0.42 : 0.75));
+      const t = f * f * (3 - 2 * f);
+      const before = views[n - 1] ?? wide;
+      const after = views[n] ?? wide;
       const at = geoInterpolate(before.point, after.point)(t);
-      const focus: Pair = [
-        at[0] + offset.current[0],
-        Math.max(-89, Math.min(89, at[1] + offset.current[1])),
-      ];
+      const focusLon = at[0] + offset.current[0];
+      const focusLat = Math.max(-85, Math.min(85, at[1] + offset.current[1]));
       const zoom = Math.exp(
         Math.log(before.zoom) * (1 - t) + Math.log(after.zoom) * t,
       );
-      const short = h < 510,
-        portrait = w < 600;
-      const safeTop = short ? 50 : portrait ? 86 : 78,
-        safeBottom = short ? 102 : portrait ? 183 : 170;
-      const cx = w / 2,
-        cy = (h + safeTop - safeBottom) / 2;
-      const radius = Math.min(w * 0.45, (h - safeTop - safeBottom) * 0.46),
-        r = radius * zoom;
-      c.dataset.scale = r.toFixed(2);
-      projection.translate([cx, cy]).rotate([-focus[0], -focus[1]]).scale(r);
-      const front = (p: Pair) => geoDistance(p, focus) < Math.PI * 0.5;
-      function disk(
-        x: number,
-        y: number,
-        size: number,
-        color: string | CanvasGradient,
-      ) {
-        ctx.beginPath();
-        ctx.arc(x, y, size, 0, tau);
-        ctx.fillStyle = color;
-        ctx.fill();
-      }
-      function glow(x: number, y: number, size: number, color: string) {
-        const gr = ctx.createRadialGradient(x, y, 0, x, y, size);
-        gr.addColorStop(0, color);
-        gr.addColorStop(1, "#ffa84300");
-        disk(x, y, size, gr);
-      }
-      const signature = [w, h, dpr, r, focus[0], focus[1]].join("/");
-      if (lastView !== signature) {
-        lastView = signature;
-        if (
-          surfaceLayer.width !== c.width ||
-          surfaceLayer.height !== c.height
-        ) {
-          surfaceLayer.width = c.width;
-          surfaceLayer.height = c.height;
+
+      // Keep globe framed nicely between top header and bottom route HUD
+      const usableH = Math.max(0.42, (h - safeTop - safeBottom) / h);
+      const baseDist = Math.max(
+        w < h ? 4.4 / Math.max(0.55, w / h) : 3.7,
+        3.55 / usableH,
+      );
+      const camDist = baseDist / zoom;
+      const shiftY = (safeTop - safeBottom) / (2 * h);
+      const camPos = latLonToVec3(focusLon, focusLat, camDist);
+      camera.position.copy(camPos);
+      camera.lookAt(0, 0, 0);
+      camera.setViewOffset(w, h, 0, -shiftY * h * 0.65, w, h);
+      canvas.dataset.scale = String(Math.round(Math.min(w, h) * 0.42 * zoom));
+
+      const progress = Math.min(1, Math.max(0, (u - 0.32) / 0.58));
+      const seen = new Set<string>();
+      comet.visible = false;
+      trail.forEach((sp) => (sp.visible = false));
+
+      for (let i = 0; i < arcItems.length; i++) {
+        const item = arcItems[i]!;
+        const legItem = legs[i]!;
+        if (i > n) {
+          item.mesh.visible = false;
+          item.haloMesh.visible = false;
+          continue;
         }
-        layer.setTransform(dpr, 0, 0, dpr, 0, 0);
-        layer.clearRect(0, 0, w, h);
-        function seaDisk(
-          x: number,
-          y: number,
-          size: number,
-          color: CanvasGradient,
-        ) {
-          layer.beginPath();
-          layer.arc(x, y, size, 0, tau);
-          layer.fillStyle = color;
-          layer.fill();
-        }
-        const surface = Math.min(r, Math.max(w, h) * 1.6);
-        if (r < Math.max(w, h) * 1.5) {
-          const rim = layer.createRadialGradient(
-            cx,
-            cy,
-            r * 0.96,
-            cx,
-            cy,
-            r * 1.19,
-          );
-          rim.addColorStop(0, "#92e6ffbe");
-          rim.addColorStop(0.2, "#68ccff6b");
-          rim.addColorStop(1, "#529dff00");
-          seaDisk(cx, cy, r * 1.19, rim);
-        }
-        const sea = layer.createRadialGradient(
-          cx - surface * 0.42,
-          cy - surface * 0.56,
-          0,
-          cx,
-          cy,
-          surface,
-        );
-        sea.addColorStop(0, "#215372");
-        sea.addColorStop(0.62, "#0b2a4a");
-        sea.addColorStop(0.96, "#06142d");
-        sea.addColorStop(1, "#143957");
-        seaDisk(cx, cy, surface, sea);
-        layer.save();
-        layer.clip();
-        const alpha = Math.max(0, Math.min(1, (9 - zoom) / 5));
-        layer.lineWidth = 0.5;
-        layer.strokeStyle = "#abebff26";
-        layer.beginPath();
-        if (zoom < 8) {
-          geoPath(projection, layer)(grid);
-        } else {
-          const spacing = radius * 0.28;
-          for (let i = -10; i <= 10; i++) {
-            layer.moveTo(cx + i * spacing, 0);
-            layer.lineTo(cx + i * spacing, h);
-            layer.moveTo(0, cy + i * spacing);
-            layer.lineTo(w, cy + i * spacing);
-          }
-        }
-        layer.stroke();
-        if (alpha > 0) {
-          layer.globalAlpha = alpha;
-          layer.fillStyle = "#73c4c5";
-          const size = Math.min(2.7, Math.max(1, r * 0.0065));
-          layer.beginPath();
-          const lat = (focus[1] * Math.PI) / 180,
-            lon = (focus[0] * Math.PI) / 180,
-            sl = Math.sin(lat),
-            cl = Math.cos(lat),
-            so = Math.sin(lon),
-            co = Math.cos(lon);
-          for (const [a, b, z] of dots) {
-            const depth = a * co + b * so;
-            if (depth * cl + z * sl <= 0) continue;
-            const x = cx + r * (b * co - a * so),
-              y = cy - r * (z * cl - depth * sl);
-            if (x < 0 || x > w || y < 0 || y > h) continue;
-            layer.moveTo(x + size, y);
-            layer.arc(x, y, size, 0, tau);
-          }
-          layer.fill();
-        }
-        layer.restore();
-        if (zoom < 5) {
-          const line = layer.createLinearGradient(
-            cx - r,
-            cy - r,
-            cx + r,
-            cy + r,
-          );
-          line.addColorStop(0, "#9ceaff");
-          line.addColorStop(0.6, "#57bcee88");
-          line.addColorStop(1, "#ffe7a0");
-          layer.strokeStyle = line;
-          layer.lineWidth = 1.4;
-          layer.beginPath();
-          layer.arc(cx, cy, r, 0, tau);
-          layer.stroke();
-        }
-      }
-      ctx.drawImage(surfaceLayer, 0, 0, w, h);
-      const progress = Math.min(1, Math.max(0, (u - 0.32) / 0.58)),
-        seen = new Set<string>();
-      for (let i = 0; i <= n && i < legs.length; i++) {
-        const l = legs[i]!,
-          active = i === n;
-        seen.add(String(point(l.a)));
-        if (!active || progress === 1) seen.add(String(point(l.b)));
-        const curve = (v: number): Pair | null => {
-          const p = l.track(v);
-          if (!front(p)) return null;
-          const [x, y] = projection(p)!;
-          const lift = Math.sin(v * Math.PI);
-          return [
-            x + (x - cx) * lift * 0.09,
-            y + (y - cy) * lift * 0.09 - lift * radius * 0.14,
-          ];
-        };
+        const active = i === n;
         const end = active ? progress : 1;
-        ctx.beginPath();
-        let pen = false;
-        for (let j = 0; j <= 72; j++) {
-          const p = curve((end * j) / 72);
-          if (!p) {
-            pen = false;
-            continue;
-          }
-          if (pen) ctx.lineTo(...p);
-          else ctx.moveTo(...p);
-          pen = true;
-        }
-        ctx.globalAlpha = active ? 1 : 0.55;
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = "#ffb23833";
-        ctx.stroke();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = "#ffdf90";
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-        if (active && end > 0 && end < 1) {
-          for (let k = 10; k >= 0; k--) {
-            const p = curve(Math.max(0, end - k * 0.009));
-            if (p) disk(...p, 3 - k * 0.23, "#fff3c8aa");
-          }
-          const head = curve(end);
-          if (head) {
-            glow(...head, 17, "#ffc45c");
-            disk(...head, 3.3, "white");
-          }
+        seen.add(String(point(legItem.a)));
+        if (!active || end >= 0.99) seen.add(String(point(legItem.b)));
+        item.mesh.visible = end > 0.005;
+        item.haloMesh.visible = end > 0.005;
+        const drawCount = Math.floor(totalIndices * end);
+        item.tubeGeo.setDrawRange(0, drawCount);
+        item.haloTubeGeo.setDrawRange(0, drawCount);
+        item.tubeMat.opacity = active ? 0.98 : 0.48;
+        item.haloTubeMat.opacity = active ? 0.32 : 0.14;
+
+        if (active && end > 0.01 && end < 0.99) {
+          const headPos = item.curve.getPoint(end);
+          comet.position.copy(headPos);
+          comet.visible = true;
+          comet.scale.setScalar(0.15 + 0.025 * Math.sin(elapsed * 8));
+          trail.forEach((sp, k) => {
+            const tu = Math.max(0, end - (k + 1) * 0.014);
+            sp.position.copy(item.curve.getPoint(tu));
+            sp.visible = tu > 0;
+          });
         }
       }
+
+      // Pulse beacon sprites
+      for (const [key, b] of placeBeacons) {
+        const reached = !leg || seen.has(key);
+        b.glow.visible = reached;
+        if (reached) {
+          const pulse = 0.12 + 0.045 * Math.sin(elapsed * 3.2 + b.pos.x * 4);
+          b.glow.scale.setScalar(pulse);
+        }
+        (b.dot.material as T.MeshBasicMaterial).color.set(
+          reached ? "#ffe5a0" : "#9db6cc",
+        );
+      }
+
+      renderer.render(scene, camera);
+
+      // Draw crisp frosted-glass floating city pins & pulse rings on overlay 2D canvas
+      ctx.clearRect(0, 0, w, h);
+      camDir.copy(camera.position).normalize();
       const boxes: number[][] = [];
       ctx.font = "500 12px Inter,sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      for (const p of new Set([...(leg ? [leg.b, leg.a] : []), ...places])) {
-        if (!front(point(p))) continue;
-        const [x, y] = projection(point(p))!;
+      const tau = Math.PI * 2;
+      const ordered = new Set([...(leg ? [leg.b, leg.a] : []), ...places]);
+      for (const p of ordered) {
+        const key = String(point(p));
+        const beacon = placeBeacons.get(key);
+        if (!beacon) continue;
+        // Front hemisphere cull
+        if (beacon.pos.clone().normalize().dot(camDir) < 0.08) continue;
+        tmpVec.copy(beacon.pos).project(camera);
+        const x = (tmpVec.x * 0.5 + 0.5) * w;
+        const y = (-tmpVec.y * 0.5 + 0.5) * h;
         if (x < 0 || x > w || y < 0 || y > h) continue;
-        const reached = !leg || seen.has(String(point(p)));
+        const reached = !leg || seen.has(key);
         if (reached) {
-          glow(x, y, 24, "#ffc360bd");
           for (let k = 0; k < 2; k++) {
-            const v = still ? 0.4 : (now / 2300 + k * 0.5) % 1;
-            ctx.strokeStyle = "rgba(255,213,117," + (1 - v) * 0.7 + ")";
-            ctx.lineWidth = 1;
+            const v = still ? 0.4 : (((elapsed * 0.45 + k * 0.5) % 1) + 1) % 1;
+            ctx.strokeStyle = `rgba(255,216,122,${((1 - v) * 0.65).toFixed(3)})`;
+            ctx.lineWidth = 1.1;
             ctx.beginPath();
-            ctx.arc(x, y, 6 + v * 17, 0, tau);
+            ctx.arc(x, y, Math.max(1, 5 + v * 19), 0, tau);
             ctx.stroke();
           }
         }
-        disk(x, y, reached ? 5 : 3, reached ? "#ffe192" : "#a5b7c7");
-        const width = Math.min(
-          w * 0.58,
-          ctx.measureText(p.city.name).width + 18,
-        );
+        const width = Math.min(w * 0.58, ctx.measureText(p.city.name).width + 20);
         for (const [dx, dy] of [
-          [0, -27],
-          [0, 27],
-          [width / 2 + 15, 0],
-          [-width / 2 - 15, 0],
-          [0, -55],
-          [0, 55],
+          [0, -28],
+          [0, 28],
+          [width / 2 + 16, 0],
+          [-width / 2 - 16, 0],
+          [0, -56],
+          [0, 56],
         ] as Pair[]) {
-          const left = Math.max(6, Math.min(w - width - 6, x + dx - width / 2)),
-            top = y + dy - 12;
+          const left = Math.max(6, Math.min(w - width - 6, x + dx - width / 2));
+          const top = y + dy - 12;
           if (
             top < safeTop - 10 ||
             top + 24 > h - safeBottom + 9 ||
             boxes.some(
               ([a, b, d]) =>
-                left < a! + d! + 3 &&
-                left + width + 3 > a! &&
+                left < a! + d! + 4 &&
+                left + width + 4 > a! &&
                 Math.abs(top - b!) < 26,
             )
           )
@@ -384,29 +651,35 @@ export default function Globe({
           boxes.push([left, top, width]);
           ctx.beginPath();
           ctx.roundRect(left, top, width, 24, 12);
-          ctx.fillStyle = "#05132ded";
+          ctx.fillStyle = "rgba(6,16,36,0.82)";
           ctx.fill();
           ctx.lineWidth = 1;
-          ctx.strokeStyle = "#bed7ef4d";
+          ctx.strokeStyle = reached
+            ? "rgba(255,220,145,0.55)"
+            : "rgba(186,214,242,0.34)";
           ctx.stroke();
-          ctx.fillStyle = reached ? "#ffe4a5" : "#b9cfe1";
+          ctx.fillStyle = reached ? "#ffe8b2" : "#c6daec";
           ctx.fillText(p.city.name, left + width / 2, top + 12, width - 12);
           break;
         }
       }
-      if (playing && n === legs.length && legs.length && u >= 0.75) play(false);
-      if (!still || playing) frame = requestAnimationFrame(draw);
-    }
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(frame);
+
+      if (playingRef.current && n === legs.length && legs.length && u >= 0.75) {
+        play(false);
+      }
       frame = requestAnimationFrame(draw);
-    });
-    observer.observe(c);
+    }
+    frame = requestAnimationFrame(draw);
+
     return () => {
-      observer.disconnect();
+      running = false;
       cancelAnimationFrame(frame);
+      observer.disconnect();
+      for (const d of disposables) d.dispose();
+      renderer.dispose();
     };
-  }, [route, playing, index, drag]);
+  }, [route]);
+
   const overview = index >= legs.length && !playing;
   function seek(i: number, run = false) {
     cursor.current =
@@ -414,12 +687,11 @@ export default function Globe({
     select(i);
     offset.current = [0, 0];
     play(run);
-    redraw((d) => d + 1);
   }
   return (
     <section className="world">
       <canvas
-        ref={canvas}
+        ref={glCanvas}
         aria-label="Rotate the globe"
         onPointerDown={(e) => {
           dragging.current = [e.clientX, e.clientY];
@@ -429,13 +701,13 @@ export default function Globe({
         onLostPointerCapture={() => (dragging.current = null)}
         onPointerMove={(e) => {
           if (!dragging.current) return;
-          const k = 62 / Number(canvas.current?.dataset.scale || 200);
+          const k = 62 / Number(glCanvas.current?.dataset.scale || 200);
           offset.current[0] += (dragging.current[0] - e.clientX) * k;
           offset.current[1] += (e.clientY - dragging.current[1]) * k;
           dragging.current = [e.clientX, e.clientY];
-          redraw((d) => d + 1);
         }}
       />
+      <canvas ref={hudCanvas} className="globeHud" aria-hidden />
       <div className="atlasHead" data-hud="route title">
         <h2>Our light’s journey</h2>
         <span>

@@ -69,27 +69,30 @@
   width: 27px;
   aspect-ratio: 1;
   background:
-    radial-gradient(circle at 28% 23%, #fff 2%, transparent 16%),
+    radial-gradient(circle at 30% 24%, #fffffffa 0%, #ffffff88 12%, transparent 28%),
+    radial-gradient(circle at 72% 76%, #ffebc266 0%, transparent 40%),
     radial-gradient(
-      circle at 32% 24%,
+      circle at 38% 30%,
       currentColor 0%,
-      currentColor 24%,
-      #111832 94%
+      currentColor 34%,
+      #0c162c 98%
     );
   box-shadow:
-    inset 0 -3px 5px #02091e80,
-    inset 0 0 0 1px #fff7,
-    0 4px 8px #00102a88;
+    inset 0 -5px 9px #020818aa,
+    inset 0 2px 5px #ffffff88,
+    inset 0 0 0 1px #ffffff5e,
+    0 6px 14px #010a1dcc;
 }
 .bauble:before {
   content: "";
   position: absolute;
   z-index: -1;
-  top: -9%;
-  width: 26%;
-  height: 16%;
-  border-radius: 24%;
-  background: linear-gradient(90deg, #80532c, #ffe0a3, #966035);
+  top: -11%;
+  width: 30%;
+  height: 18%;
+  border-radius: 26%;
+  background: linear-gradient(90deg, #744922, #ffe7ae 45%, #d69c4a 70%, #6d4320);
+  box-shadow: 0 1px 2px #0008;
 }
 .bauble:after {
   content: "";
@@ -97,12 +100,12 @@
   inset: 0;
   border-radius: 50%;
   background:
-    radial-gradient(ellipse at 26% 22%, #ffffffe0 1%, transparent 18%),
+    radial-gradient(ellipse at 27% 20%, #fffffff0 0%, #ffffff40 12%, transparent 22%),
     radial-gradient(
-      circle at 50% 44%,
-      transparent 54%,
-      #fff6 66%,
-      transparent 69%
+      circle at 50% 48%,
+      transparent 56%,
+      #ffffff55 68%,
+      transparent 73%
     );
 }
 .memoryButton .bauble {

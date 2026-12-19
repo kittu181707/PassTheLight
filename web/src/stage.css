@@ -61,13 +61,15 @@
 .sceneTop button,
 .action,
 .members {
-  background: linear-gradient(125deg, #173350c9, #08172cd9);
+  background: linear-gradient(155deg, #1b3354b8, #061326cf);
   box-shadow:
-    0 12px 36px #010d242b,
-    inset 0 1px #ffffff0a;
-  border: 1px solid #bddff52e;
-  backdrop-filter: blur(16px);
-  border-radius: 24px;
+    0 18px 46px #01081766,
+    0 0 0 1px #ffffff0e,
+    inset 0 1px 0 #ffffff30,
+    inset 0 -1px 0 #00000059;
+  border: 1px solid #d4e8ff38;
+  backdrop-filter: blur(22px) saturate(145%);
+  border-radius: 26px;
 }
 .sceneTop button {
   flex: none;
@@ -146,7 +148,10 @@
   align-self: center;
   z-index: 2;
   font: 600 clamp(30px, 6vmin, 78px)/1 var(--serif);
-  color: #fff1bc;
+  color: #fff3c6;
+  text-shadow:
+    0 0 28px #ffbe4a88,
+    0 4px 20px #020816cc;
 }
 @media (max-width: 899px) {
   .ritual {
@@ -268,6 +273,15 @@
   transition: opacity 0.7s;
 }
 .ritual[data-focus="true"]:before {
+  opacity: 1;
+}
+.ritual[data-lit="true"]:before {
+  background: radial-gradient(
+    ellipse at 50% 54%,
+    #ffbe5536 0%,
+    #e58f2b14 34%,
+    #03091b78 88%
+  );
   opacity: 1;
 }
 .ritual[data-focus="true"] {
@@ -441,20 +455,20 @@
   position: absolute;
   left: 50%;
   translate: -50% 0;
-  bottom: -11%;
-  width: min(120vw, 160%);
-  height: 25%;
+  bottom: -6%;
+  width: min(74vw, calc(var(--tree) * 0.92));
+  height: 14%;
   background: radial-gradient(
     ellipse at center,
-    #7094bf 4%,
-    #adcae7 18%,
-    #95b6dfbd 32%,
-    transparent 70%
+    #020a1a88 0%,
+    #04102444 38%,
+    transparent 74%
   );
   pointer-events: none;
 }
 .ritual .grove .fir:before {
-  inset: 91% 0 0;
+  inset: 91% 18% 1%;
+  background: radial-gradient(ellipse, #020b1db0, transparent 68%);
 }
 @media (max-width: 899px) and (min-height: 560px) {
   .ritual {
