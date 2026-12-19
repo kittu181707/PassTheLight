@@ -11,13 +11,27 @@ Christmas is closer than you think. When the people you love are in different ci
 3. Flick the star or use Throw. On the receiving phone, hold, swipe or press Catch. Every first catch adds a new ornament.
 4. Open Our tree. Once everyone has held the star and it has landed, the host can start an eight-second countdown. Tap an ornament to revisit its memory.
 
+### Use your hand
+
+Choose a recipient and select **Use camera** on HTTPS or localhost. Hold an open palm in view until the star follows it. Sweep quickly to send. On the receiving device, hold an open palm still to catch. You can switch back to touch or use the buttons. The disconnected development route `/lab` also supports camera throws.
+
+Camera mode loads the MediaPipe runtime from the site and a hand model from Google Storage when requested. The browser runs inference locally. The app does not send camera frames or landmarks to the server. It sends the same edge and spin as a touch throw. Stop camera or switch tabs to end capture. Optional voice notes and selected photos are separate uploads.
+
+### Follow the light
+
+Open **Globe** to rotate the Earth by dragging or using the arrow keys. Step through the completed passes, replay an arc and compare distances. Locations come from chosen cities. No device location is requested.
+
+### Celebrate later
+
+Once everyone has held the star and it has landed, the host can light the tree immediately or choose **Schedule for later**. Select a local time at least three minutes ahead and more than a minute before the circle expires. Check the displayed time and zone before confirming. The decision is final and closes invitations, handoffs and edits. Each guest sees the time in their own zone. Keep the circle open or return to it before that time. The reminder updates connected sessions and does not send push notifications.
+
 ### Try it solo
 
 On a connected deployment choose Experience a demo. Enter your name and city, then throw to Amma. Three labeled simulated friends catch, leave wishes and pass the star using the real API. Keep this tab open. Pair phone shows a QR for another participant. The simulated participants use real AWS resources. Demo credentials stay in memory and session storage in the originating tab.
 
 See the [short writeup and recording script](docs/WALKTHROUGH.md).
 
-The P2 backend is live in Mumbai. The deployed page still shows the title. The frontend, handoffs, shared tree and guided demo are in source. The combined deployment and device checks are pending.
+The P2 backend is live in Mumbai. The deployed page still shows the title. The frontend and L1 through L3 features are in source. The combined deployment and device checks are pending.
 
 ## AWS architecture
 

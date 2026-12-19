@@ -19,6 +19,7 @@ export function useLighting(at?: number) {
       setDelta(undefined);
       return;
     }
+    let wait = 0;
     let frame = 0,
       last = -1;
     function tick() {
@@ -33,10 +34,22 @@ export function useLighting(at?: number) {
         }
         last = remaining;
       }
-      if (remaining) frame = requestAnimationFrame(tick);
+      if (remaining > 10)
+        wait = window.setTimeout(tick, Math.min(10000, diff - 9000));
+      else if (remaining) frame = requestAnimationFrame(tick);
     }
     tick();
-    return () => cancelAnimationFrame(frame);
+    const resume = () => {
+      clearTimeout(wait);
+      cancelAnimationFrame(frame);
+      tick();
+    };
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      document.removeEventListener("visibilitychange", resume);
+      clearTimeout(wait);
+      cancelAnimationFrame(frame);
+    };
   }, [at]);
   return { seconds, delta };
 }
@@ -52,7 +65,10 @@ export function Fir({ data, lit }: { data?: Snapshot; lit: boolean }) {
   const person = data?.participants.find((p) => p.id === selected);
   const ornament = data?.ornaments.find((o) => o.pid === selected);
   const [retry, setRetry] = useState(false);
-  const countdown = !!data?.circle.lightAt && !lit;
+  const countdown =
+    !!data?.circle.lightAt &&
+    !lit &&
+    data.circle.lightAt - serverTime() < 10000;
   useEffect(() => {
     if (countdown) dialog.current?.close();
   }, [countdown]);

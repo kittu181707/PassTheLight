@@ -1,3 +1,8 @@
+import { lazy, Suspense } from "react";
+import { Globe2 } from "lucide-react";
+import { Schedule, localDate } from "./Schedule";
+import { ApiFailure } from "./lib/api";
+import "./part3.css";
 import { useEffect, useRef, useState } from "react";
 import { TreePine, Star, QrCode, X } from "lucide-react";
 import type { Snapshot } from "@ptl/shared";
@@ -9,6 +14,7 @@ import { request, type Config } from "./lib/api";
 import { useCircle } from "./lib/realtime/circle";
 import "./ritual.css";
 
+const Globe = lazy(() => import("./Globe"));
 type Props = { data: Snapshot; session: Session; config: Config; qr: string };
 export function Ritual({ data, session, config, qr }: Props) {
   const { star, circle, participants } = data;
@@ -16,6 +22,8 @@ export function Ritual({ data, session, config, qr }: Props) {
   const [view, show] = useState(false);
   const [pending, setPending] = useState(false),
     [error, setError] = useState("");
+  const map = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const pairing = useRef<HTMLDialogElement>(null);
   const host = participants.find((p) => p.isHost);
   const isHost = host?.id === session.participantId;
@@ -32,13 +40,17 @@ export function Ritual({ data, session, config, qr }: Props) {
   useEffect(() => {
     if (mode === "incoming") {
       pairing.current?.close();
+      map.current?.close();
       show(false);
     }
   }, [mode, star.version]);
   useEffect(() => {
     if (at) pairing.current?.close();
   }, [at]);
-  async function light() {
+  useEffect(() => {
+    if (at && seconds <= 10 && !lit) map.current?.close();
+  }, [at, seconds, lit]);
+  async function light(when?: number) {
     if (!isHost || !ready || pending || at) return;
     setPending(true);
     setError("");
@@ -46,7 +58,7 @@ export function Ritual({ data, session, config, qr }: Props) {
       const { lightAt, serverNow } = await request(
         config,
         "light",
-        {},
+        { at: when },
         { session },
       );
       confirm?.({
@@ -55,9 +67,11 @@ export function Ritual({ data, session, config, qr }: Props) {
         at: serverNow,
         data: { lightAt, serverNow },
       });
-    } catch {
+    } catch (e) {
       setError(
-        "Couldn’t start the countdown. Check that everyone has held the star and try again.",
+        e instanceof ApiFailure
+          ? e.message
+          : "Couldn’t start the countdown. Check that everyone has held the star and try again.",
       );
       await refresh?.();
     } finally {
@@ -99,6 +113,16 @@ export function Ritual({ data, session, config, qr }: Props) {
             {ready ? "Tree ready" : "Our tree"} ·{" "}
             {participants.length - remaining.length}/{participants.length}
           </button>
+          <button
+            aria-label="Journey globe"
+            onClick={() => {
+              setOpen(true);
+              map.current?.showModal();
+            }}
+          >
+            <Globe2 />
+            Globe
+          </button>
         </nav>
       )}
       {!at && (
@@ -129,7 +153,15 @@ export function Ritual({ data, session, config, qr }: Props) {
                     ? "Everyone’s here"
                     : "Our Christmas tree"}
             </h1>
-            {at && !lit ? (
+            {at && seconds > 10 ? (
+              <>
+                <p>We’ll light the tree together</p>
+                <strong className="localTime">{localDate(at)}</strong>
+                <small>
+                  Shown in your time zone. Return here before the countdown.
+                </small>
+              </>
+            ) : at && !lit ? (
               <p className="countIn" role="status">
                 {seconds > 3
                   ? "Gather around the tree…"
@@ -155,16 +187,34 @@ export function Ritual({ data, session, config, qr }: Props) {
               <button
                 className="primary"
                 disabled={pending || connection === "offline"}
-                onClick={light}
+                onClick={() => light()}
               >
                 {pending ? "Gathering everyone…" : "Light the tree"}
                 <TreePine />
               </button>
             )}
+            {ready && isHost && !at && (
+              <Schedule
+                disabled={pending || connection === "offline"}
+                onSchedule={light}
+              />
+            )}
             {error && !at && <p role="alert">{error}</p>}
             {!at && mode === "incoming" && (
               <button className="primary" onClick={() => show(false)}>
                 Catch the star
+              </button>
+            )}
+            {at && (lit || seconds > 10) && (
+              <button
+                className="mapLink"
+                onClick={() => {
+                  setOpen(true);
+                  map.current?.showModal();
+                }}
+              >
+                <Globe2 />
+                See the journey
               </button>
             )}
             {lit && <div className="greeting">✦</div>}
@@ -180,6 +230,30 @@ export function Ritual({ data, session, config, qr }: Props) {
           <Fir data={data} lit={lit} />
         </main>
       )}
+      <dialog
+        className="panel mapDialog"
+        ref={map}
+        aria-label="Journey globe"
+        onClose={() => setOpen(false)}
+      >
+        <button
+          className="close"
+          aria-label="Close globe"
+          onClick={() => map.current?.close()}
+        >
+          <X />
+        </button>
+        {open && (
+          <Suspense fallback={<p>Loading globe…</p>}>
+            <Globe
+              session={session}
+              participants={participants}
+              config={config}
+              count={star.hop}
+            />
+          </Suspense>
+        )}
+      </dialog>
       <dialog
         ref={pairing}
         className="panel pairing"

@@ -69,6 +69,11 @@ export function recordEvent(e: Envelope) {
   }));
 }
 const messages: Record<string, string> = {
+  invalid_light_time:
+    "Pick a time at least three minutes ahead and before your circle expires (seven days after creation).",
+  scheduler_unavailable:
+    "Scheduling is unavailable. Try again or light the tree now.",
+  circle_not_ready: "Everyone must hold the star before lighting.",
   circle_full: "All eight places are taken.",
   circle_unavailable: "That circle has expired or the code is incorrect.",
   circle_already_lit: "This circle has already lit its tree.",

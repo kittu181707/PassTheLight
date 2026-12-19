@@ -24,3 +24,9 @@ After AWS Support verifies the account, the CDK context flag `-c cloudfront=true
 Each mutation checks the circle revision in a DynamoDB transaction. A catch also checks the flight ID, recipient and star version, writes history and updates the first-time holder’s ornament before publishing. Reads skip history and confirm the revision after the query. The receiving client must reconcile from the snapshot on reconnect. A silent throw carries no previous wish. A participant's first turn creates one ornament regardless of recording permission.
 
 The subscription handler rejects wildcard channel paths. Circle codes are still sensitive. The client should retry transient catch failures with the same transfer ID and reconcile from a snapshot. The account has ten concurrent Lambda executions in Mumbai.
+
+## Scheduled lighting
+
+The host confirms a UTC instant through the existing authenticated light endpoint. The service checks host identity, readiness, flight state and expiry. For future times it creates a one-time EventBridge Scheduler invocation 90 seconds before the target, then conditionally commits the frozen circle and absolute lighting time. A failed scheduler request leaves the circle open. A losing transaction may leave a redundant one-time reminder, which checks the committed time before publishing and is automatically deleted after invocation.
+
+The invocation role is scoped to the lighting group and API Lambda. The API can create prefixed schedules in that group and pass that role to Scheduler. The browser has no scheduling credentials. The Lambda checks the saved time and repeats the same countdown event. Clients use the committed target, corrected by the estimated server clock offset. [EventBridge schedule precision](https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html) is one minute, so delivery time cannot drive the final frame.
