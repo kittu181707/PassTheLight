@@ -1,0 +1,14 @@
+{
+  "name": "@ptl/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/handler.ts --bundle --platform=node --target=node22 --outfile=dist/handler.cjs"
+  },
+  "dependencies": {
+    "@ptl/shared": "*"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "8.10.165"
+  }
+}

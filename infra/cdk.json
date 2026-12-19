@@ -1,0 +1,4 @@
+{
+  "app": "tsx bin/ptl.ts",
+  "versionReporting": false
+}

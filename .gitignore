@@ -1,0 +1,12 @@
+node_modules/
+dist/
+cdk.out/
+.env*
+web/public/config.json
+coverage/
+*.pem
+*.key
+*.tsbuildinfo
+*.log
+.DS_Store
+

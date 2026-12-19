@@ -1,0 +1,39 @@
+{
+  "name": "pass-the-light",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "workspaces": [
+    "shared",
+    "services/api",
+    "infra",
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "dev:https": "npm run dev:https -w web",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "doctor": "node scripts/doctor.mjs",
+    "deploy": "node scripts/pending.mjs deploy",
+    "pull-config": "node scripts/pending.mjs pull-config",
+    "smoke": "node scripts/pending.mjs smoke",
+    "race-test": "node scripts/pending.mjs race-test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

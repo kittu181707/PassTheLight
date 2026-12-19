@@ -1,0 +1,8 @@
+@import "tailwindcss";
+body {
+  font-family: Inter, sans-serif;
+}
+h1 {
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 600;
+}
