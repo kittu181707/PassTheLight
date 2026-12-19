@@ -23,6 +23,7 @@
     "deploy": "npm run build -w web && npm run deploy -w infra",
     "pull-config": "node scripts/pull-config.mjs",
     "smoke": "tsx scripts/smoke.ts",
+    "check:layout": "node scripts/check-layout.mjs",
     "race-test": "tsx scripts/race-test.ts",
     "deploy:dev": "npm run build -w web && npm run deploy -w infra -- -c stage=dev"
   },

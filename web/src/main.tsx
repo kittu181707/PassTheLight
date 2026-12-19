@@ -47,6 +47,7 @@ import {
   type Config,
 } from "./lib/api";
 import { rememberCast, restore, save } from "./lib/session";
+import type { Session } from "./lib/session";
 import { enter, useCircle } from "./lib/realtime/circle";
 import "@fontsource/cormorant-garamond/latin-600.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
@@ -86,6 +87,7 @@ function Star() {
     </svg>
   );
 }
+const Layout = import.meta.env.DEV ? lazy(() => import("./Layout")) : null;
 const Lab = import.meta.env.DEV
   ? lazy(() => import("./Lab").then((m) => ({ default: m.Lab })))
   : null;
@@ -277,17 +279,18 @@ function Details({
     </main>
   );
 }
-function Lobby() {
-  const code = useParams().code?.toUpperCase() ?? "";
+function Lobby({ fixture }: { fixture?: Session } = {}) {
+  const params = useParams();
+  const code = fixture?.code ?? params.code?.toUpperCase() ?? "";
   const config = useContext(ConfigContext);
-  const session = restore(code);
+  const session = fixture ?? restore(code);
   const { snapshot, connection, error } = useCircle();
   const [qr, setQr] = useState(""),
     [message, setMessage] = useState("");
   const location = useLocation();
   const url = window.location.origin + "/join/" + code;
   useEffect(() => {
-    if (!config || !session) return;
+    if (fixture || !config || !session) return;
     return enter(config, session);
   }, [code, config, session?.participantId]);
   useEffect(() => {
@@ -408,7 +411,10 @@ function Lobby() {
                     {data.participants.length} / {MAX_PARTICIPANTS}
                   </span>
                 </h2>
-                <ul aria-live="polite">
+                <ul
+                  data-dense={data.participants.length > 8}
+                  aria-live="polite"
+                >
                   {data.participants.map((p) => (
                     <li key={p.id}>
                       <b style={{ color: p.color }}>{p.name[0]}</b>
@@ -625,6 +631,16 @@ function App() {
               }
             />
           )}
+          {Layout && (
+            <Route
+              path="/lab/layout"
+              element={
+                <Suspense fallback={null}>
+                  <Layout Lobby={Lobby} />
+                </Suspense>
+              }
+            />
+          )}
           <Route path="/" element={<Home />} />
           <Route path="/create" element={<Details key="create" />} />
           <Route path="/join/:code?" element={<Details key="join" joining />} />
@@ -670,6 +686,7 @@ function App() {
   );
 }
 import "./stage.css";
+import "./layout.css";
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <App />
