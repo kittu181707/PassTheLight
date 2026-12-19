@@ -1,3 +1,5 @@
+import cities from "./cities.json";
+export { cities };
 import { z } from "zod";
 export const APP_NAME = "Pass the Light";
 export const Health = z.strictObject({ ok: z.literal(true) });
@@ -18,7 +20,20 @@ export const City = z.strictObject({
   lon: z.number().min(-180).max(180),
 });
 export type City = z.infer<typeof City>;
-const person = { name, city: City };
+const person = {
+  name,
+  city: City.refine(
+    (c) =>
+      cities.some(
+        (x) =>
+          x.name === c.name &&
+          x.country === c.country &&
+          x.lat === c.lat &&
+          x.lon === c.lon,
+      ),
+    "Choose a listed city",
+  ),
+};
 export const Participant = z.strictObject({
   ...person,
   id: Id,
@@ -91,6 +106,7 @@ export const CircleItem = Circle.omit({ code: true }).extend({
   ...row,
   sk: z.literal("META"),
   hostId: Id,
+  revision: z.int().positive(),
   createdAt: time,
   maxParticipants: z.literal(8),
 });
@@ -139,7 +155,7 @@ export type Items = {
 const empty = z.strictObject({});
 const join = z.strictObject(person);
 const session = { participantId: Id, token: str };
-const transfer = z.strictObject({ transferId: str });
+const transfer = z.strictObject({ transferId: str.max(64) });
 const upload = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("voice"),

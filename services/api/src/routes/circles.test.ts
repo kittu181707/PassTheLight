@@ -1,0 +1,179 @@
+import { beforeEach, afterEach, expect, it, vi } from "vitest";
+import { mockClient } from "aws-sdk-client-mock";
+import {
+  QueryCommand,
+  GetCommand,
+  TransactWriteCommand,
+} from "@aws-sdk/lib-dynamodb";
+import { cities, Snapshot, Envelope } from "@ptl/shared";
+import { db, contention } from "../lib/db";
+import { publish } from "../lib/events";
+import { authenticate, session } from "../lib/auth";
+import { handler } from "../handler";
+vi.mock("../lib/events", () => ({ publish: vi.fn() }));
+const mocked = mockClient(db);
+type Row = { sk: string; revision?: number; [key: string]: unknown };
+const rows = new Map<string, Row>();
+let code: string, host: string, guest: string, other: string;
+const pid = (token: string) => token.split(".")[0]!;
+const person = { name: "Ada", city: cities[0] };
+async function api(op: string, token = "", body: unknown = {}) {
+  const request = {
+    rawPath: op === "create" ? "/circles" : "/circles/" + code + "/" + op,
+    requestContext: { http: { method: op === "state" ? "GET" : "POST" } },
+    body: JSON.stringify(body),
+    headers: { authorization: "Bearer " + token },
+  };
+  const result = await handler(request);
+  return { status: result.statusCode, ...JSON.parse(result.body) };
+}
+const toss = async (to = "ANY") => api("throw", host, { to, edge: "right" });
+const take = (token: string, transferId: string) =>
+  api("catch", token, { transferId });
+beforeEach(async () => {
+  vi.spyOn(console, "info").mockImplementation(() => {});
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  mocked.reset();
+  rows.clear();
+  mocked.on(QueryCommand).callsFake(() => ({
+    Items: [...rows.values()]
+      .filter((r) => r.sk >= "META")
+      .sort((a, b) => a.sk.localeCompare(b.sk)),
+  }));
+  mocked.on(GetCommand).callsFake(({ Key }) => ({ Item: rows.get(Key.sk) }));
+  mocked.on(TransactWriteCommand).callsFake(({ TransactItems }) => {
+    for (const w of TransactItems)
+      if (w.Put)
+        rows.set(w.Put.Item.sk, JSON.parse(JSON.stringify(w.Put.Item)));
+    return {};
+  });
+  const created = await api("create", "", person);
+  code = created.code;
+  host = created.token;
+  guest = (await api("join", "", person)).token;
+  other = (await api("join", "", person)).token;
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
+});
+it("only stores a hash and rejects incorrect tokens", async () => {
+  expect(JSON.stringify([...rows.values()])).not.toContain(host.split(".")[1]);
+  expect(
+    (await api("state", pid(host) + "." + session().token.split(".")[1]))
+      .status,
+  ).toBe(401);
+  expect(authenticate("Bearer short", () => undefined)).toBeUndefined();
+});
+it("keeps the private snapshot free of tokens and hashes", async () => {
+  const { status, ...state } = await api("state", guest);
+  expect(status).toBe(200);
+  expect(Snapshot.parse(state).ornaments).toHaveLength(1);
+  expect(state.circle.readyAt).toBeUndefined();
+});
+it("rejects arbitrary cities, forged identities and ninth participants", async () => {
+  expect(
+    (await api("join", "", { ...person, city: { ...person.city, lat: 0.13 } }))
+      .status,
+  ).toBe(400);
+  expect(
+    (await api("throw", host, { to: "ANY", edge: "top", actor: pid(guest) }))
+      .status,
+  ).toBe(400);
+  for (let i = 0; i < 5; i++)
+    expect((await api("join", "", person)).status).toBe(201);
+  expect((await api("join", "", person)).status).toBe(409);
+});
+it("checks both ends of the transfer", async () => {
+  expect((await toss(pid(host))).status).toBe(400);
+  expect((await toss("ABCDEFGH")).status).toBe(400);
+  expect((await api("throw", guest, { to: "ANY", edge: "left" })).status).toBe(
+    409,
+  );
+  const { transferId } = await toss(pid(guest));
+  expect((await take(host, transferId)).status).toBe(409);
+  expect((await take(other, transferId)).state.star.state).toBe("in_flight");
+  expect((await take(guest, "wrong")).status).toBe(409);
+  expect((await toss()).status).toBe(409);
+});
+it("commits one version, one ornament and one history entry on a repeat catch", async () => {
+  const { transferId } = await toss();
+  expect((await take(guest, transferId)).version).toBe(3);
+  expect((await take(guest, transferId)).alreadyCaught).toBe(true);
+  expect((await take(other, transferId)).status).toBe(409);
+  expect(rows.get("H#000003")?.transferId).toBe(transferId);
+  expect((await api("state", host)).ornaments).toHaveLength(2);
+  const writes = mocked.commandCalls(TransactWriteCommand).at(-1)!.args[0].input
+    .TransactItems!;
+  expect(writes).toHaveLength(5);
+  expect(writes[1]!.Put!.ConditionExpression).toContain("transferId = :tid");
+  for (const [, ...events] of vi.mocked(publish).mock.calls)
+    for (const e of events) Envelope.parse(e);
+});
+it("requires a matching flight for recall and permits host or sender", async () => {
+  const { transferId } = await toss();
+  expect((await api("recall", guest, { transferId })).status).toBe(403);
+  expect((await api("recall", host, { transferId: "old" })).status).toBe(409);
+  expect((await api("recall", host, { transferId })).version).toBe(3);
+  expect((await take(guest, transferId)).status).toBe(409);
+  await take(guest, (await toss()).transferId);
+  const flight = await api("throw", guest, { to: "ANY", edge: "left" });
+  await api("recall", host, { transferId: flight.transferId });
+  expect((await api("state", host)).star.ownerId).toBe(pid(guest));
+});
+it("only permits personal ornament edits and scoped uploads", async () => {
+  const wish = { text: "Hello", color: "#ffeeaa" };
+  expect((await api("ornaments", guest, wish)).status).toBe(409);
+  expect((await api("ornaments", host, wish)).ornament.text).toBe("Hello");
+  expect(
+    (await api("ornaments", host, { ...wish, photoKey: "outside" })).status,
+  ).toBe(400);
+  expect(
+    (await api("throw", host, { to: "ANY", edge: "left", voiceKey: "outside" }))
+      .status,
+  ).toBe(400);
+});
+it("lights only once for the host and reopens readiness after a late join", async () => {
+  expect((await api("light", guest)).status).toBe(403);
+  expect((await api("light", host, { at: 1 })).status).toBe(400);
+  expect((await api("light", host)).status).toBe(409);
+  let sender = host;
+  for (const token of [guest, other, host]) {
+    const flight = await api("throw", sender, { to: pid(token), edge: "left" });
+    await take(token, flight.transferId);
+    sender = token;
+  }
+  const state = await api("state", host);
+  expect(state.ornaments).toHaveLength(3);
+  expect(state.circle.readyAt).toBeTruthy();
+  const late = (await api("join", "", person)).token;
+  expect((await api("light", host)).status).toBe(409);
+  await take(late, (await toss()).transferId);
+  const start = Date.now();
+  expect((await api("light", host)).lightAt).toBeGreaterThanOrEqual(
+    start + 8000,
+  );
+  expect((await api("light", host)).status).toBe(409);
+  expect((await api("join", "", person)).status).toBe(409);
+});
+it("retains committed changes after publish failure", async () => {
+  vi.mocked(publish).mockRejectedValueOnce(Error("offline"));
+  expect((await toss()).status).toBe(200);
+  expect(rows.get("STAR")?.state).toBe("in_flight");
+});
+it("separates write contention from service errors", async () => {
+  const failure = (Code: string) =>
+    Object.assign(Error(), {
+      name: "TransactionCanceledException",
+      CancellationReasons: [{ Code }],
+    });
+  expect(contention(failure("TransactionConflict"))).toBe(true);
+  expect(contention(failure("ValidationError"))).toBe(false);
+  mocked.on(TransactWriteCommand).rejects(failure("ValidationError"));
+  expect((await toss()).status).toBe(500);
+});
+it("refuses expired circles before the TTL sweep", async () => {
+  rows.get("META")!.ttl = 1;
+  expect((await api("state", host)).status).toBe(404);
+});

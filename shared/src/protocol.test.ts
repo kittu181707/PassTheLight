@@ -70,7 +70,12 @@ describe("handoff contract", () => {
     const p = {
       id: host,
       name: "A",
-      city: { name: "London", country: "UK", lat: 51, lon: 0 },
+      city: {
+        name: "London",
+        country: "United Kingdom",
+        lat: 51.5085,
+        lon: -0.1257,
+      },
       color: "#ffeeaa",
       isHost: true,
       isBot: false,

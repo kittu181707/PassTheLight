@@ -65,6 +65,10 @@ export class PtlStack extends Stack {
     });
     const ns = events.addChannelNamespace("circle", {
       channelNamespaceName: "circle",
+      code: appsync.Code.fromInline(`import { util } from '@aws-appsync/utils';
+export function onSubscribe(ctx) {
+  if(ctx.info.channel.path.includes('*')) util.unauthorized();
+}`),
     });
     const eventsHttpUrl = "https://" + events.httpDns + "/event";
     const eventsRealtimeUrl = "wss://" + events.realtimeDns + "/event/realtime";

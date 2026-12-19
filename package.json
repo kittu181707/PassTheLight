@@ -23,13 +23,14 @@
     "deploy": "npm run build -w web && npm run deploy -w infra",
     "pull-config": "node scripts/pull-config.mjs",
     "smoke": "tsx scripts/smoke.ts",
-    "race-test": "node scripts/pending.mjs race-test",
+    "race-test": "tsx scripts/race-test.ts",
     "deploy:dev": "npm run build -w web && npm run deploy -w infra -- -c stage=dev"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
     "@types/ws": "8.18.2",
+    "aws-sdk-client-mock": "4.1.0",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "globals": "17.15.0",
