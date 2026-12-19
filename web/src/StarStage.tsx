@@ -89,6 +89,7 @@ export function StarStage({
         Math.max(44, starPos.radius * 1.45 + 16);
     if (!near || focus) return;
 
+    e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     pointer.current = { id: e.pointerId, ...p, vx: 0, vy: 0 };
     if (mode === "holding") {
