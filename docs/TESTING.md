@@ -26,3 +26,11 @@ During the local block, open /lab on the disconnected dev server. Check all four
 5. Take B offline, send from A and reconnect B. Confirm arrival and swipe to catch. On another pass leave the star waiting, reload the sender at 45 seconds and check recall becomes available at 60 seconds from the throw. Recall and verify the original sender holds it again.
 6. Add a third profile C. Throw to Anyone and have B and C catch simultaneously. Expect one winner, one Too late message, one history entry and consecutive versions. Compare the observer trail with the actual passes. Repeat with a narrow screen and reduced motion.
 7. Save a roughly 20-second two-screen clip with consent. Record failures separately. Close the circles after the session to end client polling.
+
+### Part 2 · Ritual and guided demo
+
+- In the disconnected block, inspect /lab/tree at phone and laptop dimensions. Try reduced motion and two lighting cycles. Check that the tree, star and decorations remain aligned.
+- In a connected circle edit an ornament. Check that only the holder can save. Confirm text, color, photo and optional voice in another participant’s viewer. Verify long edge at most 1600 px, JPEG at most 1.5 MB and absence of location metadata. Check draft cancellation, permission denial, upload failure and retry.
+- Use three devices with ?aws=1. Verify the host has no lighting control while a friend has yet to hold the star or during a flight. Check late join, then complete every turn. Start the countdown once. Record each device’s lighting frame offset and compare the visible frames in a single camera shot. Target a spread of at most 150 ms. Frame offsets depend on estimated clocks and do not independently prove display sync. Reload during countdown and after lighting. Confirm the final tree remains available and no further throws are allowed.
+- Run the guided demo alone through all three simulated participants. Check their wishes, the visible disclosure and return pass. Repeat with Pair phone and a real catch. Verify bot credentials do not appear in the public snapshot, events or invitation. Keep the original host tab open.
+- Capture the actual demonstration using [the storyboard](WALKTHROUGH.md) after the checks. Reserve a separate recording block if needed.

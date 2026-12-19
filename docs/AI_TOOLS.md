@@ -7,3 +7,4 @@
 - OpenAI Codex implemented the P3 interface, original canvas illustration, session management, event reconciliation, diagnostics and deferred test cases.
 - OpenAI Codex implemented P4 with procedural Three.js geometry, shaders, particles, synthesized audio, home integration and a development lab. Runtime checks are deferred.
 - OpenAI Codex connected the P5 handoff UI, realtime reconciliation, voice capture, authenticated history and deferred verification cases.
+- OpenAI Codex used the L2 specification for the Part 2 implementation, including the generated fir illustration, ornament editor, lighting, labeled simulated participants, documentation and recording script.

@@ -6,9 +6,18 @@ Christmas is closer than you think. When the people you love are in different ci
 
 ## How it works
 
-The planned experience lets one person flick a star off their screen and another catch it with an optional voice wish. Each person gets an ornament. The host can bring the group together for a synchronized tree lighting.
+1. Start a journey and invite up to seven people by link, QR or code. The host begins after someone joins.
+2. Choose a recipient or Anyone. Personalize the ornament with a color, a wish of up to 140 characters and an optional photo. Record up to 30 seconds of audio or pass silently.
+3. Flick the star or use Throw. On the receiving phone, hold, swipe or press Catch. Every first catch adds a new ornament.
+4. Open Our tree. Once everyone has held the star and it has landed, the host can start an eight-second countdown. Tap an ornament to revisit its memory.
 
-The P2 backend is live in Mumbai. The deployed page still shows the title. P3 through P5 are in source. The combined deployment and device checks are pending.
+### Try it solo
+
+On a connected deployment choose Experience a demo. Enter your name and city, then throw to Amma. Three labeled simulated friends catch, leave wishes and pass the star using the real API. Keep this tab open. Pair phone shows a QR for another participant. The simulated participants use real AWS resources. Demo credentials stay in memory and session storage in the originating tab.
+
+See the [short writeup and recording script](docs/WALKTHROUGH.md).
+
+The P2 backend is live in Mumbai. The deployed page still shows the title. The frontend, handoffs, shared tree and guided demo are in source. The combined deployment and device checks are pending.
 
 ## AWS architecture
 
@@ -45,4 +54,4 @@ See [AI tools](docs/AI_TOOLS.md) and [third-party credits](CREDITS.md).
 
 ## Limitations
 
-The local preview includes the winter homepage and invitation forms. Circle connections are disabled by default in development. The lobby requires a connected session. Try the interactive star at `/lab` in development. Handoffs and optional voice wishes require a connected circle. The guided demo and tree celebration are planned. See the [P5 report](docs/reports/P5.md) and [combined testing plan](docs/TESTING.md). Treat invitation codes as private. Anyone with the code can listen to circle events, including names, cities and written wishes. Signed media links require an authenticated snapshot and expire after an hour. See the [P2 report](docs/reports/P2.md) and [cleanup checklist](docs/CLEANUP.md).
+The local preview includes the winter homepage and invitation forms. Circle connections are disabled by default in development. The lobby requires a connected session. Try the interactive star at `/lab` in development. Handoffs and optional voice wishes require a connected circle. Preview the lighting locally at `/lab/tree`. The preview uses decorative ornaments. The guided demo requires AWS. See the [Part 2 report](docs/reports/P6.md) and [combined testing plan](docs/TESTING.md). Treat invitation codes as private. Anyone with the code can listen to circle events, including names, cities and written wishes. Signed media links require an authenticated snapshot and expire after an hour. See the [P2 report](docs/reports/P2.md) and [cleanup checklist](docs/CLEANUP.md).
