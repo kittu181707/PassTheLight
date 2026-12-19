@@ -1,4 +1,4 @@
-# PASS THE LIGHT — Technical Spec (v1.1)
+# PASS THE LIGHT — Technical Spec (v1.2)
 
 Tagline: **Different places. Same Christmas.**
 Event notes below were supplied during planning. Check official dates and rules before submission.
@@ -11,7 +11,7 @@ This file is the single source of truth. Every build prompt in PROMPTS_*.md poin
 
 ## 1. What we are building
 
-A web app (no install) where friends and family in different cities pass one glowing Christmas star between their phones. The star physically leaves one screen and enters another. Every holder gets an ornament. When everyone has held the star, the host starts or schedules the shared tree lighting.
+A web app (no install) where friends and family in different cities pass one glowing Christmas star between their phones. The star physically leaves one screen and enters another. Every holder gets an ornament. The host starts the shared journey, then lights or schedules the tree after the star lands. Early lighting requires confirmation.
 
 The hard engineering problem underneath: **make a digital object feel like there is only one of it in the world.** AWS is the referee: one owner at a time, enforced server-side, synchronized live, recoverable after disconnects.
 
@@ -36,11 +36,11 @@ The hard engineering problem underneath: **make a digital object feel like there
 |---|---|---|
 | **L1 Core** | Create/join circle, throw and catch star between devices (touch), optional voice wishes, single-owner guarantee on DynamoDB, live sync on AppSync Events, AWS panel overlay | Core verified |
 | **L2 Ritual** | Written wishes, photos as ornaments, shared tree, synchronized 3-2-1 lighting, demo mode for judges, README, video | Strong entry |
-| **L3 Wow** | Hand tracking, journey map/globe, scheduled lighting (EventBridge Scheduler) | Contender |
+| **L3 Wow** | Automatic journey globe, scheduled lighting (EventBridge Scheduler) | Contender |
 | **L4 Keepsake** | Animated journey video rendered on AWS (Step Functions + Lambda + ffmpeg) | Bonus |
 
 **Never cut:** throw/catch with ownership and optional voice, AWS panel, demo mode, README, video.
-**Cut order if time runs out:** L4, then journey globe, then scheduled lighting, then hand tracking.
+**Cut order if time runs out:** L4, then journey globe, then scheduled lighting.
 **Code freeze:** Sunday 14:00 IST. After that only bug fixes, README, video, submission.
 
 ---
@@ -51,7 +51,7 @@ The hard engineering problem underneath: **make a digital object feel like there
  Phone / laptop browser (React + Vite + three.js, no install)
         |  HTTPS                                   |  WSS (subscribe only)
         v                                          v
- CloudFront --> S3 (static site)           AppSync Events API  (namespace "circle")
+ API Gateway + Lambda --> private S3 site           AppSync Events API  (namespace "circle")
         |                                          ^   publish (IAM, server only)
         v HTTPS                                    |
  API Gateway (HTTP API) ---> Lambda "api" ---------+
@@ -74,7 +74,7 @@ Clients **never publish** realtime events. Only the Lambda does, with IAM, after
 | DynamoDB | The authoritative star: owner, version, in-flight state, conditional writes |
 | Lambda + API Gateway HTTP API | Validate and execute transfers, join, ornaments, lighting |
 | S3 | Private voice notes, photos, (L4) reels; presigned uploads |
-| CloudFront | HTTPS site delivery (camera/mic need HTTPS) |
+| API Gateway site delivery | HTTPS for the site and microphone |
 | EventBridge Scheduler (L3) | Light the tree at a chosen future time across time zones |
 | Step Functions (L4) | Orchestrate keepsake render |
 
@@ -115,8 +115,8 @@ Keys: `pk` (S), `sk` (S). On-demand billing. TTL attribute `ttl` (epoch seconds)
 
 | Item | pk | sk | Attributes |
 |---|---|---|---|
-| Circle | `C#{code}` | `META` | name, hostId, revision (internal optimistic lock), status (`gathering` or `lit`), createdAt, lightAt?, readyAt?, scheduledFor?, maxParticipants (8), isDemo |
-| Participant | `C#{code}` | `P#{pid}` | name, city{name,country,lat,lon}, color, isHost, isBot, tokenHash, contributed (bool), joinedAt |
+| Circle | `C#{code}` | `META` | name, hostId, revision (internal optimistic lock), status (`gathering` or `lit`), createdAt, startedAt?, lightAt?, readyAt?, scheduledFor?, filmAttempt?, filmStatus?, maxParticipants (20, accepts legacy 8), isDemo |
+| Participant | `C#{code}` | `P#{pid}` | name, city{name,region?,country,lat,lon}, color, isHost, isBot, tokenHash, contributed (bool), joinedAt |
 | Star | `C#{code}` | `STAR` | ownerId, state (`held` or `in_flight`), version (number), fromId?, toId? (pid or `ANY`), transferId?, lastTransferId?, hop (number), edge?, spin?, hasVoice?, voiceKey?, thrownAt?, updatedAt |
 | Ornament | `C#{code}` | `O#{pid}` | pid, text?, voiceKey?, photoKey?, color, createdAt (one per participant by key design) |
 | History | `C#{code}` | `H#{version zero-padded to 6}` | fromId, toId, transferId, at, voiceKey? |
@@ -134,6 +134,8 @@ States: `held` (owner has it) and `in_flight` (thrown, waiting for catcher).
 Use conditional writes or transactions. The P2 implementation uses transactional puts guarded by the previous metadata revision and the star conditions below. Each successful mutation increments the internal revision, independently of the star version. Guard any read with a version condition at write time.
 
 Store the exit edge (left, right, top or bottom) on each flight. Enter from the opposite edge. Ask for microphone access only on explicit recording. Skipping or declining access permits a silent throw. Validate the sender owns the uploaded key. Set hasVoice from the optional key. Store the wish on the sender's ornament and associate it with this transfer only. Return a signed voiceUrl on catch or retry when present. Offer manual playback if needed. Preserve the key in history and clear flight fields on catch or recall. Silent throws never replay an earlier wish.
+
+**Begin** requires the host, two or more participants and gathering status. Persist startedAt once under the META revision guard. Further host calls return the same timestamp. No handoff before begin. Late joins reopen readiness until the host commits lighting.
 
 **Throw** (owner, `held` to `in_flight`)
 - Pre-check: recipient is `ANY` or an existing participant other than the thrower.
@@ -164,7 +166,7 @@ Store the exit edge (left, right, top or bottom) on each flight. Enter from the 
 - Set readyAt once everyone has held the star. Guard against membership changes and clear readiness when a new participant joins before lighting. Publish circle.ready on transition to ready.
 
 **Light** (host only)
-- Update META `SET status = :lit, lightAt = :t` with condition `status <> :lit`. `lightAt = serverNow + 8000 ms` for immediate lighting, or a future instant for scheduled lighting (L3). Require readyAt in the write condition. Invite participants and display the time locally.
+- Commit status lit under revision, host and readiness checks with the star held. The host may explicitly set force to bypass readiness only. For immediate lighting set lightAt to serverNow + 4000 ms. For scheduled lighting lock the circle and store scheduledFor. EventBridge triggers the same four-second lead on delivery. The final three seconds show 3, 2, 1 using the offset clock and animation frames. Ignite from bottom to top at the deadline. Reserve film attempt 1 in the same write as lightAt. A deterministic Standard workflow waits five seconds before invoking the renderer.
 
 ---
 
@@ -179,19 +181,22 @@ All responses are JSON and include `serverNow` (epoch ms). Errors: `{ "error": {
 | POST `/circles` | no | `{name, city, circleName?}` | 201 `{code, participantId, token, serverNow}` |
 | POST `/circles/{code}/join` | no | `{name, city}` | 201 `{participantId, token}`; 409 if full or lit |
 | GET `/circles/{code}/state` | yes | | Snapshot (below) |
+| POST `/circles/{code}/begin` | host | `{}` | `{startedAt}` or 403, 409 |
 | POST `/circles/{code}/throw` | yes | `{to: pid or "ANY", edge, voiceKey?, spin?: number}` | `{transferId, version}` |
 | POST `/circles/{code}/catch` | yes | `{transferId}` | `{version, alreadyCaught?, voiceUrl?}`; 409 with state if lost |
 | POST `/circles/{code}/recall` | yes | `{transferId}` | `{version}` |
 | POST `/circles/{code}/uploads` | yes | `{kind: "voice" or "photo", contentType}` | presigned POST `{url, fields, key}` |
 | POST `/circles/{code}/ornaments` | yes | `{text?, voiceKey?, photoKey?, color}` | `{ornament}` |
-| POST `/circles/{code}/light` | yes, host | `{at?}` | `{lightAt}` |
+| POST `/circles/{code}/light` | yes, host | `{at?,force?:true}` | `{lightAt}` |
+| GET `/circles/{code}/film` | member | | status and 15-minute playback and download links once ready |
+| POST `/circles/{code}/render` | host | `{}` | retry failed attempt only |
 | GET `/circles/{code}/journey` | yes | | `{hops:[{fromId,toId,at}]}` (L3) |
 | POST `/demo` | no | `{name, city}` | circle + human token + bot tokens (section 12) |
 
-**Snapshot** = `{ circle:{code,name,status,lightAt?,readyAt?,isDemo}, participants:[{id,name,city,color,isHost,isBot,contributed}], star:{ownerId,state,version,fromId?,toId?,transferId?,lastTransferId?,hop,edge?,hasVoice?,spin?}, ornaments:[{pid,text?,color,voiceUrl?,photoUrl?,createdAt}], serverNow }`.
+**Snapshot** = `{ circle:{code,name,status,startedAt?,filmStatus?,lightAt?,readyAt?,isDemo}, participants:[{id,name,city,color,isHost,isBot,contributed}], star:{ownerId,state,version,fromId?,toId?,transferId?,lastTransferId?,hop,edge?,hasVoice?,spin?}, ornaments:[{pid,text?,color,voiceUrl?,photoUrl?,createdAt}], serverNow }`.
 `voiceUrl` and `photoUrl` are presigned GET URLs, 1 hour expiry. Never return tokens or hashes.
 
-Validation with zod (schemas live in `shared/`). Name 1-24 chars, text up to 140 chars, `city` must match an entry of the bundled city list.
+Validation with zod (schemas live in `shared/`). Name 1-24 chars, text up to 140 chars, city and country names 1–80 characters, region optional, latitude ±90°, longitude ±180°. The browser lazy-loads GeoNames. The server only validates the shape and bounds.
 
 ---
 
@@ -203,6 +208,9 @@ Validation with zod (schemas live in `shared/`). Name 1-24 chars, text up to 140
 
 | type | data | version? |
 |---|---|---|
+| `circle.begun` | `{startedAt}` | no |
+| `tree.scheduled` | `{scheduledFor}` | no |
+| `film.started`, `film.ready`, `film.failed` | `{}`, refresh authenticated state | no |
 | `participant.joined` | participant public fields | no |
 | `star.thrown` | `{transferId, fromId, toId, edge, hasVoice, spin?}` | yes |
 | `star.caught` | `{transferId, fromId, toId, hop}` (toId = catcher) | yes |
@@ -226,7 +234,7 @@ Client rules:
 - Upload: client asks `/uploads`, receives a presigned POST with `content-length-range` and content-type conditions, uploads directly to S3.
 - Keys: `c/{code}/{pid}/{uuid}.{ext}`. Bucket: private, block public access, SSE-S3, CORS allowing GET/POST, lifecycle expiry 7 days.
 - Playback on catch: the catch gesture is a user gesture, so audio may start (iOS requires a prior user gesture; unlock the AudioContext on the first tap anywhere).
-- NO video or camera recording is saved. The camera is used only for live hand tracking (L3) and is never uploaded.
+- NO video or camera recording is saved. Hand tracking was removed. Show the shared film notice in the lobby and when contributing.
 
 ---
 
@@ -236,17 +244,19 @@ Stack: React 18+, Vite, TypeScript, Tailwind, Zustand for state, react-router, t
 
 Routes: `/` home (Start a journey, Join with a code, Experience a demo), `/c/:code` circle, `/join/:code`, `/lab` (dev-only sandbox for the star engine), `/demo`.
 
+Everyone shares one screen at `/c/:code`. Lobby until startedAt. The tree, progress and member marker follow server state. A bell sounds once per throw and an updated ornament sparkles. No gameplay tabs or page scrolling. Use safe areas, visible focus, 44px targets and reduced motion. After ignition show **See our route** and **Our film**. The globe auto-fits great-circle hops, supports drag, replay, pause, steps and overview.
+
 Star UI states for the local participant:
 
 | State | Condition | Experience |
 |---|---|---|
 | `watching` | not owner, nothing in flight to me | See the journey, who holds it, participant chips |
 | `incoming` | `in_flight` and (toId = me or ANY) and fromId <> me | Star enters from the screen edge opposite the exit edge; hovers pulsing at the edge until caught |
-| `holding` | ownerId = me, `held` | Star under finger (or palm in L3); wish/voice/photo sheet; throw gesture |
+| `holding` | ownerId = me, `held` | Star under finger; wish/voice/photo sheet; throw gesture |
 | `outgoing` | fromId = me, `in_flight` | Star flies out; shows "Waiting for {name} to catch it"; recall button after 60 s |
 
 Controls (touch is the primary and always-available input):
-- **Throw:** flick the star toward an edge. Direction sets `spin`. Recipient chosen from participant chips (or "Anyone") before the flick.
+- **Throw:** flick the star toward an edge. Direction sets `spin`. Recipient chosen from a selector (or "Anyone") before the flick.
 - **Catch:** tap-and-hold or swipe-in on the hovering star.
 - Every gesture has a visible button alternative (accessibility, reliability).
 
@@ -258,14 +268,14 @@ Visual and audio direction:
 - All sound is synthesized with the Web Audio API (chimes, shimmer, whoosh, bell, crescendo). No external music or sample files, so no licensing risk.
 - `prefers-reduced-motion`: fewer particles, no camera shake, no flashing; the lighting moment becomes a gentle fade.
 - Haptics via `navigator.vibrate` where available (not iOS Safari; never depend on it).
-- Supported: iOS Safari 17+, Chrome Android, current Chrome/Edge/Firefox desktop. Camera/mic need HTTPS (CloudFront gives this; for local phone testing use the Vite basic-ssl plugin).
+- Supported: iOS Safari 17+, Chrome Android, current Chrome/Edge/Firefox desktop. Microphones require HTTPS (API Gateway supplies this, for local phone testing use the Vite basic-ssl plugin).
 
 ---
 
 ## 11. Security and privacy
 
 - Participant tokens only in `Authorization` headers (no cookies), stored in `localStorage` per circle code.
-- API Gateway stage throttling enabled (e.g. 20 req/s steady, 50 burst). Lambda validates everything with zod. Circle size cap 8. Content caps in section 9.
+- API Gateway stage throttling enabled (e.g. 20 req/s steady, 50 burst). Lambda validates everything with zod. Circle size cap 20. Content caps in section 9.
 - Realtime API key can only connect and subscribe. Circle codes are 8 random chars, so channel names are unguessable capabilities. Known limitation (state it honestly in the README): anyone holding a code can listen to that circle's event stream; media is only reachable via short-lived signed URLs returned to authenticated participants.
 - Locations are city-level only, chosen by the participant from a bundled list. No GPS, no IP geolocation.
 - Logs are structured JSON (route, circle, outcome, condition result, latency) with no tokens, names or text content.
@@ -278,7 +288,7 @@ Visual and audio direction:
 
 Home offers three options: **Start a journey - Join with a code - Experience a demo**.
 
-`POST /demo` creates a circle flagged `isDemo` with the visitor as host plus 3 bot participants (Amma in Vijayawada, Priya in Bengaluru, Arjun in London, with scripted wishes). The server returns the human token and the bot tokens. The browser drives the bots by calling the same public API with bot tokens: when the star is thrown to a bot, the client waits 2.5 to 4 s, catches as the bot, adds its scripted ornament, then throws to the next participant. All state changes are real DynamoDB writes and real AppSync events. A permanent banner reads: "Guided simulation: 3 friends are simulated. Scan the QR to add your own phone as a real participant."
+`POST /demo` creates a circle with `startedAt` already set and flagged `isDemo` with the visitor as host plus 3 bot participants (Amma in Vijayawada, Priya in Bengaluru, Arjun in London, with scripted wishes). The server returns the human token and the bot tokens. The browser drives the bots by calling the same public API with bot tokens: when the star is thrown to a bot, the client waits 2.5 to 4 s, catches as the bot, adds its scripted ornament, then throws to the next participant. All state changes are real DynamoDB writes and real AppSync events. A persistent banner identifies the three simulated friends and offers QR pairing during the journey.
 
 QR pairing: demo screen shows a QR to `/join/{code}`. A judge scanning it with a phone joins as a real participant and can throw the star from the phone into the laptop.
 
@@ -312,7 +322,7 @@ QR pairing: demo screen shows a QR to `/join/{code}`. A judge scanning it with a
 
 ## 16. Definition of done per layer
 
-**L1 done:** two real phones on different networks: A throws, B catches and hears the attached wish, a second silent throw works without microphone permission, ownership flips exactly once; double-catch race returns one winner; refreshing mid-flight keeps state; AWS panel shows versions changing; deployed on CloudFront over HTTPS.
+**L1 done:** two real phones on different networks: A throws, B catches and hears the attached wish, a second silent throw works without microphone permission, ownership flips exactly once; double-catch race returns one winner; refreshing mid-flight keeps state; AWS panel shows versions changing; deployed over HTTPS.
 **L2 done:** wishes/voice/photo become ornaments visible and playable by others; shared tree lights simultaneously on 3 devices (within about 150 ms by logged timestamps); judge-alone demo works on one laptop; README complete; video recorded.
-**L3 done:** hand tracking can hold and throw the star with a touch fallback always available; map/globe shows hops; scheduled lighting works.
-**L4 done:** rendering the animated globe, ornaments, photos and optional voice wishes without camera footage produces a playable MP4 within about 2 minutes; failures show a friendly message and never break the circle.
+**L3 done:** touch and buttons work without a camera, the globe plays near and far hops, and scheduled lighting works.
+**L4 done:** automatic shared rendering (28–34 seconds for 2–8 people, at most 45 seconds for 20, voice excerpts with full wishes on ornaments) of the animated globe, ornaments, photos and optional voice wishes without camera footage produces a playable MP4 within about 2 minutes; failures show a friendly message and never break the circle.

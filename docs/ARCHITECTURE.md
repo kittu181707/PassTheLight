@@ -25,18 +25,12 @@ Each mutation checks the circle revision in a DynamoDB transaction. A catch also
 
 The subscription handler rejects wildcard channel paths. Circle codes are still sensitive. The client should retry transient catch failures with the same transfer ID and reconcile from a snapshot. The account has ten concurrent Lambda executions in Mumbai.
 
+The host commits startedAt once. Clients reconcile circle.begun against snapshots. Joining clears readyAt even during play. The room cap is 20. Older rows with a limit of eight remain readable. Active legacy circles use creation time as a fallback start. The browser fetches compressed GeoNames data on demand.
+
 ## Scheduled lighting
 
-The host confirms a UTC instant through the existing authenticated light endpoint. The service checks host identity, readiness, flight state and expiry. For future times it creates a one-time EventBridge Scheduler invocation 90 seconds before the target, then conditionally commits the frozen circle and absolute lighting time. A failed scheduler request leaves the circle open. A losing transaction may leave a redundant one-time reminder, which checks the committed time before publishing and is automatically deleted after invocation.
-
-The invocation role is scoped to the lighting group and API Lambda. The API can create prefixed schedules in that group and pass that role to Scheduler. The browser has no scheduling credentials. The Lambda checks the saved time and repeats the same countdown event. Clients use the committed target, corrected by the estimated server clock offset. [EventBridge schedule precision](https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html) is one minute, so delivery time cannot drive the final frame.
+The host freezes the circle with a revision-guarded transaction. For a schedule, a one-time EventBridge invocation checks the saved time and reserves lightAt four seconds after delivery. Scheduler has minute precision. Clients use server time and animation frames for the last three beats. An early lighting bypasses readiness only and requires a held star.
 
 ## Private keepsake
 
-GET /circles/{code}/film authenticates a circle member. POST /circles/{code}/render also requires the host, confirmed agreement and a committed lighting time in the past. The API checks up to three deterministic Standard workflow execution names based on circle code, creation timestamp and attempt number. Concurrent requests use the same name and input. Only a failed execution permits another attempt. No token, raw wish, photo or signed URL is put in workflow input.
-
-A dedicated x86-64 Lambda with 3008 MB memory, 1536 MB temporary storage and a six-minute timeout reads the frozen circle and its ordered history. The renderer reads only participant media in the circle, decodes bounded JPEG and audio inputs, draws 24 frames per second and streams raw RGBA to FFmpeg with the stereo score. Music recedes during speech. The renderer writes a single fast-start MP4 under reels/ and removes its temporary working directory. The workflow has a seven-minute timeout.
-
-The bucket remains private. The API signs playback and attachment requests separately for 15 minutes only after success. Clients can request new links until circle expiry. The bucket lifecycle applies to films. The host controls when billable rendering begins.
-
-The infra workspace prebuild and predeploy scripts assemble the layer under services/api/dist. The layer contains the native Linux canvas binding, FFmpeg and typefaces, independent of the computer used to deploy. The main API and the browser do not load the encoder.
+The write that sets lightAt also reserves film attempt one. A deterministic Standard execution name deduplicates concurrent dispatch. The workflow waits five seconds, then renders the locked data using a 3,008 MB Lambda, bundled Linux FFmpeg and canvas. Only circle identifier, creation timestamp and attempt number enter Step Functions. The renderer conditionally records completion or failure and publishes a status notification. GET film checks a pending execution and can recover a missed dispatch using the same name. Failed attempts permit a host-only retry capped at three attempts total. Playback and download links expire after 15 minutes. No private links appear in notifications.
