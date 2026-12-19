@@ -4,6 +4,14 @@ Christmas is closer than you think. When the people you love are in different ci
 
 **Different places. Same Christmas.**
 
+[Open Pass the Light](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/) · [Try the guided demo](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/demo) · [Deployment checks](docs/reports/P9.md)
+
+<p align="center">
+  <img src="docs/screens/home.jpg" width="29%" alt="A golden star above a snowy village" />
+  <img src="docs/screens/celebration.jpg" width="29%" alt="Two ornaments on the illuminated Christmas tree" />
+  <img src="docs/screens/memory.jpg" width="29%" alt="Mira’s ornament with a photograph, written wish and voice player" />
+</p>
+
 ## How it works
 
 1. Start a journey and invite up to seven people by link, QR or code. The host begins after someone joins.
@@ -39,7 +47,7 @@ On a connected deployment choose Experience a demo. Enter your name and city, th
 
 See the [short writeup and recording script](docs/WALKTHROUGH.md).
 
-The P2 backend is live in Mumbai. The deployed page still shows the title. The frontend and L1 through L4 features are in source. The combined deployment and device checks are pending.
+The Winter Hacks deployment runs in AWS Asia Pacific (Mumbai). Use a separate browser profile or another device to join your own circle as a second guest.
 
 ## AWS architecture
 

@@ -8,9 +8,15 @@ The host shares an invitation. A friend flicks a star off one phone and another 
 
 The browser renders the star with Three.js and synthesizes the sounds with Web Audio. API Gateway and Lambda handle each pass. DynamoDB transactions decide who caught the star and preserve the path it took. AppSync Events notify the circle of each handoff and distribute a single lighting time. Photos and recordings stay in a private S3 bucket. A guided mode lets one visitor try the same flow with three labeled simulated participants and invite another phone by QR.
 
-## Recording plan · 2 minutes 40 seconds
+When the last person has held the star, the host can light the tree right away or schedule it with EventBridge Scheduler. Each screen uses the same target time. With the group’s permission, Step Functions starts a Lambda renderer that combines the route, ornaments, voices and an original score in a downloadable MP4.
 
-Record after the combined deployment and device checks. Use consenting participants, disposable circles and a staged photograph. Crop out QR codes, invitation links, tokens, signed media addresses and AWS account details. Keep the two-screen handoff and final countdown in continuous shots.
+[Try the guided demo](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/demo). Choose a name and city, pass to Amma and keep the tab open. Catch the returning star and choose **Tree ready**.
+
+Claude helped draft the specification. OpenAI Codex helped implement, test and deploy the project. See [AI tools](AI_TOOLS.md) and [credits](../CREDITS.md).
+
+## Optional two-phone recording plan · 2 minutes 40 seconds
+
+For a separate physical-device recording, check both phones first. Use consenting participants, disposable circles and a staged photograph. Crop out QR codes, invitation links, tokens, signed media addresses and AWS account details. Keep the two-screen handoff and final countdown in continuous shots.
 
 | Time      | Picture                                                                                                                                  | Suggested narration                                                                                                                                                        |
 | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

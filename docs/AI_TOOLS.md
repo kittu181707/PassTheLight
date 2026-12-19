@@ -10,3 +10,4 @@
 - OpenAI Codex used the L2 specification for the Part 2 implementation, including the generated fir illustration, ornament editor, lighting, labeled simulated participants, documentation and recording script.
 - OpenAI Codex implemented the L3 palm controls, route globe, scheduling infrastructure and deferred cases from SPEC.md.
 - OpenAI Codex implemented the L4 film storyboard, renderer, original synthesized score, private workflow, viewer, deployment packaging and deferred test cases.
+- OpenAI Codex assisted with the combined AWS deployment, automated Chrome checks, local test fixes, the project writeup and a captioned demo assembled from test screenshots and the sample film.
