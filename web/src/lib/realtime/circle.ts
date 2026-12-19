@@ -1,0 +1,177 @@
+import { create } from "zustand";
+import { Envelope, type Snapshot } from "@ptl/shared";
+import {
+  ApiFailure,
+  request,
+  recordEvent,
+  useMetrics,
+  type Config,
+} from "../api";
+import { forget, type Session } from "../session";
+import { channelPath } from "./channelPath";
+import { localState, reconcile } from "./reconcile";
+type State = {
+  snapshot?: Snapshot;
+  mode?: ReturnType<typeof localState>;
+  connection: "connecting" | "live" | "offline" | "reconnecting" | "expired";
+  error?: string;
+};
+export const useCircle = create<State>(() => ({ connection: "connecting" }));
+export function enter(config: Config, session: Session) {
+  const { code, participantId } = session;
+  let disposed = false,
+    connected = false,
+    invalid = false,
+    retry = 0,
+    generation = 0,
+    reading = false,
+    again = false;
+  let close: (() => void) | undefined, timer: number | undefined;
+  const stop = new AbortController();
+  let buffer: Envelope[] = [];
+  useCircle.setState({ connection: "connecting" }, true);
+  useMetrics.setState({ log: [] });
+  const set = useCircle.setState;
+  function apply(state: Snapshot) {
+    set({ snapshot: state, mode: localState(state.star, participantId) });
+  }
+  function handle(e: Envelope) {
+    const s = useCircle.getState().snapshot;
+    if (!s) {
+      buffer.push(e);
+      return;
+    }
+    const result = reconcile(s, e);
+    if (result.state !== s) apply(result.state);
+    if (result.refresh) void refresh();
+  }
+  async function refresh() {
+    if (disposed || invalid || !navigator.onLine || document.hidden) return;
+    if (reading) {
+      again = true;
+      return;
+    }
+    reading = true;
+    try {
+      const snapshot = await request(
+        config,
+        "state",
+        {},
+        { session, signal: stop.signal },
+      );
+      if (disposed) return;
+      const current = useCircle.getState().snapshot;
+      if (!current || current.star.version <= snapshot.star.version)
+        apply(snapshot);
+      set({
+        connection: !navigator.onLine
+          ? "offline"
+          : connected
+            ? "live"
+            : "reconnecting",
+        error: undefined,
+      });
+      const pending = buffer;
+      buffer = [];
+      pending.forEach(handle);
+    } catch (err) {
+      if (disposed) return;
+      if (err instanceof ApiFailure && [401, 404].includes(err.status)) {
+        invalid = true;
+        forget(code);
+        disconnect();
+        set({ connection: "expired", error: err.message }, true);
+      } else
+        set({
+          connection: navigator.onLine ? "reconnecting" : "offline",
+          error: "Waiting to reconnect to your circle…",
+        });
+    } finally {
+      reading = false;
+      if (again) {
+        again = false;
+        void refresh();
+      }
+    }
+  }
+  function disconnect() {
+    generation++;
+    connected = false;
+    clearTimeout(timer);
+    close?.();
+    close = undefined;
+  }
+  async function connect() {
+    disconnect();
+    if (disposed || invalid || !navigator.onLine) return;
+    const ticket = generation;
+    function lost() {
+      if (ticket !== generation || disposed || invalid) return;
+      disconnect();
+      set({ connection: navigator.onLine ? "reconnecting" : "offline" });
+      timer = window.setTimeout(
+        connect,
+        Math.min(30000, 1000 * 2 ** retry++) + Math.random() * 500,
+      );
+      void refresh();
+    }
+    try {
+      timer = window.setTimeout(lost, 12000);
+      const { events } = await import("aws-amplify/api");
+      if (ticket !== generation) return;
+      const live = await events.connect(channelPath(code));
+      if (ticket !== generation) {
+        void live.close();
+        return;
+      }
+      close = () => {
+        void live.close();
+      };
+      const sub = live.subscribe({
+        next: (message) => {
+          if (ticket !== generation) return;
+          const parsed = Envelope.safeParse(message.event);
+          if (!parsed.success || parsed.data.circle !== code) return;
+          recordEvent(parsed.data);
+          if (!connected || reading) buffer.push(parsed.data);
+          else handle(parsed.data);
+        },
+        error: lost,
+      });
+      await sub.ready;
+      if (ticket !== generation) return;
+      clearTimeout(timer);
+      connected = true;
+      retry = 0;
+      void refresh();
+    } catch {
+      lost();
+    }
+  }
+  function offline() {
+    disconnect();
+    set({ connection: "offline" });
+  }
+  function visible() {
+    if (!document.hidden) {
+      if (!connected) void connect();
+      else void refresh();
+    }
+  }
+  window.addEventListener("offline", offline);
+  window.addEventListener("online", connect);
+  document.addEventListener("visibilitychange", visible);
+  const poll = window.setInterval(refresh, 10000);
+  if (navigator.onLine) void connect();
+  else offline();
+  return () => {
+    disposed = true;
+    disconnect();
+    stop.abort();
+    clearInterval(poll);
+    window.removeEventListener("offline", offline);
+    window.removeEventListener("online", connect);
+    document.removeEventListener("visibilitychange", visible);
+    set({ connection: "connecting" }, true);
+  };
+}
