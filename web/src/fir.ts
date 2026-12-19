@@ -10,10 +10,14 @@ export const spots = [
   [42, 78],
   [73, 81],
 ] as const;
-export function paintFir(base: HTMLCanvasElement, lights: HTMLCanvasElement) {
+export function paintFir(
+  base: HTMLCanvasElement,
+  lights: HTMLCanvasElement,
+  ratio = Math.min(2, window.devicePixelRatio),
+) {
   let seed = 59812;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const ratio = Math.min(2, window.devicePixelRatio);
+
   function setup(canvas: HTMLCanvasElement) {
     canvas.width = 600 * ratio;
     canvas.height = 700 * ratio;
