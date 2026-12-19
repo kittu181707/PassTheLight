@@ -218,10 +218,7 @@ export const routes = {
     z.strictObject({ ...keys, text: text.optional() }),
     response({ ornament: Ornament }),
   ],
-  light: [
-    empty,
-    response({ lightAt: time }),
-  ],
+  light: [empty, response({ lightAt: time })],
   journey: [empty, response({ hops: z.array(Hop) })],
   demo: [
     join,

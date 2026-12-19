@@ -92,9 +92,11 @@ export class StarEngine {
     this.pointer.x = (e.clientX / innerWidth) * 2 - 1;
     this.pointer.y = (e.clientY / innerHeight) * 2 - 1;
   };
-  private onStage=false;
+  private onStage = false;
+  private anchor?: HTMLElement;
   resize(anchor?: HTMLElement) {
-    this.onStage=!!anchor?.classList.contains("starAnchor");
+    this.anchor = anchor;
+    this.onStage = !!anchor?.classList.contains("starAnchor");
     if (!this.renderer) return;
     const box = this.renderer.domElement.getBoundingClientRect(),
       spot = anchor?.getBoundingClientRect();
@@ -112,9 +114,13 @@ export class StarEngine {
     if (this.state === "idle" && !this.flight)
       this.pos = this.target = this.center;
     if (this.state === "waiting" && !this.flight)
-      this.target = this.onStage?this.center:this.point(this.arrivalEdge, this.radius * 1.22);
+      this.target = this.onStage
+        ? this.center
+        : this.point(this.arrivalEdge, this.radius * 1.22);
     if (this.flight && !this.flight.out)
-      this.flight.to = this.onStage?this.center:this.point(this.arrivalEdge, this.radius * 1.22);
+      this.flight.to = this.onStage
+        ? this.center
+        : this.point(this.arrivalEdge, this.radius * 1.22);
     this.camera.right = this.w;
     this.camera.top = this.h;
     this.camera.updateProjectionMatrix();
@@ -218,7 +224,7 @@ export class StarEngine {
     this.field.rebase(this.pos.x, this.pos.y);
     this.flight = {
       from: this.pos,
-      to: this.onStage?this.center:this.point(edge, this.radius * 1.22),
+      to: this.onStage ? this.center : this.point(edge, this.radius * 1.22),
       age: 0,
       out: false,
     };
@@ -231,6 +237,16 @@ export class StarEngine {
     this.target = this.point(edge, this.radius * 1.22);
   }
   private draw = (now: number) => {
+    if (
+      this.onStage &&
+      this.anchor &&
+      !this.flight &&
+      (this.state === "idle" || this.state === "waiting")
+    ) {
+      const spot = this.anchor.getBoundingClientRect();
+      this.target = { x: spot.x + spot.width / 2, y: spot.y + spot.height / 2 };
+      this.radius = spot.height * 0.51;
+    }
     const ms = this.last ? now - this.last : 16.67;
     this.last = now;
     this.elapsed += ms;

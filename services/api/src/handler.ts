@@ -3,7 +3,7 @@ import { Health } from "@ptl/shared";
 import type { Input } from "./routes/circles";
 import { publish } from "./lib/events";
 import { circleRoute } from "./routes/circles";
-export async function handler(e:Input){
+export async function handler(e: Input) {
   const path = e.rawPath,
     method = e.requestContext.http.method;
   const reply = (statusCode: number, body: object) => ({

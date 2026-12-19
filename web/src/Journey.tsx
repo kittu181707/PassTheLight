@@ -1,9 +1,6 @@
 import { Memory } from "./Memory";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  RotateCcw,
-} from "lucide-react";
+import { ArrowUpRight, RotateCcw } from "lucide-react";
 import type { Snapshot } from "@ptl/shared";
 import type { Session } from "./lib/session";
 import { ApiFailure, request, serverTime, type Config } from "./lib/api";
@@ -17,7 +14,8 @@ import { nextRecipient, secondsToRecall } from "./handoff";
 import "./journey.css";
 
 type Props = {
-  hidden: boolean;lit:boolean;
+  hidden: boolean;
+  lit: boolean;
   config: Config;
   session: Session;
   data: Snapshot;
@@ -49,7 +47,7 @@ function Recall({
     </button>
   );
 }
-export function Journey({ config, session, data, hidden,lit }: Props) {
+export function Journey({ config, session, data, hidden, lit }: Props) {
   const { star, participants, circle } = data;
   const { connection, confirm, refresh } = useCircle();
   const me = session.participantId,
@@ -246,18 +244,32 @@ export function Journey({ config, session, data, hidden,lit }: Props) {
       done();
     }
   }
-  return (<>
-                    <StarStage focus={!!circle.lightAt||!!circle.readyAt&&star.state==="held"&&!find(star.ownerId)?.isBot} lit={lit}
-            hidden={hidden}
-            controller={engine}
-            star={star}
-            mode={mode}
-            disabled={busy || (mode === "holding" && !canPass)}
-            onThrow={pass}
-            onCatch={catchStar}
-          />
+  return (
+    <>
+      <StarStage
+        focus={
+          !!circle.lightAt ||
+          (!!circle.readyAt &&
+            star.state === "held" &&
+            !find(star.ownerId)?.isBot)
+        }
+        lit={lit}
+        hidden={hidden}
+        controller={engine}
+        star={star}
+        mode={mode}
+        disabled={busy || (mode === "holding" && !canPass)}
+        onThrow={pass}
+        onCatch={catchStar}
+      />
       <section data-hud="actions" className="handoff action">
-        {hidden&&<span data-ellipsis>{flight?name(flight.fromId)+" → "+name(flight.toId):name(star.ownerId)+" holds the light"}</span>}
+        {hidden && (
+          <span data-ellipsis>
+            {flight
+              ? name(flight.fromId) + " → " + name(flight.toId)
+              : name(star.ownerId) + " holds the light"}
+          </span>
+        )}
         <div role="status" data-ellipsis>
           {pending ||
             notice ||
@@ -296,7 +308,9 @@ export function Journey({ config, session, data, hidden,lit }: Props) {
                   session={session}
                   memory={memory}
                   voiceKey={key ?? undefined}
-                  disabled={busy} draft={key===null} update={setKey}
+                  disabled={busy}
+                  draft={key === null}
+                  update={setKey}
                 />
               )}
             </div>

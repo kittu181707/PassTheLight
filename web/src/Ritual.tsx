@@ -1,6 +1,6 @@
 const Keepsake = lazy(() => import("./Keepsake"));
 import { lazy, Suspense } from "react";
-import { Volume2,VolumeX,Copy,Globe2 } from "lucide-react";
+import { Volume2, VolumeX, Copy, Globe2 } from "lucide-react";
 import { ApiFailure } from "./lib/api";
 import "./part3.css";
 import { useEffect, useRef, useState } from "react";
@@ -22,7 +22,8 @@ type Props = { data: Snapshot; session: Session; config: Config; qr: string };
 export function Ritual({ data, session, config, qr }: Props) {
   const { star, circle, participants } = data;
   const cast = useCast(data, config, session);
-  const [muted,mute]=useState(sound.muted),[copied,copy]=useState(false);
+  const [muted, mute] = useState(sound.muted),
+    [copied, copy] = useState(false);
   useEffect(() => {
     const unlock = () => {
       sound.unlock();
@@ -66,8 +67,8 @@ export function Ritual({ data, session, config, qr }: Props) {
   useEffect(() => {
     if (at && seconds <= 10 && !lit) map.current?.close();
   }, [at, seconds, lit]);
-  async function light(){
- if(!isHost||pending||at||!ready)return;
+  async function light() {
+    if (!isHost || pending || at || !ready) return;
     setPending(true);
     setError("");
     try {
@@ -95,26 +96,130 @@ export function Ritual({ data, session, config, qr }: Props) {
     }
   }
   return (
-    <main className="ritual" data-phase={phase} data-focus={ready||!!at} data-lit={lit}>
-      <div className="grove"><Fir data={data} lit={lit} passive={!lit}/></div>
-      <div className="sceneTop" data-hud="top">
-        <strong data-ellipsis>{circle.name}</strong><span>{participants.length} <span className="peopleLabel">people</span></span>
-        {circle.isDemo&&<button aria-label="Pair phone" onClick={()=>pairing.current?.showModal()}><QrCode/></button>}
-        <button className="codeTag" aria-label="Copy invitation link" onClick={async()=>{
-          try{await navigator.clipboard.writeText(location.origin+"/join/"+session.code);copy(true);setTimeout(()=>copy(false),1800)}catch{setError("Share code "+session.code)}
-        }}><Copy/>{copied?"Copied":session.code}</button>
-        <button aria-label={muted?"Enable sound":"Mute sound"} onClick={()=>{sound.mute(!muted);mute(!muted);if(muted)sound.play("memory")}}>{muted?<VolumeX/>:<Volume2/>}</button>
+    <main
+      className="ritual"
+      data-phase={phase}
+      data-focus={ready || !!at}
+      data-lit={lit}
+    >
+      <div className="grove">
+        <Fir data={data} lit={lit} passive={!lit} />
       </div>
-      <Members data={data}/>
-      <Journey lit={lit} hidden={watching} data={data} config={config} session={session} />
-      {ready&&!at&&<div data-hud="ready" className="action readyAction">{isHost?<button className="primary" disabled={pending||connection==="offline"} onClick={light}>Light the tree</button>:<span role="status">Waiting for {host?.name} to light the tree</span>}</div>}
-      {!!at&&<h1 data-hud="greeting" className="greeting" aria-live="polite">{lit?"Merry Christmas":seconds>0&&seconds<=3?seconds:""}</h1>}
-      {lit&&<div data-hud="ending" className="action ending">
-      <button className="primary" onClick={()=>{setOpen(true);map.current?.showModal()}}><Globe2/>Our route</button>
-      <button className="secondary filmTicket" onClick={()=>showFilm(true)}>Our film</button>
-      {new URLSearchParams(location.search).has("aws")&&<small>+{delta} ms</small>}
-      </div>}
-      {(error||cast.missing||cast.message)&&<div className="sceneError" role="alert">{error|| (cast.missing?"Keep the original demo tab open.":<button onClick={cast.retry}>{cast.message} Retry</button>)}</div>}
+      <div className="sceneTop" data-hud="top">
+        <strong data-ellipsis>{circle.name}</strong>
+        <span>
+          {participants.length} <span className="peopleLabel">people</span>
+        </span>
+        {circle.isDemo && (
+          <button
+            aria-label="Pair phone"
+            onClick={() => pairing.current?.showModal()}
+          >
+            <QrCode />
+          </button>
+        )}
+        <button
+          className="codeTag"
+          aria-label="Copy invitation link"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(
+                location.origin + "/join/" + session.code,
+              );
+              copy(true);
+              setTimeout(() => copy(false), 1800);
+            } catch {
+              setError("Share code " + session.code);
+            }
+          }}
+        >
+          <Copy />
+          {copied ? "Copied" : session.code}
+        </button>
+        <button
+          aria-label={muted ? "Enable sound" : "Mute sound"}
+          onClick={() => {
+            sound.mute(!muted);
+            mute(!muted);
+            if (muted) sound.play("memory");
+          }}
+        >
+          {muted ? <VolumeX /> : <Volume2 />}
+        </button>
+      </div>
+      <Members data={data} />
+      {!ready && !at && phase === "holding" && (
+        <span className="sceneCaption" data-hud="caption">
+          The light is yours
+        </span>
+      )}
+      {!ready && !at && phase === "incoming" && (
+        <span className="sceneCaption" data-hud="caption">
+          Coming your way
+        </span>
+      )}
+      <Journey
+        lit={lit}
+        hidden={watching}
+        data={data}
+        config={config}
+        session={session}
+      />
+      {ready && !at && (
+        <div data-hud="ready" className="action readyAction">
+          {isHost ? (
+            <button
+              className="primary"
+              disabled={pending || connection === "offline"}
+              onClick={light}
+            >
+              Light the tree
+            </button>
+          ) : (
+            <span role="status">
+              Waiting for {host?.name} to light the tree
+            </span>
+          )}
+        </div>
+      )}
+      {!!at && (
+        <h1 data-hud="greeting" className="greeting" aria-live="polite">
+          {lit ? "Merry Christmas" : seconds > 0 && seconds <= 3 ? seconds : ""}
+        </h1>
+      )}
+      {lit && (
+        <div data-hud="ending" className="action ending">
+          <button
+            className="primary"
+            onClick={() => {
+              setOpen(true);
+              map.current?.showModal();
+            }}
+          >
+            <Globe2 />
+            Our route
+          </button>
+          <button
+            className="secondary filmTicket"
+            onClick={() => showFilm(true)}
+          >
+            Our film
+          </button>
+          {new URLSearchParams(location.search).has("aws") && (
+            <small>+{delta} ms</small>
+          )}
+        </div>
+      )}
+      {(error || cast.missing || cast.message) && (
+        <div className="sceneError" role="alert">
+          {error ||
+            (cast.missing ? (
+              "Keep the original demo tab open."
+            ) : (
+              <button onClick={cast.retry}>{cast.message} Retry</button>
+            ))}
+        </div>
+      )}
       {film && (
         <Suspense fallback={<p>Opening film…</p>}>
           <Keepsake

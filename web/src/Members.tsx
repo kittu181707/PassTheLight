@@ -83,7 +83,8 @@ export function Members({ data }: { data: Snapshot }) {
         {people.map((p) => (
           <div
             key={p.id}
-            data-member={p.id} data-holder={star.ownerId===p.id}
+            data-member={p.id}
+            data-holder={star.ownerId === p.id}
             title={p.name + " · " + p.city.name}
             aria-label={[
               p.name,
@@ -94,8 +95,12 @@ export function Members({ data }: { data: Snapshot }) {
           >
             <i style={{ background: p.color }} />
             <span>
-              <span data-ellipsis className="fullName">{p.name}</span>
-              <span data-ellipsis className="firstName">{p.name.split(" ")[0]}</span>
+              <span data-ellipsis className="fullName">
+                {p.name}
+              </span>
+              <span data-ellipsis className="firstName">
+                {p.name.split(" ")[0]}
+              </span>
               <small>
                 {p.city.name}
                 {p.city.approximate &&

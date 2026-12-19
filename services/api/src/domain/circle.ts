@@ -182,7 +182,7 @@ export function transition(
   guard(meta.startedAt !== undefined, "journey_not_started");
   if (move.action === "light") {
     guard(me === meta.hostId, "host_only", 403);
-    guard(meta.readyAt && s.state === "held","circle_not_ready");
+    guard(meta.readyAt && s.state === "held", "circle_not_ready");
     meta.status = "lit";
     meta.lightAt = now + 4000;
     meta.filmAttempt = 1;

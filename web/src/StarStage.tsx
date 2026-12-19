@@ -12,8 +12,8 @@ import { opposite } from "./handoff";
 import type { localState } from "./lib/realtime/reconcile";
 type Props = {
   hidden: boolean;
-  lit?:boolean;
-  focus?:boolean;
+  lit?: boolean;
+  focus?: boolean;
   mode: ReturnType<typeof localState>;
   star: Star;
   controller: RefObject<StarEngine | null>;
@@ -26,7 +26,9 @@ function point(e: PointerEvent) {
   return { x: e.clientX - box.left, y: e.clientY - box.top, t: e.timeStamp };
 }
 export function StarStage({
-  hidden,lit,focus,
+  hidden,
+  lit,
+  focus,
   mode,
   star,
   controller,
@@ -34,7 +36,7 @@ export function StarStage({
   onThrow,
   onCatch,
 }: Props) {
-  const anchor=useRef<HTMLSpanElement>(null);
+  const anchor = useRef<HTMLSpanElement>(null);
   const [engine, setEngine] = useState<StarEngine>();
   const pointer = useRef<{
     id: number;
@@ -57,8 +59,13 @@ export function StarStage({
         pointer.current = undefined;
       };
     engine.resize(anchor.current!);
-    if(lit){engine.reset();engine.illuminate();return}
-    if(focus){engine.reset();return}
+    if (focus) {
+      if (last.current === "incoming") engine.catchStar();
+      else engine.reset();
+      last.current = mode;
+      const burst = lit ? window.setTimeout(() => engine.illuminate(), 550) : 0;
+      return () => clearTimeout(burst);
+    }
     engine.setTier(Math.min(6, star.hop + 1));
     if (mode === "incoming" && edge) engine.flyIn(edge, spin);
     else if (mode === "holding") {
@@ -70,7 +77,7 @@ export function StarStage({
       clearTimeout(timer.current);
       pointer.current = undefined;
     };
-  }, [engine,focus,lit, version, mode, star.hop, edge, spin]);
+  }, [engine, focus, lit, version, mode, star.hop, edge, spin]);
   function cancel() {
     clearTimeout(timer.current);
     pointer.current = undefined;
@@ -82,8 +89,9 @@ export function StarStage({
       starPos = engine?.position;
     const near =
       !starPos ||
-      Math.hypot(p.x - starPos.x, p.y - starPos.y) < Math.max(44,starPos.radius * 1.45 + 16);
-    if(!near||focus)return;
+      Math.hypot(p.x - starPos.x, p.y - starPos.y) <
+        Math.max(44, starPos.radius * 1.45 + 16);
+    if (!near || focus) return;
 
     e.currentTarget.setPointerCapture(e.pointerId);
     pointer.current = { id: e.pointerId, ...p, vx: 0, vy: 0 };
@@ -153,10 +161,12 @@ export function StarStage({
         if (pointer.current) cancel();
       }}
     >
-      <span className="starAnchor" ref={anchor} aria-hidden="true"/>
- <StarCanvas anchor={anchor} controller={controller} onReady={setEngine} />
-      {(active||focus)&&<span className="flatStar" aria-hidden>★</span>}
-    </div>
+      <span className="starAnchor" ref={anchor} aria-hidden="true" />
+      <StarCanvas anchor={anchor} controller={controller} onReady={setEngine} />
+      {(active || focus) && (
+        <span className="flatStar" aria-hidden>
+          ★
+        </span>
       )}
     </div>
   );

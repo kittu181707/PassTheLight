@@ -182,7 +182,8 @@ export function Voice({ config, session, disabled, update, hidden }: Props) {
       {phase === "ready" && <span>Wish attached</span>}
       {phase !== "idle" && (
         <>
-          <button type="button"
+          <button
+            type="button"
             disabled={disabled && phase === "ready"}
             aria-label="Remove wish and pass silently"
             onClick={remove}

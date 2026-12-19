@@ -1,4 +1,4 @@
-import {Voice} from "./Voice";
+import { Voice } from "./Voice";
 import { useEffect, useRef, useState } from "react";
 import { Camera, Plus, X } from "lucide-react";
 import type { Ornament } from "@ptl/shared";
@@ -12,10 +12,21 @@ type Props = {
   config: Config;
   memory: Ornament;
   voiceKey?: string;
-  disabled: boolean;draft:boolean;update:(value:string|null|undefined)=>void;
+  disabled: boolean;
+  draft: boolean;
+  update: (value: string | null | undefined) => void;
 };
-export function Memory({ session, config, memory, voiceKey,disabled,draft,update }: Props) {
-  const [opened,setOpened]=useState(false);\n  const dialog = useRef<HTMLDialogElement>(null);
+export function Memory({
+  session,
+  config,
+  memory,
+  voiceKey,
+  disabled,
+  draft,
+  update,
+}: Props) {
+  const [opened, setOpened] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
   const [text, write] = useState(memory.text ?? "");
   const [photo, setPhoto] = useState<{ blob: Blob; url: string }>();
   const [busy, setBusy] = useState(false),
@@ -103,14 +114,16 @@ export function Memory({ session, config, memory, voiceKey,disabled,draft,update
           write(memory.text ?? "");
           setPhoto(undefined);
           setError("");
-          setOpened(true);dialog.current?.showModal();
+          setOpened(true);
+          dialog.current?.showModal();
         }}
       >
         <i className="bauble" style={{ color: memory.color }} />
         {saved ? "Edit memory" : "Add a memory (optional)"}
       </button>
       <dialog
-        ref={dialog} onClose={()=>setOpened(false)}
+        ref={dialog}
+        onClose={() => setOpened(false)}
         className="panel memory"
         aria-label="Add a memory"
         onCancel={(e) => {
@@ -127,7 +140,9 @@ export function Memory({ session, config, memory, voiceKey,disabled,draft,update
         </button>
         <h1>Add a memory</h1>
         <p>
-          <small className="privacy">Shared with your circle and included in your film.</small>
+          <small className="privacy">
+            Shared with your circle and included in your film.
+          </small>
         </p>
         <form
           onSubmit={(e) => {
@@ -174,11 +189,18 @@ export function Memory({ session, config, memory, voiceKey,disabled,draft,update
               Discard new photo
             </button>
           )}
-          <Voice config={config} session={session} hidden={!opened} disabled={busy} update={update}/>\n          {voiceKey && (
+          <Voice
+            config={config}
+            session={session}
+            hidden={!opened}
+            disabled={busy}
+            update={update}
+          />
+          {voiceKey && (
             <small>This will also save your attached voice wish.</small>
           )}
           {error && <small role="alert">{error}</small>}
-          <button className="primary" disabled={busy||disabled||draft}>
+          <button className="primary" disabled={busy || disabled || draft}>
             {busy ? "Preparing…" : "Save memory"}
           </button>
         </form>

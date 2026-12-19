@@ -1,46 +1,400 @@
 @import "./members.css";
-#root:has(.ritual)>header{display:none}
-.ritual{position:fixed;inset:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);isolation:isolate;text-align:center;
---pad:clamp(8px,2.5vmin,32px);--foot:calc(102px + 3dvh + env(safe-area-inset-bottom));--tree:min(62dvh,65vw,100dvh - var(--foot) - 180px);
-padding:max(6px,env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) max(var(--pad),env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left))}
-.ritual :is([data-hud],.sceneTop>*,.handoff>*){min-width:0;min-height:0}
-.sceneTop,.action,.members{z-index:3}
-.sceneTop,.action,.sceneTop button,.extras{display:flex;align-items:center;gap:10px;justify-content:center}
-.sceneTop{grid-area:1/1;height:50px;text-align:left;gap:14px}
-.sceneTop strong{font:600 clamp(19px,2vw,28px) var(--serif)}
-.sceneTop>span{margin-right:auto;font-size:12px;color:#c5e4f3;white-space:nowrap}
-.sceneTop button,.action,.members{background:linear-gradient(125deg,#173350c9,#08172cd9);box-shadow:0 12px 36px #010d242b,inset 0 1px #ffffff0a;border:1px solid #bddff52e;backdrop-filter:blur(16px);border-radius:24px}
-.sceneTop button{flex:none;font-size:13px;letter-spacing:.09em;padding:0 12px}
-[data-ellipsis]{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.grove{position:absolute;bottom:var(--foot);left:0;right:0;height:var(--tree);pointer-events:none}
-.ritual .grove .fir{height:100%;width:auto;aspect-ratio:6/7;margin:auto}
-.ritual .grove .fir:before{content:"";position:absolute;inset:89% 4% 0;background:radial-gradient(ellipse,#03122cc2,transparent 70%)}
-.ritual .starStage,.ritual .sceneCanvas{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;box-shadow:none;touch-action:none}
-.ritual .starStage{z-index:1}
-.ritual .sceneCanvas{pointer-events:none}
-.ritual .members{grid-area:2/1;align-self:center;justify-self:end;width:clamp(200px,20vw,280px)}
-.action{grid-area:3/1;justify-self:center;padding:10px;width:min(560px,100vw - 32px);max-width:100%;min-height:60px}
-.action :is(.primary,.secondary){min-height:44px;padding:0 18px}
-.ritual[data-focus=true] :is(.members,.handoff),.ritual:is([data-phase=countdown],[data-lit=true]) .sceneTop{opacity:0;visibility:hidden;pointer-events:none}
-.greeting{grid-area:1/1;align-self:center;z-index:2;font:600 clamp(30px,6vmin,78px)/1 var(--serif);color:#fff1bc}
-@media(max-width:899px){
-.ritual{--foot:calc(112px + 3dvh + env(safe-area-inset-bottom));--tree:min(106vw,57dvh,100dvh - var(--foot) - 199px)}
-.ritual .members{align-self:start;width:100%}
-.sceneTop{gap:6px}.peopleLabel{display:none}.sceneTop button{padding:0 7px;font-size:11px}
+#root:has(.ritual) > header {
+  display: none;
 }
-@media(max-height:559px){
-.ritual{--foot:calc(60px + 3dvh);--tree:52dvh}
-.ritual .members{width:23vw;justify-self:start;align-self:center}
+.ritual {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+  text-align: center;
+  --pad: clamp(8px, 2.5vmin, 32px);
+  --foot: calc(102px + 3dvh + env(safe-area-inset-bottom));
+  --tree: min(62dvh, 65vw, 100dvh - var(--foot) - 180px);
+  padding: max(6px, env(safe-area-inset-top))
+    max(var(--pad), env(safe-area-inset-right))
+    max(var(--pad), env(safe-area-inset-bottom))
+    max(var(--pad), env(safe-area-inset-left));
+}
+.ritual :is([data-hud], .sceneTop > *, .handoff > *) {
+  min-width: 0;
+  min-height: 0;
+}
+.sceneTop,
+.action,
+.members {
+  z-index: 3;
+}
+.sceneTop,
+.action,
+.sceneTop button,
+.extras {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+}
+.sceneTop {
+  grid-area: 1/1;
+  height: 50px;
+  text-align: left;
+  gap: 14px;
+}
+.sceneTop strong {
+  font: 600 clamp(19px, 2vw, 28px) var(--serif);
+}
+.sceneTop > span {
+  margin-right: auto;
+  font-size: 12px;
+  color: #c5e4f3;
+  white-space: nowrap;
+}
+.sceneTop button,
+.action,
+.members {
+  background: linear-gradient(125deg, #173350c9, #08172cd9);
+  box-shadow:
+    0 12px 36px #010d242b,
+    inset 0 1px #ffffff0a;
+  border: 1px solid #bddff52e;
+  backdrop-filter: blur(16px);
+  border-radius: 24px;
+}
+.sceneTop button {
+  flex: none;
+  font-size: 13px;
+  letter-spacing: 0.09em;
+  padding: 0 12px;
+}
+[data-ellipsis] {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.grove {
+  position: absolute;
+  bottom: var(--foot);
+  left: 0;
+  right: 0;
+  height: var(--tree);
+  pointer-events: none;
+}
+.ritual .grove .fir {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 6/7;
+  margin: auto;
+}
+.ritual .grove .fir:before {
+  content: "";
+  position: absolute;
+  inset: 89% 4% 0;
+  background: radial-gradient(ellipse, #03122cc2, transparent 70%);
+}
+.ritual .starStage,
+.ritual .sceneCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  touch-action: none;
+}
+.ritual .starStage {
+  z-index: 1;
+}
+.ritual .sceneCanvas {
+  pointer-events: none;
+}
+.ritual .members {
+  grid-area: 2/1;
+  align-self: center;
+  justify-self: end;
+  width: clamp(200px, 20vw, 280px);
+}
+.action {
+  grid-area: 3/1;
+  justify-self: center;
+  padding: 10px;
+  width: min(560px, 100vw - 32px);
+  max-width: 100%;
+  min-height: 60px;
+}
+.action :is(.primary, .secondary) {
+  min-height: 44px;
+  padding: 0 18px;
+}
+.ritual[data-focus="true"] :is(.members, .handoff),
+.ritual:is([data-phase="countdown"], [data-lit="true"]) .sceneTop {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.greeting {
+  grid-area: 1/1;
+  align-self: center;
+  z-index: 2;
+  font: 600 clamp(30px, 6vmin, 78px)/1 var(--serif);
+  color: #fff1bc;
+}
+@media (max-width: 899px) {
+  .ritual {
+    --foot: calc(112px + 3dvh + env(safe-area-inset-bottom));
+    --tree: min(106vw, 57dvh, 100dvh - var(--foot) - 199px);
+  }
+  .ritual .members {
+    align-self: start;
+    width: 100%;
+  }
+  .sceneTop {
+    gap: 6px;
+  }
+  .peopleLabel {
+    display: none;
+  }
+  .sceneTop button {
+    padding: 0 7px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 559px) {
+  .ritual {
+    --foot: calc(60px + 3dvh);
+    --tree: 52dvh;
+  }
+  .ritual .members {
+    width: 23vw;
+    justify-self: start;
+    align-self: center;
+  }
 }
 
-.ritual{--size:clamp(112px,14vmin,200px);--lift:min(16dvh,16vw);--tip:calc(var(--foot) + var(--tree)*.946)}
-.starAnchor,.ritual .flatStar{position:absolute;pointer-events:none;left:50%;bottom:calc(var(--tip) + var(--lift));width:var(--size);height:var(--size);transform:translate(-50%,50%);font-size:var(--size);line-height:1;color:var(--gold)}
-.starStage .sceneCanvas[data-ready]+.flatStar{display:none}
-.ritual[data-lit=true]{--lift:0px;--size:clamp(46px,10vmin,116px)}
-.ritual .grove .treeGem{width:9%;min-width:0;pointer-events:none}
-.ritual .fir{container-type:size}
-.ritual .treeGem .bauble{font-size:4.5cqw;color:inherit;text-align:center}
-.ritual .treeGem:before{height:28%;top:-19%}
-.browseGems{position:absolute;inset:12% 8% 8%;pointer-events:auto;width:84%;height:80%;background:transparent;border:none;z-index:2}
-.ritual .topper{top:5.4%;height:0;color:transparent}
-.displayMemory select{background:#112641;max-width:70%;padding:4px;border-radius:10px}
+.ritual {
+  --size: clamp(112px, 14vmin, 200px);
+  --lift: min(16dvh, 16vw);
+  --tip: calc(var(--foot) + var(--tree) * 0.946);
+}
+.starAnchor,
+.ritual .flatStar {
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  bottom: calc(var(--tip) + var(--lift));
+  width: var(--size);
+  height: var(--size);
+  transform: translate(-50%, 50%);
+  font-size: var(--size);
+  line-height: 1;
+  color: var(--gold);
+}
+.starStage .sceneCanvas[data-ready] + .flatStar {
+  display: none;
+}
+.ritual[data-lit="true"] {
+  --lift: 0px;
+  --size: clamp(46px, 10vmin, 116px);
+}
+.ritual .grove .treeGem {
+  width: 9%;
+  min-width: 0;
+  pointer-events: none;
+}
+.ritual .fir {
+  container-type: size;
+}
+.ritual .treeGem .bauble {
+  font-size: 4.5cqw;
+  color: inherit;
+  text-align: center;
+}
+.ritual .treeGem:before {
+  height: 28%;
+  top: -19%;
+}
+.browseGems {
+  position: absolute;
+  inset: 12% 8% 8%;
+  pointer-events: auto;
+  width: 84%;
+  height: 80%;
+  background: transparent;
+  border: none;
+  z-index: 2;
+}
+.ritual .topper {
+  top: 5.4%;
+  height: 0;
+  color: transparent;
+}
+.displayMemory select {
+  background: #112641;
+  max-width: 70%;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.ritual:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse,
+    transparent 25%,
+    #030c2366 80%,
+    #03091ba8
+  );
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.ritual[data-focus="true"]:before {
+  opacity: 1;
+}
+.ritual[data-focus="true"] {
+  --tree: min(70dvh, 104vw, 100dvh - var(--foot) - 140px);
+  --foot: calc(70px + 4dvh + env(safe-area-inset-bottom));
+}
+.ritual[data-focus="true"]:not([data-lit="true"]) {
+  --lift: min(10dvh, 12vw);
+  --size: clamp(68px, 11vmin, 120px);
+}
+.ritual .grove {
+  transition:
+    height 0.76s ease,
+    bottom 0.76s ease;
+}
+.ritual .starAnchor {
+  transition:
+    bottom 0.7s ease,
+    height 0.7s ease,
+    width 0.7s ease;
+}
+.ritual [data-hud] {
+  transition:
+    opacity 0.6s,
+    visibility 0.6s;
+}
+.ritual .sceneCaption {
+  grid-area: 2/1;
+  align-self: start;
+  justify-self: center;
+  color: #ffe6b1;
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.09em;
+  pointer-events: none;
+  text-shadow: 0 2px 5px #04122d;
+}
+.ritual .sceneError {
+  grid-area: 2/1;
+  align-self: end;
+  justify-self: center;
+  z-index: 4;
+  color: #ffdf9e;
+  background: #0b203add;
+  border-radius: 16px;
+  padding: 6px;
+}
+.ritual[data-phase="countdown"] .greeting {
+  font-size: min(11dvh, 84px);
+  height: 1em;
+  pointer-events: none;
+}
+.ritual .ending,
+.readyAction {
+  width: fit-content;
+  min-width: min(280px, 92vw);
+  font-size: 14px;
+}
+.ritual .ending button {
+  min-width: 110px;
+}
+.ritual[data-phase="countdown"] .sceneTop,
+.ritual[data-lit="true"] .sceneTop {
+  visibility: hidden;
+}
+.ritual .handoff .primary {
+  flex: none;
+}
+.ritual .handoff:has(.playback) {
+  gap: 3px;
+  padding: 5px;
+}
+.ritual:has(.playback):not([data-focus="true"]) {
+  --foot: calc(155px + 3dvh);
+}
+.ritual .grove {
+  z-index: 2;
+}
+.ritual .grove .fir {
+  pointer-events: none;
+}
+.ritual .grove .browseGems {
+  pointer-events: auto;
+}
+.ritual .grove .topper {
+  pointer-events: none;
+}
+@media (max-width: 899px) {
+  .ritual .sceneCaption {
+    grid-area: 1/1;
+    align-self: end;
+    display: none;
+  }
+  .ritual:not([data-focus="true"]) {
+    --lift: min(13dvh, 20vw);
+  }
+  .ritual .ending {
+    padding: 8px;
+  }
+}
+@media (max-height: 559px) {
+  .ritual {
+    --size: 76px;
+    --lift: 12dvh;
+    --tree: 49dvh;
+  }
+  .ritual[data-focus="true"] {
+    --foot: calc(62px + 3dvh);
+    --tree: 58dvh;
+  }
+  .ritual[data-focus="true"]:not([data-lit="true"]) {
+    --size: 54px;
+    --lift: 9dvh;
+  }
+  .ritual .sceneTop {
+    height: 44px;
+  }
+  .ritual .greeting {
+    font-size: 32px;
+  }
+  .ritual .sceneCaption {
+    display: none;
+  }
+  .ritual .action {
+    padding: 4px 8px;
+  }
+  .ritual .playback {
+    flex-basis: 22%;
+    font-size: 0;
+  }
+  .ritual .playback audio {
+    width: 100%;
+  }
+  .ritual:has(.playback):not([data-focus="true"]) {
+    --foot: calc(60px + 3dvh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ritual *,
+  .ritual *:before,
+  .ritual *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
