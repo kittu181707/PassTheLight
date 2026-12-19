@@ -72,8 +72,8 @@ export function paintFir(
       for (let j = -half; j <= half; j++) {
         const t = j / half,
           x = 300 + t * r * amount,
-          y = top + (b - top) * amount - 16 * t * t + rand() * 13;
-        const a = 300 + (x - 300) * 0.51,
+          y = top + (b - top) * amount - 16 * t * t + rand() * 19;
+        const a = 300 + (x - 300) * (top === 38 ? 0.2 : 0.46),
           h = top + (y - top) * 0.34;
         const branch = (u: number) =>
           [
@@ -82,7 +82,7 @@ export function paintFir(
           ] as const;
         const baseColor = ["#062c35", "#0d4850", "#12545a", "#18625e"][row]!;
         line(a, h, x, y, 6, baseColor);
-        const snow = rand() > 0.26;
+        const snow = rand() > 0.39;
         for (let k = 0; k < 44; k++) {
           const u = k / 44,
             [px, py] = branch(u),
@@ -107,11 +107,16 @@ export function paintFir(
       }
     }
   }
-  line(300, 38, 300, 86, 3, "#52988d");
+  for (let i = 0; i < 30; i++) {
+    const y = 38 + i * 1.55,
+      dx = (i % 2 ? 1 : -1) * (2 + i * 0.68);
+    line(300, y, 300 + dx, y + 12, 3, "#307269");
+    line(300, y, 300 + dx * 0.7, y + 9, 1.7, "#d7efef");
+  }
   for (const { radius: r, bottom: b } of tiers) {
     const y = b - 34;
     c.beginPath();
-    const n = Math.floor(r / 9);
+    const n = Math.floor(r / 14);
     for (let i = -n; i <= n; i++) {
       const t = i / n,
         x = 300 + t * r * 0.86,

@@ -239,6 +239,14 @@ export class StarEngine {
   private draw = (now: number) => {
     if (
       this.onStage &&
+      this.anchor
+        ?.closest(".ritual")
+        ?.querySelector(".mapDialog[open],.cinema[open]")
+    )
+      return;
+
+    if (
+      this.onStage &&
       this.anchor &&
       !this.flight &&
       (this.state === "idle" || this.state === "waiting")

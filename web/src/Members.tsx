@@ -30,7 +30,7 @@ export function Members({ data }: { data: Snapshot }) {
       let at = from;
       if (flying) {
         if (star.toId === "ANY" || !people.some((p) => p.id === star.toId))
-          at = { x: from.x, y: from.y - 16 };
+          at = { x: from.x, y: from.y };
         else {
           const to = pos(star.toId);
           at = {

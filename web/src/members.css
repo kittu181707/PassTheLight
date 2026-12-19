@@ -276,3 +276,35 @@
     align-self: center;
   }
 }
+
+.ritual .marker,
+.ritual .trail {
+  width: 16px;
+  height: 16px;
+  line-height: 16px;
+  left: -8px;
+  top: -8px;
+}
+.ritual .marker.flying span {
+  animation: none;
+}
+@media (max-height: 559px) {
+  .ritual .roster {
+    width: 100%;
+  }
+  .ritual .roster [data-member] {
+    gap: 2px;
+  }
+}
+@media (min-width: 900px) and (min-height: 560px) and (max-height: 680px) {
+  .ritual .members {
+    padding: 8px;
+    gap: 5px;
+  }
+  .ritual .roster [data-member] {
+    padding-block: 2px;
+  }
+  .ritual .progressLine span {
+    display: none;
+  }
+}

@@ -60,7 +60,7 @@
 @keyframes sheetUp {
   from {
     opacity: 0;
-    translate: 0 26px;
+    transform: translateY(8px);
   }
 }
 #root .memory h1 {
@@ -149,5 +149,35 @@
     padding: 5px;
     width: min(74%, 540px);
     justify-self: end;
+  }
+}
+
+#root .memory:not(.displayMemory) textarea {
+  height: clamp(70px, 14dvh, 115px);
+  line-height: 1.25;
+  font-size: 13px;
+  resize: none;
+}
+#root .memory form .photoPick {
+  min-height: 44px;
+}
+#root .memory .privacy {
+  font-size: 12px;
+}
+@media (max-height: 650px) {
+  #root dialog.memory:not(.displayMemory) {
+    padding: 10px 14px;
+  }
+  #root .memory form {
+    gap: 4px;
+  }
+  #root .memory form label small {
+    margin-top: 0;
+  }
+  #root .memory form:has(img) .keepsake {
+    display: none;
+  }
+  #root .memory form:has(audio) textarea {
+    height: 48px;
   }
 }

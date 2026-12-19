@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent,
-  type RefObject,
-} from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Star } from "@ptl/shared";
 import { StarCanvas } from "./StarCanvas";
 import type { StarEngine } from "./engine/StarEngine";
@@ -22,7 +16,7 @@ type Props = {
   onCatch: () => void;
 };
 function point(e: PointerEvent) {
-  const box = e.currentTarget.getBoundingClientRect();
+  const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
   return { x: e.clientX - box.left, y: e.clientY - box.top, t: e.timeStamp };
 }
 export function StarStage({
@@ -83,7 +77,9 @@ export function StarStage({
     pointer.current = undefined;
     if (mode === "holding") engine?.reset();
   }
-  function down(e: PointerEvent<HTMLDivElement>) {
+  function down(e: PointerEvent) {
+    if ((e.target as Element).closest("button,input,select,dialog,[data-hud]"))
+      return;
     if (hidden || !active || disabled || !e.isPrimary || e.button !== 0) return;
     const p = point(e),
       starPos = engine?.position;
@@ -93,7 +89,7 @@ export function StarStage({
         Math.max(44, starPos.radius * 1.45 + 16);
     if (!near || focus) return;
 
-    e.currentTarget.setPointerCapture(e.pointerId);
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     pointer.current = { id: e.pointerId, ...p, vx: 0, vy: 0 };
     if (mode === "holding") {
       engine?.hold(p.x, p.y);
@@ -104,7 +100,7 @@ export function StarStage({
         onCatch();
       }, 260);
   }
-  function move(e: PointerEvent<HTMLDivElement>) {
+  function move(e: PointerEvent) {
     const start = pointer.current;
     if (!start || start.id !== e.pointerId || disabled) return;
     const p = point(e),
@@ -137,7 +133,7 @@ export function StarStage({
       engine?.moveHold(p.x, p.y);
     }
   }
-  function up(e: PointerEvent<HTMLDivElement>) {
+  function up(e: PointerEvent) {
     const p = pointer.current;
     if (!p || p.id !== e.pointerId) return;
     if (
@@ -150,17 +146,26 @@ export function StarStage({
       onThrow(p.vx, p.vy);
     } else cancel();
   }
+  useEffect(() => {
+    const scene = anchor.current!.closest<HTMLElement>(".ritual")!;
+    const lost = () => {
+      if (pointer.current) cancel();
+    };
+    scene.addEventListener("pointerdown", down);
+    scene.addEventListener("pointermove", move);
+    scene.addEventListener("pointerup", up);
+    scene.addEventListener("pointercancel", lost);
+    scene.addEventListener("lostpointercapture", lost);
+    return () => {
+      scene.removeEventListener("pointerdown", down);
+      scene.removeEventListener("pointermove", move);
+      scene.removeEventListener("pointerup", up);
+      scene.removeEventListener("pointercancel", lost);
+      scene.removeEventListener("lostpointercapture", lost);
+    };
+  });
   return (
-    <div
-      className={"starStage " + (active ? "active" : "")}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={cancel}
-      onLostPointerCapture={() => {
-        if (pointer.current) cancel();
-      }}
-    >
+    <div className={"starStage " + (active ? "active" : "")}>
       <span className="starAnchor" ref={anchor} aria-hidden="true" />
       <StarCanvas anchor={anchor} controller={controller} onReady={setEngine} />
       {(active || focus) && (

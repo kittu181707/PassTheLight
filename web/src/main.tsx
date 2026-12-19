@@ -524,6 +524,18 @@ function Diagnostics({ close }: { close: () => void }) {
   );
 }
 function App() {
+  useEffect(()=>{
+    const root=document.documentElement;
+    function measure(){
+      const zoom=parseFloat(getComputedStyle(root).zoom)||1;
+      root.style.setProperty("--page-scale",String(zoom));
+      root.toggleAttribute("data-compact",innerHeight/zoom<670&&innerWidth/zoom>900);
+    }
+    const observer=new ResizeObserver(measure);
+    observer.observe(root);measure();
+    return ()=>observer.disconnect()
+  },[]);
+
   const [muted, setMuted] = useState(sound.muted);
   useEffect(() => {
     window.addEventListener("pointerdown", sound.unlock, true);

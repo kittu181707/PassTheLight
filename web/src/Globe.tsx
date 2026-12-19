@@ -106,13 +106,16 @@ export default function Globe({
     const views = legs.map((l) => ({
       point: l.track(0.5),
       zoom:
-        0.76 /
+        0.74 /
         Math.max(0.00005, Math.sin(geoDistance(point(l.a), point(l.b)) / 2)),
     }));
     const wide = { point: center, zoom: 1 };
     const projection = geoOrthographic().clipAngle(90);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const tau = Math.PI * 2;
+    const surfaceLayer = document.createElement("canvas");
+    const layer = surfaceLayer.getContext("2d")!;
+    let lastView = "";
     function draw(now: number) {
       const dpr = Math.min(devicePixelRatio, 2),
         w = c.clientWidth,
@@ -172,86 +175,116 @@ export default function Globe({
         gr.addColorStop(1, "#ffa84300");
         disk(x, y, size, gr);
       }
-      const surface = Math.min(r, Math.max(w, h) * 1.6);
-      if (r < Math.max(w, h) * 1.5) {
-        const rim = ctx.createRadialGradient(
+      const signature = [w, h, dpr, r, focus[0], focus[1]].join("/");
+      if (lastView !== signature) {
+        lastView = signature;
+        if (
+          surfaceLayer.width !== c.width ||
+          surfaceLayer.height !== c.height
+        ) {
+          surfaceLayer.width = c.width;
+          surfaceLayer.height = c.height;
+        }
+        layer.setTransform(dpr, 0, 0, dpr, 0, 0);
+        layer.clearRect(0, 0, w, h);
+        function seaDisk(
+          x: number,
+          y: number,
+          size: number,
+          color: CanvasGradient,
+        ) {
+          layer.beginPath();
+          layer.arc(x, y, size, 0, tau);
+          layer.fillStyle = color;
+          layer.fill();
+        }
+        const surface = Math.min(r, Math.max(w, h) * 1.6);
+        if (r < Math.max(w, h) * 1.5) {
+          const rim = layer.createRadialGradient(
+            cx,
+            cy,
+            r * 0.96,
+            cx,
+            cy,
+            r * 1.19,
+          );
+          rim.addColorStop(0, "#92e6ffbe");
+          rim.addColorStop(0.2, "#68ccff6b");
+          rim.addColorStop(1, "#529dff00");
+          seaDisk(cx, cy, r * 1.19, rim);
+        }
+        const sea = layer.createRadialGradient(
+          cx - surface * 0.42,
+          cy - surface * 0.56,
+          0,
           cx,
           cy,
-          r * 0.96,
-          cx,
-          cy,
-          r * 1.19,
+          surface,
         );
-        rim.addColorStop(0, "#92e6ffbe");
-        rim.addColorStop(0.2, "#68ccff6b");
-        rim.addColorStop(1, "#529dff00");
-        disk(cx, cy, r * 1.19, rim);
-      }
-      const sea = ctx.createRadialGradient(
-        cx - surface * 0.42,
-        cy - surface * 0.56,
-        0,
-        cx,
-        cy,
-        surface,
-      );
-      sea.addColorStop(0, "#215372");
-      sea.addColorStop(0.62, "#0b2a4a");
-      sea.addColorStop(0.96, "#06142d");
-      sea.addColorStop(1, "#143957");
-      disk(cx, cy, surface, sea);
-      ctx.save();
-      ctx.clip();
-      const alpha = Math.max(0, Math.min(1, (9 - zoom) / 5));
-      ctx.lineWidth = 0.5;
-      ctx.strokeStyle = "#abebff26";
-      ctx.beginPath();
-      if (zoom < 8) {
-        geoPath(projection, ctx)(grid);
-      } else {
-        const spacing = radius * 0.28;
-        for (let i = -10; i <= 10; i++) {
-          ctx.moveTo(cx + i * spacing, 0);
-          ctx.lineTo(cx + i * spacing, h);
-          ctx.moveTo(0, cy + i * spacing);
-          ctx.lineTo(w, cy + i * spacing);
+        sea.addColorStop(0, "#215372");
+        sea.addColorStop(0.62, "#0b2a4a");
+        sea.addColorStop(0.96, "#06142d");
+        sea.addColorStop(1, "#143957");
+        seaDisk(cx, cy, surface, sea);
+        layer.save();
+        layer.clip();
+        const alpha = Math.max(0, Math.min(1, (9 - zoom) / 5));
+        layer.lineWidth = 0.5;
+        layer.strokeStyle = "#abebff26";
+        layer.beginPath();
+        if (zoom < 8) {
+          geoPath(projection, layer)(grid);
+        } else {
+          const spacing = radius * 0.28;
+          for (let i = -10; i <= 10; i++) {
+            layer.moveTo(cx + i * spacing, 0);
+            layer.lineTo(cx + i * spacing, h);
+            layer.moveTo(0, cy + i * spacing);
+            layer.lineTo(w, cy + i * spacing);
+          }
+        }
+        layer.stroke();
+        if (alpha > 0) {
+          layer.globalAlpha = alpha;
+          layer.fillStyle = "#73c4c5";
+          const size = Math.min(2.7, Math.max(1, r * 0.0065));
+          layer.beginPath();
+          const lat = (focus[1] * Math.PI) / 180,
+            lon = (focus[0] * Math.PI) / 180,
+            sl = Math.sin(lat),
+            cl = Math.cos(lat),
+            so = Math.sin(lon),
+            co = Math.cos(lon);
+          for (const [a, b, z] of dots) {
+            const depth = a * co + b * so;
+            if (depth * cl + z * sl <= 0) continue;
+            const x = cx + r * (b * co - a * so),
+              y = cy - r * (z * cl - depth * sl);
+            if (x < 0 || x > w || y < 0 || y > h) continue;
+            layer.moveTo(x + size, y);
+            layer.arc(x, y, size, 0, tau);
+          }
+          layer.fill();
+        }
+        layer.restore();
+        if (zoom < 5) {
+          const line = layer.createLinearGradient(
+            cx - r,
+            cy - r,
+            cx + r,
+            cy + r,
+          );
+          line.addColorStop(0, "#9ceaff");
+          line.addColorStop(0.6, "#57bcee88");
+          line.addColorStop(1, "#ffe7a0");
+          layer.strokeStyle = line;
+          layer.lineWidth = 1.4;
+          layer.beginPath();
+          layer.arc(cx, cy, r, 0, tau);
+          layer.stroke();
         }
       }
-      ctx.stroke();
-      if (alpha > 0) {
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = "#73c4c5";
-        const size = Math.min(2.7, Math.max(1, r * 0.0065));
-        ctx.beginPath();
-        const lat = (focus[1] * Math.PI) / 180,
-          lon = (focus[0] * Math.PI) / 180,
-          sl = Math.sin(lat),
-          cl = Math.cos(lat),
-          so = Math.sin(lon),
-          co = Math.cos(lon);
-        for (const [a, b, z] of dots) {
-          const depth = a * co + b * so;
-          if (depth * cl + z * sl <= 0) continue;
-          const x = cx + r * (b * co - a * so),
-            y = cy - r * (z * cl - depth * sl);
-          if (x < 0 || x > w || y < 0 || y > h) continue;
-          ctx.moveTo(x + size, y);
-          ctx.arc(x, y, size, 0, tau);
-        }
-        ctx.fill();
-      }
-      ctx.restore();
-      if (zoom < 5) {
-        const line = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-        line.addColorStop(0, "#9ceaff");
-        line.addColorStop(0.6, "#57bcee88");
-        line.addColorStop(1, "#ffe7a0");
-        ctx.strokeStyle = line;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, tau);
-        ctx.stroke();
-      }
+      ctx.drawImage(surfaceLayer, 0, 0, w, h);
       const progress = Math.min(1, Math.max(0, (u - 0.32) / 0.58)),
         seen = new Set<string>();
       for (let i = 0; i <= n && i < legs.length; i++) {
@@ -362,7 +395,7 @@ export default function Globe({
         }
       }
       if (playing && n === legs.length && legs.length && u >= 0.75) play(false);
-      if (!still) frame = requestAnimationFrame(draw);
+      if (!still || playing) frame = requestAnimationFrame(draw);
     }
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
@@ -406,7 +439,8 @@ export default function Globe({
       <div className="atlasHead" data-hud="route title">
         <h2>Our light’s journey</h2>
         <span>
-          {hops.length} {hops.length===1?"hop":"hops"} · {route.km.toLocaleString()} km · {places.length}{" "}
+          {hops.length} {hops.length === 1 ? "hop" : "hops"} ·{" "}
+          {route.km.toLocaleString()} km · {places.length}{" "}
           {places.length === 1 ? "city" : "cities"}
         </span>
       </div>

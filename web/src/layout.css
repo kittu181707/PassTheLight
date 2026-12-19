@@ -404,3 +404,50 @@ aside p {
     margin: 2px;
   }
 }
+
+/* Respect CSS zoom as well as browser zoom for fixed layers and touch areas. */
+html,
+body,
+#root {
+  height: 100%;
+}
+#root .ritual,
+#root dialog.mapDialog {
+  height: calc(100dvh / var(--page-scale, 1));
+}
+#root :is(button, a, input, select, summary, audio, [role="option"]) {
+  min-height: max(44px, 44px / var(--page-scale, 1));
+  min-width: max(44px, 44px / var(--page-scale, 1));
+}
+html[data-compact] .lobby {
+  padding: 9px 14px;
+}
+html[data-compact] .lobby h1 {
+  font-size: 30px;
+}
+html[data-compact] .lobbyGrid li {
+  padding-block: 1px;
+}
+html[data-compact] .lobbyGrid {
+  margin-top: 3px;
+}
+html[data-compact] .lobbyGrid li small {
+  margin: 0;
+  font-size: 9px;
+}
+html[data-compact] .lobbyGrid .invite img {
+  max-width: 115px;
+}
+html[data-compact] .ritual .roster[data-dense="true"] small {
+  display: none;
+}
+
+html[data-compact] .lobbyGrid ul[data-dense="true"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+html[data-compact] .lobbyGrid li span small {
+  display: none;
+}
+html[data-compact] .lobbyGrid li {
+  min-height: 29px;
+}

@@ -24,31 +24,49 @@ export default function Layout({
   useLayoutEffect(() => {
     function fixture() {
       const phase = location.hash.slice(1) || "stage20";
-      const ending = [
-        "lit",
-        "countdown",
-        "route",
-        "generating",
-        "ready",
-      ].includes(phase);
+      const route = phase.startsWith("route");
+      const ready = phase === "host-ready" || phase === "guest-ready";
+      const ending =
+        route ||
+        ["lit", "countdown", "route", "generating", "ready"].includes(phase);
       const now = Date.now(),
-        holding = ["holding", "after-catch"].includes(phase),
+        holding = ["holding", "memory", "after-catch"].includes(phase),
         incoming = phase === "incoming";
       const participants = Array.from(
-        { length: phase === "stage2" ? 2 : MAX_PARTICIPANTS },
+        {
+          length:
+            phase === "stage2" || holding || incoming || route
+              ? 2
+              : phase === "stage8"
+                ? 8
+                : MAX_PARTICIPANTS,
+        },
         (_, i) => ({
           id: "AAAAAAA" + "23456789ABCDEFGHJKLM"[i],
           name:
-            ["Holly Wintergreen", "Juniper Evergreen", "Starry Snowflake"][
-              i % 3
-            ] +
-            " " +
-            (i + 1),
-          city: cities[i % cities.length]!,
+            holding || incoming
+              ? ["Kittu", "Mom"][i]!
+              : ["Holly Wintergreen", "Juniper Evergreen", "Starry Snowflake"][
+                  i % 3
+                ] +
+                " " +
+                (i + 1),
+          city: route
+            ? cities.find(
+                (c) =>
+                  c.name ===
+                  (i === 0
+                    ? "Guntur"
+                    : phase.includes("near")
+                      ? "Vijayawada"
+                      : "London"),
+              )!
+            : cities[i % cities.length]!,
           color: ["#ffd482", "#89e9e4", "#efa8bc"][i % 3]!,
-          isHost: i === 0,
+          isHost: i === (phase === "guest-ready" ? 1 : 0),
           isBot: false,
-          contributed: ending || i < 2,
+          contributed:
+            ending || ready || i < 1 || (i < 8 && phase === "stage20"),
         }),
       );
       const ownerId = participants[holding ? 0 : 1]!.id;
@@ -59,7 +77,7 @@ export default function Layout({
           name: "Christmas across the miles",
           status: ending ? "lit" : "gathering",
           startedAt: phase === "lobby" ? undefined : now,
-          readyAt: phase === "stage2" ? now : undefined,
+          readyAt: ready ? now : undefined,
           lightAt: ending
             ? now + (phase === "countdown" ? 3000 : -6000)
             : undefined,
@@ -73,7 +91,7 @@ export default function Layout({
             pid: p.id,
             color: p.color,
             createdAt: now,
-            text: "W".repeat(140),
+            text: "Merry Christmas! I wish we could all be together tonight.",
           })),
         star: incoming
           ? {
@@ -112,18 +130,37 @@ export default function Layout({
   }, []);
   useLayoutEffect(() => {
     const q =
-      phase === "route"
-        ? ".ending .primary"
-        : ["generating", "ready"].includes(phase)
-          ? ".filmTicket"
-          : "";
+      phase === "memory"
+        ? ".memoryButton"
+        : phase.startsWith("route")
+          ? ".ending .primary"
+          : ["generating", "ready"].includes(phase)
+            ? ".filmTicket"
+            : "";
     if (q) document.querySelector<HTMLButtonElement>(q)?.click();
   }, [phase]);
   return (
     <ConfigContext.Provider value={config}>
       {phase && (
         <div className="fixture" data-fixture={phase}>
-          <Lobby key={phase} fixture={session} />
+          <Lobby
+            key={
+              [
+                "stage2",
+                "stage8",
+                "stage20",
+                "after-catch",
+                "incoming",
+                "host-ready",
+                "guest-ready",
+                "countdown",
+                "lit",
+              ].includes(phase)
+                ? "play"
+                : phase
+            }
+            fixture={session}
+          />
         </div>
       )}
     </ConfigContext.Provider>
