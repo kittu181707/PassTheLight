@@ -1,0 +1,4 @@
+# AI tools
+
+- Claude drafted the initial technical specification and the P0–P5 prompts supplied by the project owner.
+- OpenAI Codex helped refine the experience, reconciled the specification with the planning decisions, implemented the P0 workspaces and contracts, and ran the local checks.
