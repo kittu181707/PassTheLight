@@ -41,7 +41,7 @@ export function Schedule({
         <small>
           {valid ? localDate(at) : "Choose at least three minutes from now."}{" "}
           Scheduling closes the circle to new guests, passes and edits. The time
-          is final.
+          is final. Allow up to a minute for the countdown to start.
         </small>
         <button className="secondary" disabled={disabled || !valid}>
           Confirm lighting time

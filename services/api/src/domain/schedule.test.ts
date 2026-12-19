@@ -14,17 +14,17 @@ const light = (at?: number) =>
     "request",
   );
 it("keeps immediate lighting and publishes a scheduled absolute time", () => {
-  expect(light().meta.lightAt).toBe(now + 8000);
+  expect(light().meta.lightAt).toBe(now + 4000);
   const at = now + 3600000;
   const change = light(at);
   expect(change.meta).toMatchObject({
     scheduledFor: at,
-    lightAt: at,
+
     status: "lit",
   });
   expect(change.events[0]).toMatchObject({
-    type: "tree.countdown",
-    data: { lightAt: at },
+    type: "tree.scheduled",
+    data: { scheduledFor: at },
   });
 });
 it("rejects late or expired schedules", () => {

@@ -22,24 +22,30 @@ export function useLighting(at?: number) {
     let wait = 0;
     let frame = 0,
       last = -1;
+    let target = performance.now() + at - serverTime();
     function tick() {
-      const diff = at! - serverTime();
+      const diff = target - performance.now();
       const remaining = Math.max(0, Math.ceil(diff / 1000));
       if (remaining !== last) {
         setSeconds(remaining);
         if (remaining > 0 && remaining <= 3) sound.play("touch");
         if (!remaining) {
           setDelta(Math.round(-diff));
-          if (diff > -1300) sound.play("finale");
+          if (diff > -1300) {
+            sound.play("finale");
+            navigator.vibrate?.([45, 50, 90]);
+          }
         }
         last = remaining;
       }
+      if (remaining > 10) target = performance.now() + at! - serverTime();
       if (remaining > 10)
         wait = window.setTimeout(tick, Math.min(10000, diff - 9000));
       else if (remaining) frame = requestAnimationFrame(tick);
     }
     tick();
     const resume = () => {
+      target = performance.now() + at - serverTime();
       clearTimeout(wait);
       cancelAnimationFrame(frame);
       tick();
@@ -87,7 +93,17 @@ export function Fir({
     if (lit) engine?.illuminate();
   }, [engine, lit, data?.ornaments.length]);
   return (
-    <div className={"fir" + (lit ? " lit" : "")}>
+    <div
+      className={"fir" + (lit ? " lit" : "")}
+      style={
+        {
+          "--elapsed":
+            -(data?.circle.lightAt
+              ? Math.max(0, serverTime() - data.circle.lightAt)
+              : 0) + "ms",
+        } as React.CSSProperties
+      }
+    >
       <canvas aria-hidden ref={base} />
       <canvas aria-hidden className="bulbs" ref={bulbs} />
       {lit && (

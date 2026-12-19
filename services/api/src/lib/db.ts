@@ -111,7 +111,10 @@ export function transaction(
         Item: meta,
         ConditionExpression:
           "#rev = :r AND #status = :g AND #ttl > :now" +
-          (light ? " AND hostId = :me AND attribute_exists(readyAt)" : ""),
+          (light
+            ? " AND hostId = :me" +
+              (move.body.force ? "" : " AND attribute_exists(readyAt)")
+            : ""),
         ExpressionAttributeNames: {
           "#rev": "revision",
           "#status": "status",

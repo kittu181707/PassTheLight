@@ -23,7 +23,7 @@ export function Lab({ tree = false }: { tree?: boolean }) {
       <main className="previewTree">
         <button
           className="primary"
-          onClick={() => setAt(at ? undefined : Date.now() + 8000)}
+          onClick={() => setAt(at ? undefined : Date.now() + 4000)}
         >
           {!at
             ? "Preview tree lighting"

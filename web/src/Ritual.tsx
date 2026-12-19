@@ -40,12 +40,12 @@ export function Ritual({ data, session, config, qr }: Props) {
   const host = participants.find((p) => p.isHost);
   const isHost = host?.id === session.participantId;
   const { refresh, confirm, connection, mode } = useCircle();
-  const at = circle.lightAt;
+  const at = circle.lightAt ?? circle.scheduledFor;
   const ready =
     !!circle.readyAt &&
     star.state === "held" &&
     !participants.find((p) => p.id === star.ownerId)?.isBot;
-  const { seconds, delta } = useLighting(at);
+  const { seconds, delta } = useLighting(circle.lightAt);
   const lit = seconds === 0;
   const phase = deriveView(data, session.participantId, lit ? Infinity : -1);
   const watching = phase === "stage";
@@ -63,16 +63,30 @@ export function Ritual({ data, session, config, qr }: Props) {
     if (at && seconds <= 10 && !lit) map.current?.close();
   }, [at, seconds, lit]);
   async function light(when?: number) {
-    if (!isHost || !ready || pending || at) return;
+    if (!isHost || pending || at || star.state !== "held") return;
+    if (
+      !ready &&
+      !window.confirm(
+        participants.filter((p) => p.contributed).length +
+          " of " +
+          participants.length +
+          " have held the star. Light the tree anyway?",
+      )
+    )
+      return;
     setPending(true);
     setError("");
     try {
       const { lightAt, serverNow } = await request(
         config,
         "light",
-        { at: when },
+        { at: when, force: ready ? undefined : true },
         { session },
       );
+      if (when) {
+        await refresh?.();
+        return;
+      }
       confirm?.({
         circle: session.code,
         type: "tree.countdown",
@@ -125,6 +139,15 @@ export function Ritual({ data, session, config, qr }: Props) {
             {silent && !sound.muted && (
               <button onClick={() => sound.unlock()}>Tap for sound</button>
             )}
+            {isHost && !circle.readyAt && star.state === "held" && (
+              <button
+                className="secondary"
+                disabled={pending || connection === "offline"}
+                onClick={() => light()}
+              >
+                Light anyway
+              </button>
+            )}
             {isHost && ready && (
               <>
                 <button
@@ -150,7 +173,7 @@ export function Ritual({ data, session, config, qr }: Props) {
             <h1 aria-live="polite">
               {lit ? "Merry Christmas" : "All together now"}
             </h1>
-            {seconds > 10 ? (
+            {!circle.lightAt || seconds > 10 ? (
               <strong className="localTime">{localDate(at)}</strong>
             ) : !lit ? (
               <p className="countIn" role="status">

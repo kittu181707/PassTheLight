@@ -316,3 +316,19 @@
     display: none;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fir.lit .bulbs {
+    animation:
+      ignite 3s ease-in-out var(--elapsed, 0ms) both,
+      glimmer 4s 3s ease-in-out infinite alternate;
+  }
+  @keyframes ignite {
+    from {
+      clip-path: inset(100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}

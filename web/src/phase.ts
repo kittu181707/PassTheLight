@@ -7,7 +7,9 @@ export function deriveView(
   panel?: "route" | "film",
 ) {
   if (s.circle.status === "lit")
-    return now < (s.circle.lightAt ?? 0) ? "countdown" : (panel ?? "lit");
+    return s.circle.lightAt === undefined || now < s.circle.lightAt
+      ? "countdown"
+      : (panel ?? "lit");
   if (s.circle.startedAt === undefined) return "lobby";
   const mode = localState(s.star, me);
   return mode === "holding" || mode === "incoming" ? mode : "stage";

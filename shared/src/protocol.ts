@@ -209,7 +209,10 @@ export const routes = {
     z.strictObject({ ...keys, text: text.optional(), color }),
     response({ ornament: Ornament }),
   ],
-  light: [z.strictObject({ at: time.optional() }), response({ lightAt: time })],
+  light: [
+    z.strictObject({ at: time.optional(), force: z.literal(true).optional() }),
+    response({ lightAt: time }),
+  ],
   journey: [empty, response({ hops: z.array(Hop) })],
   demo: [
     join,
@@ -244,6 +247,7 @@ export const Envelope = z.discriminatedUnion("type", [
   event("ornament.added", publicOrnament),
   event("circle.begun", z.strictObject({ startedAt: time })),
   event("circle.ready", empty),
+  event("tree.scheduled", z.strictObject({ scheduledFor: time })),
   event("tree.countdown", response({ lightAt: time })),
 ]);
 export type Envelope = z.infer<typeof Envelope>;

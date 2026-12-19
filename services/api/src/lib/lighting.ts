@@ -2,13 +2,14 @@ import {
   CreateScheduleCommand,
   SchedulerClient,
 } from "@aws-sdk/client-scheduler";
+import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { db } from "./db";
 import { Id } from "@ptl/shared";
 import { read } from "./db";
 import { publish } from "./events";
 import { Problem } from "../domain/circle";
 const scheduler = new SchedulerClient({ maxAttempts: 2 });
-// EventBridge has minute precision. Wake connected clients ahead of time.
-// The committed timestamp, never delivery time, drives the actual lighting.
+// Scheduler has minute precision. Assign a fresh shared deadline on delivery.
 export async function scheduleReminder(
   code: string,
   at: number,
@@ -18,7 +19,7 @@ export async function scheduleReminder(
   const role = process.env.LIGHT_ROLE,
     group = process.env.LIGHT_GROUP;
   if (!arn || !role || !group) throw new Problem(503, "scheduler_unavailable");
-  const when = new Date(at - 90000).toISOString().slice(0, 19);
+  const when = new Date(at - 4000).toISOString().slice(0, 19);
   try {
     await scheduler.send(
       new CreateScheduleCommand({
@@ -56,17 +57,29 @@ export async function remind(input: unknown) {
     typeof input.at !== "number"
   )
     return;
-  const code = Id.parse(input.code),
-    lightAt = input.at;
-  if (lightAt <= Date.now()) return;
-  const { meta } = await read(code);
-  if (
-    meta.status !== "lit" ||
-    meta.scheduledFor !== lightAt ||
-    meta.lightAt !== lightAt
-  )
-    return;
-  const now = Date.now();
+  const code = Id.parse(input.code);
+  const room = await read(code);
+  const { meta } = room;
+  if (meta.status !== "lit" || meta.scheduledFor !== input.at) return;
+  const now = Date.now(),
+    lightAt = meta.lightAt ?? now + 4000;
+  if (!meta.lightAt) {
+    await db.send(
+      new UpdateCommand({
+        TableName: process.env.TABLE_NAME,
+        Key: { pk: meta.pk, sk: "META" },
+        UpdateExpression: "SET lightAt=:at, revision=revision+:one",
+        ConditionExpression:
+          "scheduledFor=:planned AND attribute_not_exists(lightAt) AND revision=:rev",
+        ExpressionAttributeValues: {
+          ":at": lightAt,
+          ":planned": input.at,
+          ":rev": meta.revision,
+          ":one": 1,
+        },
+      }),
+    );
+  }
   await publish("/circle/" + code, {
     circle: code,
     type: "tree.countdown",

@@ -111,20 +111,34 @@ export async function request<K extends Operation>(
           op;
   const get = ["time", "state", "journey", "film"].includes(op);
   const start = Date.now();
-  const response = await fetch(config.apiUrl + path, {
-    method: get ? "GET" : "POST",
-    body: get ? undefined : JSON.stringify(input),
-    headers: {
-      ...(!get ? { "Content-Type": "application/json" } : {}),
-      ...(options.session
-        ? { Authorization: "Bearer " + options.session.token }
-        : {}),
-    },
-    signal:
-      options.signal && typeof AbortSignal.any === "function"
-        ? AbortSignal.any([options.signal, AbortSignal.timeout(12000)])
-        : AbortSignal.timeout(12000),
-  });
+  const send = () =>
+    fetch(config.apiUrl + path, {
+      method: get ? "GET" : "POST",
+      body: get ? undefined : JSON.stringify(input),
+      headers: {
+        ...(!get ? { "Content-Type": "application/json" } : {}),
+        ...(options.session
+          ? { Authorization: "Bearer " + options.session.token }
+          : {}),
+      },
+      signal:
+        options.signal && typeof AbortSignal.any === "function"
+          ? AbortSignal.any([options.signal, AbortSignal.timeout(12000)])
+          : AbortSignal.timeout(12000),
+    });
+  let response = await send();
+  for (
+    let i = 0;
+    i < 3 &&
+    (get || op === "begin" || op === "catch") &&
+    [429, 503].includes(response.status);
+    i++
+  ) {
+    await new Promise((resolve) =>
+      setTimeout(resolve, 180 * 2 ** i + Math.random() * 240),
+    );
+    response = await send();
+  }
   const end = Date.now();
   useMetrics.setState((s) => ({
     times: [end - start, ...s.times].slice(0, 5),

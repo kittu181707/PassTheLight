@@ -168,7 +168,7 @@ it("lights only once for the host and reopens readiness after a late join", asyn
   await take(late, (await toss()).transferId);
   const start = Date.now();
   expect((await api("light", host)).lightAt).toBeGreaterThanOrEqual(
-    start + 8000,
+    start + 4000,
   );
   expect((await api("light", host)).status).toBe(409);
   expect((await api("join", "", person)).status).toBe(409);
@@ -304,4 +304,10 @@ it("assigns distinct high contrast colours", () => {
     expect(
       (luminance(c) + 0.05) / (luminance("#081930") + 0.05),
     ).toBeGreaterThan(4.5);
+});
+
+it("allows only the host to light early with explicit force", async () => {
+  expect((await api("light", guest, { force: true })).status).toBe(403);
+  expect((await api("light", host)).status).toBe(409);
+  expect((await api("light", host, { force: true })).status).toBe(200);
 });

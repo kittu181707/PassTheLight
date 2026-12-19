@@ -191,9 +191,20 @@ export function transition(
       );
       meta.scheduledFor = at;
     }
-    guard(meta.readyAt && s.state === "held", "circle_not_ready");
+    guard(
+      (move.body.force || meta.readyAt) && s.state === "held",
+      "circle_not_ready",
+    );
     meta.status = "lit";
-    meta.lightAt = at ?? now + 8000;
+    if (at !== undefined) {
+      events.push({
+        ...base,
+        type: "tree.scheduled",
+        data: { scheduledFor: at },
+      });
+      return { meta, events, result: { lightAt: at } };
+    }
+    meta.lightAt = now + 4000;
     events.push({
       ...base,
       type: "tree.countdown",
