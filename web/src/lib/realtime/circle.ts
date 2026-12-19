@@ -70,6 +70,8 @@ export function enter(config: Config, session: Session) {
       if (
         !current ||
         (current.star.version <= snapshot.star.version &&
+          (!current.circle.startedAt ||
+            snapshot.circle.startedAt !== undefined) &&
           !(
             current.circle.status === "lit" && snapshot.circle.status !== "lit"
           ))

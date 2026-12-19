@@ -38,6 +38,7 @@ export type Input = Pick<APIGatewayProxyEventV2, "rawPath" | "body"> & {
 };
 const allowed = [
   "join",
+  "begin",
   "throw",
   "catch",
   "recall",
@@ -195,6 +196,8 @@ export async function circleRoute(e: Input, arn?: string) {
         });
       }
       const change = transition(room, move, me, Date.now(), tid, identity);
+      if (move.action === "begin" && room.meta.startedAt !== undefined)
+        return ok(change.result);
       if (
         attempt === 0 &&
         move.action === "light" &&

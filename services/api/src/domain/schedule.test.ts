@@ -4,6 +4,7 @@ import { initial, transition } from "./circle";
 const host = { participantId: "ABCDEFGH", tokenHash: "unused" };
 const now = 1800000000000;
 const room = initial("JKLMNPQR", host, { name: "Host", city: cities[0]! }, now);
+room.meta.startedAt = now;
 const light = (at?: number) =>
   transition(
     room,

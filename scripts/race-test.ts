@@ -49,6 +49,7 @@ async function run() {
     assert.equal(joined.status, 201);
     players.push(routes.join[1].parse(joined.body));
   }
+  assert.equal((await post(prefix + "/begin", {}, host.token)).status, 200);
   Amplify.configure({
     API: {
       Events: {

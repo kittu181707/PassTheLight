@@ -315,13 +315,13 @@ function Lobby() {
         setMessage(url);
     }
   }
-  const [begun, setBegun] = useState("");
+
   const data = snapshot?.circle.code === code ? snapshot : null;
   if (
     config &&
     session &&
     data &&
-    (data.circle.isDemo || data.star.version > 1 || begun === code)
+    (data.circle.startedAt !== undefined || data.circle.status === "lit")
   )
     return (
       <Ritual
@@ -424,7 +424,15 @@ function Lobby() {
                     disabled={
                       data.participants.length < 2 || connection === "offline"
                     }
-                    onClick={() => setBegun(code)}
+                    onClick={async () => {
+                      if (!session || !config) return;
+                      try {
+                        await request(config, "begin", {}, { session });
+                        await useCircle.getState().refresh?.();
+                      } catch {
+                        setMessage("Could not begin. Please try again.");
+                      }
+                    }}
                   >
                     {data.participants.length < 2
                       ? "Waiting for a friend…"
@@ -432,7 +440,10 @@ function Lobby() {
                     <ArrowRight />
                   </button>
                 ) : (
-                  <p>Waiting for the host to pass the star…</p>
+                  <p>
+                    Waiting for {data.participants.find((p) => p.isHost)?.name}{" "}
+                    to begin
+                  </p>
                 )}
               </div>
             </div>

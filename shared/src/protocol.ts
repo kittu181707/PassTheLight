@@ -47,6 +47,7 @@ export const Circle = z.strictObject({
   code: Id,
   name: str,
   status: z.enum(["gathering", "lit"]),
+  startedAt: time.optional(),
   lightAt: time.optional(),
   readyAt: time.optional(),
   scheduledFor: time.optional(),
@@ -187,6 +188,7 @@ export const routes = {
     join.extend({ circleName: name.optional() }),
     response({ ...session, code: Id }),
   ],
+  begin: [empty, response({ startedAt: time })],
   join: [join, response(session)],
   state: [empty, Snapshot],
   throw: [
@@ -248,6 +250,7 @@ export const Envelope = z.discriminatedUnion("type", [
     z.strictObject({ transferId: str, ownerId: Id }),
   ).extend({ version }),
   event("ornament.added", publicOrnament),
+  event("circle.begun", z.strictObject({ startedAt: time })),
   event("circle.ready", empty),
   event("tree.countdown", response({ lightAt: time })),
 ]);

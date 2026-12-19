@@ -17,6 +17,11 @@ export function reconcile(
     if (e.version !== s.star.version + 1) return reload;
   }
   switch (e.type) {
+    case "circle.begun":
+      return {
+        state: { ...s, circle: { ...s.circle, startedAt: e.data.startedAt } },
+        refresh: false,
+      };
     case "participant.joined":
       if (s.participants.some((p) => p.id === e.data.id)) return ignore;
       return {

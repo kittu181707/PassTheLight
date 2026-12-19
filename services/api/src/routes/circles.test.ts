@@ -66,6 +66,7 @@ beforeEach(async () => {
   host = created.token;
   guest = (await api("join", "", person)).token;
   other = (await api("join", "", person)).token;
+  await api("begin", host);
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -243,6 +244,7 @@ it("creates three simulated participants with usable private sessions", async ()
   host = demo.token;
   const state = await api("state", host);
   expect(state.circle.isDemo).toBe(true);
+  expect(state.circle.startedAt).toBeTypeOf("number");
   expect(state.circle.readyAt).toBeUndefined();
   expect(
     state.participants
@@ -255,4 +257,25 @@ it("creates three simulated participants with usable private sessions", async ()
   const sent = await toss(bot.participantId);
   expect((await take(bot.token, sent.transferId)).status).toBe(200);
   expect((await api("light", bot.token)).status).toBe(403);
+});
+
+it("guards begin and preserves the shared start across retries and late joins", async () => {
+  const meta = rows.get("META")!;
+  delete meta.startedAt;
+  expect((await api("begin", guest)).status).toBe(403);
+  expect((await toss()).status).toBe(409);
+  const start = await api("begin", host);
+  expect(start.status).toBe(200);
+  expect((await api("begin", host)).startedAt).toBe(start.startedAt);
+  const late = await api("join", "", person);
+  expect((await api("state", late.token)).circle.startedAt).toBe(
+    start.startedAt,
+  );
+  rows.get("META")!.status = "lit";
+  expect((await api("begin", host)).status).toBe(409);
+});
+it("requires a second participant", async () => {
+  delete rows.get("META")!.startedAt;
+  for (const token of [guest, other]) rows.delete("P#" + pid(token));
+  expect((await api("begin", host)).status).toBe(409);
 });

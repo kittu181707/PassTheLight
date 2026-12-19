@@ -7,7 +7,8 @@ export type Room = {
   ornaments: Items["ornament"][];
 };
 export type Identity = { participantId: string; tokenHash: string };
-type Action = "join" | "throw" | "catch" | "recall" | "light" | "ornaments";
+type Action =
+  "begin" | "join" | "throw" | "catch" | "recall" | "light" | "ornaments";
 export type Move = {
   [K in Action]: { action: K; body: RequestBody<K> };
 }[Action];
@@ -150,6 +151,16 @@ export function transition(
   }
   const participant = people.find((p) => pidOf(p) === me);
   guard(participant, "invalid_session", 401);
+  if (move.action === "begin") {
+    guard(me === meta.hostId, "host_only", 403);
+    guard(people.length >= 2, "not_enough_people");
+    meta.startedAt ??= now;
+    const result = { startedAt: meta.startedAt };
+    if (!room.meta.startedAt)
+      events.push({ ...base, type: "circle.begun", data: result });
+    return { meta, events, result };
+  }
+  guard(meta.startedAt !== undefined, "journey_not_started");
   if (move.action === "light") {
     guard(me === meta.hostId, "host_only", 403);
     const at = move.body.at;
@@ -319,6 +330,7 @@ export function guidedCircle(
     now,
   );
   room.meta.isDemo = true;
+  room.meta.startedAt = now;
   delete room.meta.readyAt;
   const cast = [
     ["Amma", "Vijayawada"],
