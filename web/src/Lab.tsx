@@ -1,10 +1,13 @@
+import { Fir, useLighting } from "./Tree";
 import { useEffect, useRef, useState } from "react";
 import { StarCanvas, useSceneStats } from "./StarCanvas";
 import type { StarEngine } from "./engine/StarEngine";
 import type { Edge, Quality } from "./engine/motion";
 import { sound } from "./engine/audio";
 import "./lab.css";
-export function Lab() {
+export function Lab({ tree = false }: { tree?: boolean }) {
+  const [at, setAt] = useState<number>();
+  const { seconds } = useLighting(at);
   const engine = useRef<StarEngine | null>(null);
   const last = useRef({ x: 0, y: 0, t: 0, vx: 0, vy: 0 });
   const [edge, setEdge] = useState<Edge>("right");
@@ -15,6 +18,22 @@ export function Lab() {
     return engine.current?.onEvent(setStatus);
   }, [fps]);
   const center = () => engine.current?.hold(innerWidth / 2, innerHeight * 0.44);
+  if (tree)
+    return (
+      <main className="previewTree">
+        <button
+          className="primary"
+          onClick={() => setAt(at ? undefined : Date.now() + 8000)}
+        >
+          {!at
+            ? "Preview tree lighting"
+            : seconds > 0
+              ? "Countdown · " + seconds
+              : "Reset tree"}
+        </button>
+        <Fir lit={!!at && seconds === 0} />
+      </main>
+    );
   return (
     <main className="lab">
       <StarCanvas controller={engine} />

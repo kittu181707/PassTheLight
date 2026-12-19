@@ -82,7 +82,11 @@ export class StarEngine {
   private visibility = () => {
     this.last = 0;
     if (document.hidden) sound.stopHold();
-    this.renderer?.setAnimationLoop(document.hidden ? null : this.draw);
+    this.renderer?.setAnimationLoop(
+      document.hidden || !this.renderer.domElement.clientWidth
+        ? null
+        : this.draw,
+    );
   };
   private parallax = (e: PointerEvent) => {
     this.pointer.x = (e.clientX / innerWidth) * 2 - 1;
@@ -113,6 +117,7 @@ export class StarEngine {
     this.camera.top = this.h;
     this.camera.updateProjectionMatrix();
     this.setQuality(this.quality);
+    this.visibility();
   }
   setQuality(level: Quality) {
     this.quality = level;

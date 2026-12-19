@@ -1,0 +1,183 @@
+import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
+import type { Snapshot } from "@ptl/shared";
+import { paintFir, spots } from "./fir";
+import { sound } from "./engine/audio";
+import { serverTime } from "./lib/api";
+import { StarCanvas } from "./StarCanvas";
+import type { StarEngine } from "./engine/StarEngine";
+import { useCircle } from "./lib/realtime/circle";
+
+export function useLighting(at?: number) {
+  const [seconds, setSeconds] = useState(() =>
+    at ? Math.max(0, Math.ceil((at - serverTime()) / 1000)) : -1,
+  );
+  const [delta, setDelta] = useState<number>();
+  useEffect(() => {
+    if (!at) {
+      setSeconds(-1);
+      setDelta(undefined);
+      return;
+    }
+    let frame = 0,
+      last = -1;
+    function tick() {
+      const diff = at! - serverTime();
+      const remaining = Math.max(0, Math.ceil(diff / 1000));
+      if (remaining !== last) {
+        setSeconds(remaining);
+        if (remaining > 0 && remaining <= 3) sound.play("touch");
+        if (!remaining) {
+          setDelta(Math.round(-diff));
+          if (diff > -1300) sound.play("finale");
+        }
+        last = remaining;
+      }
+      if (remaining) frame = requestAnimationFrame(tick);
+    }
+    tick();
+    return () => cancelAnimationFrame(frame);
+  }, [at]);
+  return { seconds, delta };
+}
+
+export function Fir({ data, lit }: { data?: Snapshot; lit: boolean }) {
+  const base = useRef<HTMLCanvasElement>(null),
+    bulbs = useRef<HTMLCanvasElement>(null);
+  const anchor = useRef<HTMLDivElement>(null),
+    controller = useRef<StarEngine | null>(null);
+  const [engine, ready] = useState<StarEngine>();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [selected, select] = useState("");
+  const person = data?.participants.find((p) => p.id === selected);
+  const ornament = data?.ornaments.find((o) => o.pid === selected);
+  const [retry, setRetry] = useState(false);
+  const countdown = !!data?.circle.lightAt && !lit;
+  useEffect(() => {
+    if (countdown) dialog.current?.close();
+  }, [countdown]);
+  useEffect(() => paintFir(base.current!, bulbs.current!), []);
+  useEffect(() => {
+    engine?.setTier(data?.ornaments.length ?? 6);
+    if (lit) engine?.illuminate();
+  }, [engine, lit, data?.ornaments.length]);
+  return (
+    <div className={"fir" + (lit ? " lit" : "")}>
+      <canvas aria-hidden ref={base} />
+      <canvas aria-hidden className="bulbs" ref={bulbs} />
+      {lit && (
+        <div className="constellationDust" aria-hidden>
+          {Array.from({ length: 54 }, (_, i) => (
+            <i
+              key={i}
+              style={{
+                left: 7 + ((i * 37) % 87) + "%",
+                top: 18 + ((i * 43) % 79) + "%",
+                animationDelay: (i % 13) * 0.14 + "s",
+                animationDuration: 2 + (i % 7) * 0.43 + "s",
+              }}
+            />
+          ))}
+        </div>
+      )}
+      <StarCanvas anchor={anchor} controller={controller} onReady={ready} />
+      <div ref={anchor} className="topper" aria-hidden>
+        ★
+      </div>
+      {!data &&
+        spots.map(([x, y], i) => (
+          <span
+            key={i}
+            className="treeGem"
+            style={{
+              left: x + "%",
+              top: y + "%",
+              color: ["#ec6372", "#f3cc76", "#50cdcd"][i % 3],
+            }}
+          >
+            <i className="bauble" />
+          </span>
+        ))}
+      {data?.participants.map((p, i) => {
+        const item = data.ornaments.find((o) => o.pid === p.id);
+        const [x, y] = spots[i]!;
+        return (
+          <button
+            key={p.id}
+            style={{
+              left: x + "%",
+              top: y + "%",
+              color: item?.color ?? p.color,
+            }}
+            className={item ? "treeGem filled" : "treeGem"}
+            disabled={!item || countdown}
+            aria-label={"Open " + p.name + "’s ornament"}
+            onClick={() => {
+              setRetry(false);
+              select(p.id);
+              sound.play("memory");
+              dialog.current?.showModal();
+            }}
+          >
+            <i className="bauble">
+              {item?.photoUrl ? <img alt="" src={item.photoUrl} /> : p.name[0]}
+            </i>
+          </button>
+        );
+      })}
+      <dialog
+        className="panel memory displayMemory"
+        aria-label="Circle memory"
+        ref={dialog}
+        onClose={() => select("")}
+      >
+        <button
+          className="close"
+          aria-label="Close"
+          onClick={() => dialog.current?.close()}
+        >
+          <X />
+        </button>
+        {person && ornament && (
+          <>
+            <i className="bauble" style={{ color: ornament.color }} />
+            <h1>{person.name}</h1>
+            <small>
+              {person.city.name}, {person.city.country}
+            </small>
+            {ornament.photoUrl && (
+              <img
+                className="keepsake"
+                alt={"Photo shared by " + person.name}
+                src={ornament.photoUrl}
+                onError={() => setRetry(true)}
+              />
+            )}
+            {ornament.text && <blockquote>“{ornament.text}”</blockquote>}
+            {ornament.voiceUrl && (
+              <audio
+                aria-label="Voice wish"
+                controls
+                src={ornament.voiceUrl}
+                onError={() => setRetry(true)}
+              />
+            )}
+            {!ornament.text && !ornament.photoUrl && !ornament.voiceUrl && (
+              <p>Held the light in {person.city.name}.</p>
+            )}
+            {retry && (
+              <button
+                onClick={() => {
+                  setRetry(false);
+                  void useCircle.getState().refresh?.();
+                }}
+              >
+                Refresh media
+              </button>
+            )}
+          </>
+        )}
+      </dialog>
+    </div>
+  );
+}

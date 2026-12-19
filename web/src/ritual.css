@@ -1,0 +1,440 @@
+.ritual {
+  padding-top: clamp(88px, 12vh, 128px);
+  min-height: 100svh;
+  text-align: center;
+}
+.ritual .journey {
+  padding-top: 12px;
+  min-height: calc(100svh - clamp(88px, 12vh, 128px) - 46px);
+}
+.ritual:has(.simulation) .journey {
+  min-height: calc(100svh - clamp(88px, 12vh, 128px) - 98px);
+}
+.ritual nav,
+.simulation,
+.simulation button,
+.ritual nav button,
+.extras,
+.memoryButton,
+.palette,
+.memory .photoPick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.ritual nav {
+  width: fit-content;
+  margin: auto;
+  background: #05132ba8;
+  border: 1px solid #c0d9f436;
+  border-radius: 38px;
+  padding: 4px;
+  gap: 0;
+}
+.ritual nav button {
+  border-radius: 32px;
+  color: #c8d7e8;
+  font-size: 14px;
+  padding: 9px 18px;
+}
+.ritual nav [aria-pressed="true"] {
+  color: #ffe0a2;
+  background: #ffffff16;
+}
+.simulation {
+  font-size: 13px;
+  padding: 6px 14px;
+  color: #ffe4b2;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  background: #05152ab0;
+}
+.simulation button {
+  border: 1px solid #ffffff40;
+  padding: 6px 12px;
+  border-radius: 30px;
+}
+.pairing,
+.panel.displayMemory {
+  text-align: center;
+}
+.pairing img,
+.displayMemory audio {
+  margin: 15px auto;
+  max-width: 100%;
+}
+.extras,
+.palette {
+  flex-wrap: wrap;
+}
+.memoryButton {
+  font-size: 13px;
+  min-height: 40px;
+  color: #ffe4b2;
+}
+.memory.panel {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.memory textarea {
+  width: 100%;
+  height: 86px;
+  resize: vertical;
+  border-radius: 14px;
+  padding: 10px;
+  background: #05122d88;
+  color: white;
+  border: 1px solid #b0cced55;
+  margin-top: 8px;
+}
+.memory small {
+  color: var(--gold);
+}
+.memory .photoPick {
+  position: relative;
+  border-radius: 16px;
+  min-height: 48px;
+  border: 1px dashed #c5dcfb80;
+}
+.photoPick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.photoPick:focus-within {
+  outline: 2px solid var(--gold);
+}
+.keepsake {
+  border-radius: 16px;
+  max-height: 32svh;
+  max-width: 100%;
+  margin: 10px auto;
+  object-fit: contain;
+}
+.palette button {
+  border-radius: 50%;
+  padding: 5px;
+  border: 1px solid transparent;
+}
+.palette [aria-pressed="true"] {
+  border-color: var(--gold);
+}
+.bauble {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  vertical-align: middle;
+  border-radius: 50%;
+  width: 27px;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle at 28% 23%, #fff 2%, transparent 16%),
+    radial-gradient(
+      circle at 32% 24%,
+      currentColor 0%,
+      currentColor 24%,
+      #111832 94%
+    );
+  box-shadow:
+    inset 0 -3px 5px #02091e80,
+    inset 0 0 0 1px #fff7,
+    0 4px 8px #00102a88;
+}
+.bauble:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -9%;
+  width: 26%;
+  height: 16%;
+  border-radius: 24%;
+  background: linear-gradient(90deg, #80532c, #ffe0a3, #966035);
+}
+.bauble:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 26% 22%, #ffffffe0 1%, transparent 18%),
+    radial-gradient(
+      circle at 50% 44%,
+      transparent 54%,
+      #fff6 66%,
+      transparent 69%
+    );
+}
+.memoryButton .bauble {
+  width: 18px;
+}
+.displayMemory.panel {
+  text-align: center;
+}
+.displayMemory blockquote {
+  font: 500 italic 28px/1.16 var(--serif);
+  margin: 16px 0;
+  color: #ffedc5;
+  white-space: pre-wrap;
+}
+.treeView {
+  width: min(1190px, 97%);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 0.85fr 1.2fr;
+  align-items: center;
+  min-height: calc(100svh - 180px);
+}
+.treeView section {
+  padding: 22px 12px;
+  z-index: 1;
+}
+.eyebrow {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.treeView h1,
+.previewTree h1 {
+  font: 600 clamp(48px, 6vw, 94px)/0.96 var(--serif);
+  letter-spacing: -0.035em;
+  margin: 18px 0;
+  text-shadow: 0 4px 30px #0005;
+}
+.treeView p {
+  font-size: 17px;
+  line-height: 1.55;
+  color: #dfebff;
+  overflow-wrap: anywhere;
+}
+.treeView .primary {
+  margin: 22px auto;
+}
+.treeView small {
+  display: block;
+  margin-top: 16px;
+  color: #d8e4fa;
+}
+.treeView .countIn,
+.greeting {
+  font: 600 46px/1.1 var(--serif);
+  color: #ffdf8f;
+  text-shadow: 0 0 24px #ffbe5a;
+}
+.fir {
+  width: min(100%, 68svh);
+  margin: auto;
+  aspect-ratio: 6/7;
+  position: relative;
+  isolation: isolate;
+}
+.fir canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fir .sceneCanvas {
+  z-index: 0;
+}
+.fir .sceneCanvas[data-ready] + .topper {
+  color: transparent;
+  text-shadow: none;
+}
+.topper {
+  position: absolute;
+  width: 20%;
+  height: 16%;
+  left: 40%;
+  top: 2%;
+  color: #ffd575;
+  line-height: 1;
+  text-shadow: 0 0 32px #ffbd39;
+  font-size: 64px;
+}
+.fir .bulbs {
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+  mix-blend-mode: screen;
+}
+.fir.lit .bulbs {
+  opacity: 1;
+  animation: glimmer 4s ease-in-out infinite alternate;
+}
+@keyframes glimmer {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.32);
+  }
+}
+.treeGem {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: max(44px, 10%);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transition: filter 0.6s;
+}
+.treeGem:before {
+  content: "";
+  position: absolute;
+  height: 55%;
+  width: 1px;
+  background: #eac078;
+  top: -40%;
+}
+.treeGem .bauble {
+  width: 92%;
+  font: 600 23px var(--serif);
+  text-shadow: 0 2px 3px #091326;
+  background-color: currentColor;
+  transition: transform 0.3s;
+  -webkit-text-fill-color: white;
+}
+.treeGem .bauble img {
+  position: absolute;
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.treeGem:hover .bauble,
+.treeGem:focus-visible .bauble {
+  transform: scale(1.18);
+}
+.treeGem:disabled:not(.filled) {
+  opacity: 0.35;
+  filter: grayscale(1);
+  cursor: default;
+}
+.lit .treeGem {
+  filter: drop-shadow(0 0 11px currentColor);
+}
+.previewTree {
+  padding-top: 100px;
+  text-align: center;
+}
+.previewTree button {
+  margin: 0 auto;
+}
+@media (max-width: 760px) {
+  .ritual {
+    padding-top: 80px;
+  }
+  .ritual nav button {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  .simulation {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .treeView {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .treeView section {
+    padding: 14px 8px 4px;
+  }
+  .treeView h1 {
+    font-size: 43px;
+    margin: 7px 0;
+  }
+  .treeView p,
+  .treeView small {
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .treeView .primary {
+    margin: 10px auto;
+    min-height: 44px;
+  }
+  .treeView .countIn {
+    font-size: 32px;
+  }
+  .fir {
+    width: min(96vw, 54svh);
+  }
+  .extras {
+    gap: 0;
+  }
+}
+
+.readyLink {
+  font-size: 14px;
+  color: var(--gold);
+  margin: 12px 16px 0;
+}
+.constellationDust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.constellationDust i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #ffedb6;
+  box-shadow: 0 0 12px 3px #ff9e26aa;
+  border-radius: 50%;
+  opacity: 0;
+  animation: driftLight 4s ease-out infinite;
+}
+.constellationDust i:nth-child(3n) {
+  width: 11px;
+  height: 14px;
+  clip-path: polygon(
+    50% 0,
+    61% 39%,
+    100% 50%,
+    61% 61%,
+    50% 100%,
+    39% 61%,
+    0 50%,
+    39% 39%
+  );
+}
+@keyframes driftLight {
+  0% {
+    transform: translate(0, 0) scale(0.35);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-26px, -11vh) scale(1.1);
+    opacity: 0;
+  }
+}
+.treeView:has(.lit):before {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background: radial-gradient(ellipse at 66% 48%, #f6b36534, transparent 60%);
+  animation: warmth 1.4s ease both;
+}
+@keyframes warmth {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .constellationDust {
+    display: none;
+  }
+}

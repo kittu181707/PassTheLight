@@ -67,7 +67,13 @@ export function enter(config: Config, session: Session) {
       );
       if (disposed) return;
       const current = useCircle.getState().snapshot;
-      if (!current || current.star.version <= snapshot.star.version)
+      if (
+        !current ||
+        (current.star.version <= snapshot.star.version &&
+          !(
+            current.circle.status === "lit" && snapshot.circle.status !== "lit"
+          ))
+      )
         apply(snapshot);
       set({
         connection: !navigator.onLine

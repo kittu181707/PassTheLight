@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, Trash2, Upload } from "lucide-react";
-import { request, type Config } from "./lib/api";
+import { sendMedia } from "./lib/upload";
+import { type Config } from "./lib/api";
 import type { Session } from "./lib/session";
 type Clip = {
   audio: Blob;
@@ -8,13 +9,14 @@ type Clip = {
   type: "audio/webm;codecs=opus" | "audio/webm" | "audio/mp4";
 };
 type Props = {
+  hidden: boolean;
   config: Config;
   session: Session;
   disabled: boolean;
   update: (key: string | null | undefined) => void;
 };
 // undefined = silent, null = draft in progress, string = uploaded and ready.
-export function Voice({ config, session, disabled, update }: Props) {
+export function Voice({ config, session, disabled, update, hidden }: Props) {
   const [phase, setPhase] = useState<
     "idle" | "prompt" | "recording" | "review" | "uploading" | "ready"
   >("idle");
@@ -63,6 +65,12 @@ export function Voice({ config, session, disabled, update }: Props) {
     setPhase("idle");
     update(undefined);
   }
+  useEffect(() => {
+    if (hidden) {
+      if (phase === "prompt") remove();
+      else if (phase === "recording") release();
+    }
+  }, [hidden, phase]);
   async function record() {
     const id = ++generation.current;
     setError("");
@@ -130,26 +138,13 @@ export function Voice({ config, session, disabled, update }: Props) {
     setError("");
     setPhase("uploading");
     try {
-      const { url, fields, key } = await request(
+      const key = await sendMedia(
         config,
-        "uploads",
+        session,
         { kind: "voice", contentType: clip.type },
-        { session, signal: controller.signal },
+        clip.audio,
+        controller,
       );
-      const form = new FormData();
-      for (const [k, v] of Object.entries(fields)) form.append(k, v);
-      form.append("file", clip.audio, key.split("/").pop());
-      const timeout = window.setTimeout(() => controller.abort(), 25000);
-      try {
-        const result = await fetch(url, {
-          method: "POST",
-          body: form,
-          signal: controller.signal,
-        });
-        if (!result.ok) throw Error();
-      } finally {
-        clearTimeout(timeout);
-      }
       if (id === generation.current) {
         setPhase("ready");
         update(key);

@@ -1,4 +1,4 @@
-import { Journey } from "./Journey";
+import { Ritual } from "./Ritual";
 import { lazy, Suspense } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { StarCanvas, useSceneStats } from "./StarCanvas";
@@ -43,7 +43,7 @@ import {
   preview,
   type Config,
 } from "./lib/api";
-import { restore, save } from "./lib/session";
+import { rememberCast, restore, save } from "./lib/session";
 import { enter, useCircle } from "./lib/realtime/circle";
 import "@fontsource/cormorant-garamond/latin-600.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
@@ -86,7 +86,7 @@ function Star() {
 const Lab = import.meta.env.DEV
   ? lazy(() => import("./Lab").then((m) => ({ default: m.Lab })))
   : null;
-const inLab = !!Lab && location.pathname === "/lab";
+const inLab = !!Lab && ["/lab", "/lab/tree"].includes(location.pathname);
 function Home() {
   const anchor = useRef<HTMLButtonElement>(null),
     engine = useRef<StarEngine | null>(null),
@@ -146,7 +146,13 @@ function Back() {
     </Link>
   );
 }
-function Details({ joining = false }: { joining?: boolean }) {
+function Details({
+  joining = false,
+  demo = false,
+}: {
+  joining?: boolean;
+  demo?: boolean;
+}) {
   const codeFromUrl = useParams().code?.toUpperCase();
   const [code, setCode] = useState(codeFromUrl ?? ""),
     [name, setName] = useState(""),
@@ -180,9 +186,13 @@ function Details({ joining = false }: { joining?: boolean }) {
     setError("");
     try {
       const data = { name: name.trim(), city };
-      const result = joining
-        ? { ...(await request(config, "join", data, { code })), code }
-        : await request(config, "create", data);
+      const result = demo
+        ? await request(config, "demo", data)
+        : joining
+          ? { ...(await request(config, "join", data, { code })), code }
+          : await request(config, "create", data);
+      if ("botTokens" in result && Array.isArray(result.botTokens))
+        rememberCast(result.code, result.botTokens);
       const persistent = save(result);
       navigate("/c/" + result.code, { replace: true, state: { persistent } });
     } catch (err) {
@@ -199,11 +209,15 @@ function Details({ joining = false }: { joining?: boolean }) {
     <main className="inside">
       <section className="panel">
         <Back />
-        <h1>{joining ? "Join a circle" : "Start a journey"}</h1>
+        <h1>
+          {demo ? "Guided demo" : joining ? "Join a circle" : "Start a journey"}
+        </h1>
         <p>
-          {joining
-            ? "Find the people who invited you."
-            : "Create a private circle for up to eight people."}
+          {demo
+            ? "Pass a real star to three simulated friends. You can invite a second device too."
+            : joining
+              ? "Find the people who invited you."
+              : "Create a private circle for up to eight people."}
         </p>
         <form onSubmit={submit}>
           {preview && (
@@ -246,7 +260,13 @@ function Details({ joining = false }: { joining?: boolean }) {
           <CityPicker city={city} onChange={setCity} />
           {error && <div role="alert">{error}</div>}
           <button className="primary" disabled={busy}>
-            {busy ? "Connecting…" : joining ? "Join circle" : "Create circle"}
+            {busy
+              ? "Connecting…"
+              : demo
+                ? "Enter the demo"
+                : joining
+                  ? "Join circle"
+                  : "Create circle"}
             <ArrowRight />
           </button>
         </form>
@@ -297,8 +317,21 @@ function Lobby() {
   }
   const [begun, setBegun] = useState("");
   const data = snapshot?.circle.code === code ? snapshot : null;
-  if (config && session && data && (data.star.version > 1 || begun === code))
-    return <Journey key={code} config={config} session={session} data={data} />;
+  if (
+    config &&
+    session &&
+    data &&
+    (data.circle.isDemo || data.star.version > 1 || begun === code)
+  )
+    return (
+      <Ritual
+        qr={qr}
+        key={code}
+        config={config}
+        session={session}
+        data={data}
+      />
+    );
   return (
     <main className="inside">
       <section className="panel lobby">
@@ -565,28 +598,21 @@ function App() {
               }
             />
           )}
+          {Lab && (
+            <Route
+              path="/lab/tree"
+              element={
+                <Suspense fallback={null}>
+                  <Lab tree />
+                </Suspense>
+              }
+            />
+          )}
           <Route path="/" element={<Home />} />
           <Route path="/create" element={<Details key="create" />} />
           <Route path="/join/:code?" element={<Details key="join" joining />} />
           <Route path="/c/:code" element={<Lobby />} />
-          <Route
-            path="/demo"
-            element={
-              <main className="inside">
-                <section className="panel">
-                  <Back />
-                  <h1>Guided demo</h1>
-                  <p>
-                    Coming soon. You’ll be able to try the journey on your own
-                    or pair a phone with your laptop.
-                  </p>
-                  <Link className="primary" to="/create">
-                    Start a journey <ArrowRight />
-                  </Link>
-                </section>
-              </main>
-            }
-          />
+          <Route path="/demo" element={<Details key="demo" demo />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       ) : (

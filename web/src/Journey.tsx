@@ -1,3 +1,4 @@
+import { Memory } from "./Memory";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -19,7 +20,12 @@ import { nextRecipient, secondsToRecall } from "./handoff";
 import { Voice } from "./Voice";
 import "./journey.css";
 
-type Props = { config: Config; session: Session; data: Snapshot };
+type Props = {
+  hidden: boolean;
+  config: Config;
+  session: Session;
+  data: Snapshot;
+};
 function Recall({
   start,
   onClick,
@@ -47,7 +53,7 @@ function Recall({
     </button>
   );
 }
-export function Journey({ config, session, data }: Props) {
+export function Journey({ config, session, data, hidden }: Props) {
   const { star, participants, circle } = data;
   const { connection, confirm, refresh } = useCircle();
   const me = session.participantId,
@@ -74,6 +80,7 @@ export function Journey({ config, session, data }: Props) {
   const [hops, setHops] = useState<ResponseBody<"journey">["hops"]>([]);
   const [copied, setCopied] = useState(false);
   const busy = !!pending || connection === "offline" || circle.status === "lit";
+  const memory = data.ornaments.find((o) => o.pid === me);
   const canPass = !busy && key !== null;
   const lastId = star.state === "held" ? star.lastTransferId : undefined;
   // Recover the transfer-specific playback link after a reload or a lost reply.
@@ -343,13 +350,25 @@ export function Journey({ config, session, data }: Props) {
                 </button>
               ))}
             </div>
-            <Voice
-              key={star.version}
-              config={config}
-              session={session}
-              update={setKey}
-              disabled={busy}
-            />
+            <div className="extras">
+              {memory && (
+                <Memory
+                  config={config}
+                  session={session}
+                  memory={memory}
+                  voiceKey={key ?? undefined}
+                  disabled={busy || key === null}
+                />
+              )}
+              <Voice
+                hidden={hidden}
+                key={star.version}
+                config={config}
+                session={session}
+                update={setKey}
+                disabled={busy}
+              />
+            </div>
             <button
               className="primary"
               disabled={!canPass}

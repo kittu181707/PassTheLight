@@ -33,9 +33,43 @@ export function restore(code: string) {
 }
 export function forget(code: string) {
   memory.delete(code);
+  casts.delete(code);
+  try {
+    sessionStorage.removeItem(demoKey(code));
+  } catch {
+    /* storage disabled */
+  }
   try {
     localStorage.removeItem(key(code));
   } catch {
     /* session storage is disabled */
   }
+}
+
+const casts = new Map<string, Session[]>();
+const demoKey = (code: string) => "ptl:cast:" + code;
+export function rememberCast(code: string, bots: Omit<Session, "code">[]) {
+  const cast = bots.map((bot) => Session.parse({ ...bot, code }));
+  casts.set(code, cast);
+  try {
+    sessionStorage.setItem(demoKey(code), JSON.stringify(cast));
+  } catch {
+    /* tab memory only */
+  }
+}
+export function getCast(code: string) {
+  if (casts.has(code)) return casts.get(code)!;
+  try {
+    const list = z
+      .array(Session)
+      .length(3)
+      .parse(JSON.parse(sessionStorage.getItem(demoKey(code)) ?? "null"));
+    if (list.every((s) => s.code === code)) {
+      casts.set(code, list);
+      return list;
+    }
+  } catch {
+    /* only the originating tab controls the simulated friends */
+  }
+  return [];
 }
