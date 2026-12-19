@@ -117,6 +117,9 @@ export function onSubscribe(ctx) {
       },
     });
     table.grantReadData(renderer);
+    table.grant(renderer, "dynamodb:UpdateItem");
+    ns.grantPublish(renderer);
+    renderer.addEnvironment("EVENTS_HTTP_ENDPOINT", eventsHttpUrl);
     media.grantRead(renderer, "c/*");
     media.grantPut(renderer, "reels/*");
     const task = new tasks.LambdaInvoke(this, "Make keepsake", {
@@ -125,7 +128,11 @@ export function onSubscribe(ctx) {
       retryOnServiceExceptions: false,
     });
     const machine = new sfn.StateMachine(this, "FilmWorkflow", {
-      definitionBody: sfn.DefinitionBody.fromChainable(task),
+      definitionBody: sfn.DefinitionBody.fromChainable(
+        new sfn.Wait(this, "Wait for ignition", {
+          time: sfn.WaitTime.duration(Duration.seconds(5)),
+        }).next(task),
+      ),
       timeout: Duration.minutes(7),
       stateMachineType: sfn.StateMachineType.STANDARD,
     });

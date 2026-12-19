@@ -73,9 +73,12 @@ export function score(shots: Shot[]) {
       note(86, t + s.frames / fps - 0.75, 1.8, 0.061, 0.3, true);
   }
   for (const s of shots) {
-    const voice = s.who.voice;
+    const voice = s.who.voice?.subarray(
+      0,
+      Math.floor(rate * (s.frames / fps - 0.32)),
+    );
     if (s.kind !== "memory" || !voice?.length) continue;
-    const at = Math.round((s.start / fps + 0.94) * rate);
+    const at = Math.round((s.start / fps + 0.16) * rate);
     let energy = 0;
     for (const v of voice) energy += v * v;
     const gain =
@@ -83,6 +86,7 @@ export function score(shots: Shot[]) {
     const fade = Math.floor(rate * 0.48);
     for (let i = -fade; i < voice.length + fade; i++) {
       const k = i + at;
+      if (k < 0 || k >= length) continue;
       const quiet =
         0.22 + 0.78 * Math.max(0, -i / fade, (i - voice.length) / fade);
       const spoken =

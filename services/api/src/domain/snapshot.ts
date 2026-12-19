@@ -34,6 +34,7 @@ export async function snapshot(room: Room) {
       code: meta.pk.slice(2),
       name,
       status,
+      filmStatus: meta.filmStatus,
       startedAt: meta.startedAt,
       readyAt,
       lightAt,

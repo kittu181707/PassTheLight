@@ -7,7 +7,8 @@ import {
 } from "@aws-sdk/client-sfn";
 import { cities, routes } from "@ptl/shared";
 import { initial } from "../domain/circle";
-import { film } from "./film";
+import { film, launch } from "./film";
+vi.mock("./events", () => ({ publish: vi.fn(async () => {}) }));
 const client = mockClient(SFNClient);
 const id = "ABCDEFGH";
 function frozen() {
@@ -25,8 +26,8 @@ afterEach(() => {
   client.reset();
   vi.unstubAllEnvs();
 });
-it("requires confirmation, host identity and elapsed lighting time", async () => {
-  expect(routes.render[0].safeParse({}).success).toBe(false);
+it("requires host identity and elapsed lighting time", async () => {
+  expect(routes.render[0].safeParse({}).success).toBe(true);
   expect(routes.render[0].safeParse({ confirmed: false }).success).toBe(false);
   await expect(film(frozen(), "other", true)).rejects.toMatchObject({
     status: 403,
@@ -45,13 +46,14 @@ it("uses the same workflow name on repeated clicks and sends no media credential
     .on(DescribeExecutionCommand)
     .rejects({ name: "ExecutionDoesNotExist", message: "No execution" });
   client.on(StartExecutionCommand).resolves({});
-  await film(frozen(), id, true);
-  await film(frozen(), id, true);
+  await launch({ ...frozen().meta, filmAttempt: 1, filmStatus: "rendering" });
+  await launch({ ...frozen().meta, filmAttempt: 1, filmStatus: "rendering" });
   const calls = client.commandCalls(StartExecutionCommand);
   expect(calls).toHaveLength(2);
   expect(calls[0]!.args[0].input.name).toEqual(calls[1]!.args[0].input.name);
   expect(JSON.parse(calls[0]!.args[0].input.input!)).toEqual({
     code: "JKLMNPQR",
     createdAt: 1,
+    attempt: 1,
   });
 });

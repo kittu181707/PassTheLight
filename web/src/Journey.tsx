@@ -1,3 +1,4 @@
+import { Notice } from "./Notice";
 import { Memory } from "./Memory";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -344,6 +345,7 @@ export function Journey({ config, session, data, hidden }: Props) {
                 ))}
               <option value="ANY">Anyone</option>
             </select>
+            <Notice />
             <div className="extras">
               {memory && (
                 <Memory

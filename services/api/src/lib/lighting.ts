@@ -4,6 +4,7 @@ import {
 } from "@aws-sdk/client-scheduler";
 import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { db } from "./db";
+import { launch } from "./film";
 import { Id } from "@ptl/shared";
 import { read } from "./db";
 import { publish } from "./events";
@@ -68,7 +69,8 @@ export async function remind(input: unknown) {
       new UpdateCommand({
         TableName: process.env.TABLE_NAME,
         Key: { pk: meta.pk, sk: "META" },
-        UpdateExpression: "SET lightAt=:at, revision=revision+:one",
+        UpdateExpression:
+          "SET lightAt=:at, revision=revision+:one, filmStatus=:rendering, filmAttempt=:one",
         ConditionExpression:
           "scheduledFor=:planned AND attribute_not_exists(lightAt) AND revision=:rev",
         ExpressionAttributeValues: {
@@ -76,14 +78,20 @@ export async function remind(input: unknown) {
           ":planned": input.at,
           ":rev": meta.revision,
           ":one": 1,
+          ":rendering": "rendering",
         },
       }),
     );
   }
-  await publish("/circle/" + code, {
-    circle: code,
-    type: "tree.countdown",
-    at: now,
-    data: { serverNow: now, lightAt },
-  });
+  if (meta.filmAttempt === undefined && !meta.lightAt)
+    Object.assign(meta, { filmAttempt: 1, lightAt, filmStatus: "rendering" });
+  await Promise.all([
+    meta.filmAttempt === 1 ? launch(meta) : undefined,
+    publish("/circle/" + code, {
+      circle: code,
+      type: "tree.countdown",
+      at: now,
+      data: { serverNow: now, lightAt },
+    }),
+  ]);
 }

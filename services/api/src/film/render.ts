@@ -84,12 +84,55 @@ function decode(exe: string, input: Buffer, format: string, output: string[]) {
     throw Error("Media decoding failed");
   return child.stdout;
 }
-export async function handler(event: { code: string; createdAt: number }) {
+import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { db } from "../lib/db";
+import { publish } from "../lib/events";
+type Job = { code: string; createdAt: number; attempt: number };
+async function finish(job: Job, ok: boolean) {
+  const status = ok ? "ready" : job.attempt >= 3 ? "exhausted" : "failed";
+  await db.send(
+    new UpdateCommand({
+      TableName: process.env.TABLE_NAME,
+      Key: { pk: "C#" + job.code, sk: "META" },
+      UpdateExpression: "SET filmStatus=:status, revision=revision+:one",
+      ConditionExpression:
+        "createdAt=:date AND filmAttempt=:attempt AND filmStatus=:running",
+      ExpressionAttributeValues: {
+        ":status": status,
+        ":running": "rendering",
+        ":date": job.createdAt,
+        ":attempt": job.attempt,
+        ":one": 1,
+      },
+    }),
+  );
+  await publish("/circle/" + job.code, {
+    circle: job.code,
+    type: ok ? "film.ready" : "film.failed",
+    at: Date.now(),
+    data: {},
+  }).catch(() => {});
+}
+export async function handler(event: Job) {
+  try {
+    await render(event);
+  } catch {
+    await finish(event, false).catch(() => {});
+    throw Error("Film failed");
+  }
+  await finish(event, true).catch(() =>
+    console.warn("Refresh film status from workflow"),
+  );
+  return { complete: true };
+}
+async function render(event: Job) {
   const code = Id.parse(event.code);
   const room = await read(code);
   const { meta } = room;
   if (
     meta.createdAt !== event.createdAt ||
+    meta.filmAttempt !== event.attempt ||
+    meta.filmStatus !== "rendering" ||
     meta.status !== "lit" ||
     !meta.lightAt ||
     meta.lightAt > Date.now()
@@ -104,6 +147,10 @@ export async function handler(event: { code: string; createdAt: number }) {
       const holder: Holder = visible(p);
       const item = room.ornaments.find((o) => o.pid === holder.id)!;
       const prefix = "c/" + code + "/" + holder.id + "/";
+      if (!item) {
+        people.push(holder);
+        continue;
+      }
       holder.color = item.color;
       holder.wish = item.text;
       if (item.photoKey) {

@@ -1,4 +1,4 @@
-import { film } from "../lib/film";
+import { launch, film } from "../lib/film";
 import { scheduleReminder } from "../lib/lighting";
 import { setTimeout as delay } from "node:timers/promises";
 import type { APIGatewayProxyEventV2 } from "aws-lambda";
@@ -227,7 +227,18 @@ export async function circleRoute(e: Input, arn?: string) {
         await delay(Math.floor(Math.random() * 20) + 15 * (attempt + 1));
         continue;
       }
-      await emit(code, change.events);
+      if (
+        move.action === "light" &&
+        change.meta.lightAt &&
+        process.env.FILM_MACHINE
+      ) {
+        await Promise.all([
+          emit(code, change.events),
+          launch(change.meta).catch(() =>
+            console.warn("Film dispatch pending"),
+          ),
+        ]);
+      } else await emit(code, change.events);
       if (identity) {
         me = identity.participantId;
         return ok({ participantId: me, token: identity.token }, true);

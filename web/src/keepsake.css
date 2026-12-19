@@ -1,33 +1,3 @@
-.filmTicket {
-  display: inline-flex;
-  align-items: center;
-  text-align: left;
-  gap: 18px;
-  border: 1px solid #fedb8e99;
-  padding: 15px 26px;
-  border-radius: 18px;
-  background: linear-gradient(125deg, #243955ee, #071329f0);
-  box-shadow:
-    0 8px 25px #01081f52,
-    inset 0 0 24px #fff2b108;
-}
-.filmTicket > svg {
-  width: 30px;
-  height: 30px;
-  color: var(--gold);
-}
-.filmTicket strong {
-  font: 600 25px/1.05 var(--serif);
-  color: #fff0cd;
-}
-.treeView .filmTicket small {
-  font-size: 12px;
-  margin: 5px 0 0;
-}
-.filmTicket:hover {
-  border-color: var(--gold);
-  box-shadow: 0 0 26px #ffcf7733;
-}
 dialog.cinema {
   width: min(94vw, 820px);
   text-align: center;
@@ -63,23 +33,6 @@ dialog.cinema {
   max-width: 52ch;
   margin: 14px auto;
   color: #cbd9ea;
-}
-.cinema .filmConsent {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  text-align: left;
-  font:
-    400 14px/1.55 Inter,
-    sans-serif;
-  max-width: 56ch;
-  margin: 22px auto;
-}
-.filmConsent input {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  accent-color: var(--gold);
 }
 .filmShine {
   font-size: 68px;

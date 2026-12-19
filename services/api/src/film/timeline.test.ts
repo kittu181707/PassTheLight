@@ -22,14 +22,14 @@ const hops = Array.from({ length: 4 }, (_, i) => ({
   toId: i % 2 ? "A" : "B",
   at: i,
 }));
-it("gives each holder one portrait and preserves full voice duration", () => {
+it("gives each holder one portrait and bounds long voice excerpts", () => {
   const shots = storyboard([host, guest], hops);
   expect(
     shots.filter((s) => s.kind === "memory").map((s) => s.who.name),
   ).toEqual(["Noor", "Sam"]);
   expect(
     shots.find((s) => s.kind === "memory" && s.who === guest)!.frames,
-  ).toBeGreaterThan(31 * fps);
+  ).toBe(4 * fps);
   expect(shots.filter((s) => s.kind === "crossing").map((s) => s.pass)).toEqual(
     [1, 2, 3, 4],
   );
@@ -42,4 +42,20 @@ it("preserves the first arrival and final return on long routes", () => {
   expect(shots.filter((s) => s.kind === "crossing").map((s) => s.pass)).toEqual(
     [1, 40],
   );
+});
+
+it.each([2, 5, 8, 20])("bounds the duration for %i people", (n) => {
+  const cast = Array.from({ length: n }, (_, i) => ({
+    ...host,
+    id: String(i),
+    isHost: i === 0,
+  }));
+  const shots = storyboard(
+    cast,
+    cast.map((p, i) => ({ fromId: p.id, toId: String((i + 1) % n), at: i })),
+  );
+  expect(shots.filter((s) => s.kind === "memory")).toHaveLength(n);
+  const seconds = shots.reduce((a, s) => a + s.frames, 0) / fps;
+  expect(seconds).toBeGreaterThanOrEqual(28);
+  expect(seconds).toBeLessThanOrEqual(n === 20 ? 45 : 34);
 });

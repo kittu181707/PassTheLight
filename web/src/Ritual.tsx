@@ -1,4 +1,4 @@
-import { Keepsake } from "./Keepsake";
+const Keepsake = lazy(() => import("./Keepsake"));
 import { lazy, Suspense } from "react";
 import { Globe2 } from "lucide-react";
 import { Schedule, localDate } from "./Schedule";
@@ -36,6 +36,7 @@ export function Ritual({ data, session, config, qr }: Props) {
     [error, setError] = useState("");
   const map = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const [film, showFilm] = useState(false);
   const pairing = useRef<HTMLDialogElement>(null);
   const host = participants.find((p) => p.isHost);
   const isHost = host?.id === session.participantId;
@@ -47,7 +48,12 @@ export function Ritual({ data, session, config, qr }: Props) {
     !participants.find((p) => p.id === star.ownerId)?.isBot;
   const { seconds, delta } = useLighting(circle.lightAt);
   const lit = seconds === 0;
-  const phase = deriveView(data, session.participantId, lit ? Infinity : -1);
+  const phase = deriveView(
+    data,
+    session.participantId,
+    lit ? Infinity : -1,
+    film ? "film" : open ? "route" : undefined,
+  );
   const watching = phase === "stage";
 
   useEffect(() => {
@@ -193,13 +199,21 @@ export function Ritual({ data, session, config, qr }: Props) {
                     <Globe2 />
                     See our route
                   </button>
-                  <Keepsake
-                    config={config}
-                    session={session}
-                    host={isHost}
-                    title={circle.name}
-                  />
+                  <button
+                    className="secondary filmTicket"
+                    onClick={() => showFilm(true)}
+                  >
+                    Our film
+                  </button>
                 </div>
+                <small role="status">
+                  {circle.filmStatus === "ready"
+                    ? "Film ready"
+                    : circle.filmStatus === "failed" ||
+                        circle.filmStatus === "exhausted"
+                      ? "Film unavailable · Open for details"
+                      : "Making your film… about 30 seconds"}
+                </small>
                 {new URLSearchParams(location.search).has("aws") && (
                   <small>Lighting frame · +{delta} ms from target</small>
                 )}
@@ -208,6 +222,18 @@ export function Ritual({ data, session, config, qr }: Props) {
           </section>
           <Fir data={data} lit={lit} />
         </main>
+      )}
+      {film && (
+        <Suspense fallback={<p>Opening film…</p>}>
+          <Keepsake
+            config={config}
+            session={session}
+            host={isHost}
+            signal={circle.filmStatus}
+            title={circle.name}
+            close={() => showFilm(false)}
+          />
+        </Suspense>
       )}
       <dialog
         className="panel mapDialog"
@@ -222,6 +248,17 @@ export function Ritual({ data, session, config, qr }: Props) {
         >
           <X />
         </button>
+        {open && circle.filmStatus === "ready" && (
+          <button
+            className="readyChip"
+            onClick={() => {
+              map.current?.close();
+              showFilm(true);
+            }}
+          >
+            Film ready · Watch
+          </button>
+        )}
         {open && (
           <Suspense fallback={<p>Loading globe…</p>}>
             <Globe

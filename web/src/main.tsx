@@ -1,3 +1,4 @@
+import { Notice } from "./Notice";
 import { MAX_PARTICIPANTS } from "@ptl/shared";
 import { deriveView } from "./phase";
 import { Ritual } from "./Ritual";
@@ -368,6 +369,7 @@ function Lobby() {
                 Storage is off. Keep this tab open to stay in the circle.
               </small>
             )}
+            <Notice />
             <div className="lobbyGrid">
               <div className="invite">
                 {qr && (

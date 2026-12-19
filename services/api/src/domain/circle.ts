@@ -205,6 +205,8 @@ export function transition(
       return { meta, events, result: { lightAt: at } };
     }
     meta.lightAt = now + 4000;
+    meta.filmAttempt = 1;
+    meta.filmStatus = "rendering";
     events.push({
       ...base,
       type: "tree.countdown",

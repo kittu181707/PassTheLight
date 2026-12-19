@@ -1,28 +1,34 @@
 import { useEffect, useState, useRef } from "react";
-import { Clapperboard, Download, Play, RefreshCw, X } from "lucide-react";
+import { Download, RefreshCw, X } from "lucide-react";
 import type { ResponseBody } from "@ptl/shared";
 import { request, type Config } from "./lib/api";
 import type { Session } from "./lib/session";
 import "./keepsake.css";
 type Film = ResponseBody<"film">;
 type Props = { session: Session; config: Config; host: boolean; title: string };
-export function Keepsake({ session, config, host, title }: Props) {
+export default function Keepsake({
+  session,
+  config,
+  host,
+  title,
+  close,
+  signal,
+}: Props & { close: () => void; signal?: string }) {
   const [film, show] = useState<Film>();
   const [error, report] = useState(""),
-    [confirmed, consent] = useState(false),
     [busy, setBusy] = useState(false);
   const modal = useRef<HTMLDialogElement>(null),
     player = useRef<HTMLVideoElement>(null);
   const generation = useRef(0);
   const status = film?.status;
   async function load(start = false) {
-    if (start && (!host || !confirmed || busy)) return;
+    if (start && (!host || busy)) return;
     const ticket = ++generation.current;
     setBusy(true);
     report("");
     try {
       const data = start
-        ? await request(config, "render", { confirmed: true }, { session })
+        ? await request(config, "render", {}, { session })
         : await request(config, "film", {}, { session });
       if (ticket === generation.current) show(data);
     } catch {
@@ -35,20 +41,20 @@ export function Keepsake({ session, config, host, title }: Props) {
     }
   }
   useEffect(() => {
+    modal.current?.showModal();
     void load();
     return () => {
       generation.current++;
     };
-  }, [session.code, session.participantId, config]);
+  }, [session.code, session.participantId, config, signal]);
   useEffect(() => {
-    if (busy || error || !film || status === "ready" || status === "exhausted")
-      return;
-    if (host && status !== "rendering") return;
+    if (busy || error || !film || status === "exhausted") return;
+    if (host && status === "failed") return;
     const timeout = window.setTimeout(
       () => {
         if (!document.hidden) void load();
       },
-      status === "rendering" ? 6500 : 30000,
+      status === "ready" ? 840000 : 6500,
     );
     const resume = () => {
       if (!document.hidden) void load();
@@ -59,39 +65,13 @@ export function Keepsake({ session, config, host, title }: Props) {
       document.removeEventListener("visibilitychange", resume);
     };
   }, [film, host, busy, error, status]);
-  function open() {
-    modal.current?.showModal();
-    void load();
-  }
   return (
     <div className="film">
-      <button className="filmTicket" onClick={open}>
-        {status === "ready" ? <Play /> : <Clapperboard />}
-        <span>
-          <strong>
-            {status === "ready"
-              ? "Watch your film"
-              : status === "rendering"
-                ? "Making your film…"
-                : "Christmas keepsake"}
-          </strong>
-          <small>
-            {status === "ready"
-              ? "Play or download · MP4"
-              : status === "rendering"
-                ? "You can return to this circle later"
-                : "Your journey in pictures and sound"}
-          </small>
-        </span>
-      </button>
       <dialog
         ref={modal}
         className="panel cinema"
         aria-label="Your keepsake film"
-        onClose={() => {
-          player.current?.pause();
-          consent(false);
-        }}
+        onClose={close}
       >
         <button
           className="close"
@@ -137,7 +117,7 @@ export function Keepsake({ session, config, host, title }: Props) {
             <div className="filmShine" aria-hidden>
               ✦
             </div>
-            <h2 role="status">Making your keepsake…</h2>
+            <h2 role="status">Making your film… about 30 seconds</h2>
             <p>
               We’re putting your memories to music. You can close this window
               and return to the same circle on this device.
@@ -150,40 +130,19 @@ export function Keepsake({ session, config, host, title }: Props) {
             and wishes are still on the tree.
           </p>
         )}
-        {(status === "idle" || status === "failed") && (
+        {status === "failed" && (
           <>
-            {status === "failed" && (
-              <p role="alert">
-                The last render didn’t finish. Your memories are still here.
-              </p>
-            )}
-            <p>
-              Follow the star across the globe, hear each voice wish and watch
-              the tree light up again.
+            <p role="alert">
+              The film didn’t finish. Your memories are still on the tree.
             </p>
-            {host ? (
-              <>
-                <label className="filmConsent">
-                  <input
-                    type="checkbox"
-                    checked={confirmed}
-                    onChange={(e) => consent(e.target.checked)}
-                  />
-                  Everyone agrees to include their names, cities, saved photos,
-                  wishes and voice notes in an MP4 that anyone in this circle
-                  can download. No camera footage is included.
-                </label>
-                <button
-                  className="primary"
-                  disabled={!confirmed || busy || !!error}
-                  onClick={() => void load(true)}
-                >
-                  <Clapperboard />
-                  {status === "failed" ? "Retry film" : "Create our film"}
-                </button>
-              </>
-            ) : (
-              <p>The host can create the film once everyone agrees.</p>
+            {host && (
+              <button
+                className="primary"
+                disabled={busy}
+                onClick={() => void load(true)}
+              >
+                Try again
+              </button>
             )}
           </>
         )}

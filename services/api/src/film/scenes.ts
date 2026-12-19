@@ -151,7 +151,9 @@ function portrait(c: Context, p: Holder, u: number, t: number, local: number) {
   let row = "";
   for (const word of (p.wish
     ? "“" + p.wish + "”"
-    : "Held the light in " + p.city.name + "."
+    : p.contributed
+      ? "Held the light in " + p.city.name + "."
+      : p.city.name
   ).split(/\s+/)) {
     if (row && c.measureText(row + " " + word).width > 520) {
       lines.push(row);
@@ -174,7 +176,7 @@ function portrait(c: Context, p: Holder, u: number, t: number, local: number) {
     ),
   );
   if (p.voice) {
-    const pos = Math.floor((local - 0.94) * 32000);
+    const pos = Math.floor((local - 0.16) * 32000);
     for (let i = -22; i <= 22; i++) {
       const at = pos + i * 130;
       let peak = 0;
@@ -257,6 +259,7 @@ export function director(
       c.drawImage(bulbs, 0, 0);
       c.restore();
       people.forEach((p, i) => {
+        if (!p.contributed) return;
         const [x, y] = spots[i]!;
         glass(c, p, x * 6, y * 7, 27, t);
       });
@@ -297,8 +300,9 @@ export function director(
       text(c, "Different places. Same Christmas.", 640, 376, 70, 1120);
       label(c, "Pass the Light", 640, 457);
     }
-    if (s.start && n < 13) {
-      c.globalAlpha = 1 - ease(n / 13);
+    const blend = Math.min(10, s.frames * 0.28);
+    if (s.start && n < blend) {
+      c.globalAlpha = 1 - ease(n / blend);
       c.drawImage(prev, 0, 0);
       c.globalAlpha = 1;
     }
@@ -306,7 +310,7 @@ export function director(
       s.kind === "opening"
         ? 1 - ease(local / 0.75)
         : s.kind === "closing"
-          ? ease((local - 3.45) / 1.5)
+          ? ease((local - 2.15) / 0.85)
           : 0;
     if (fade) {
       c.globalAlpha = fade;

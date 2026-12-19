@@ -1,3 +1,4 @@
+import { Notice } from "./Notice";
 import { useEffect, useRef, useState } from "react";
 import { Camera, Plus, X } from "lucide-react";
 import type { Ornament } from "@ptl/shared";
@@ -136,7 +137,7 @@ export function Memory({ session, config, memory, voiceKey, disabled }: Props) {
         </button>
         <h1>Your ornament</h1>
         <p>
-          Everyone in your circle can open it. A wish and photo are optional.
+          <Notice />
         </p>
         <form
           onSubmit={(e) => {

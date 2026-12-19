@@ -34,34 +34,33 @@ export function storyboard(
     shots.push({ kind, who, from, pass, start, frames });
     start += frames;
   }
-  add("opening", 5.5);
+
+  add("opening", 3.5);
+  const arrived = new Set([host.id]);
+  const included = hops.map((h, i) => {
+    const show =
+      hops.length <= 12 || !arrived.has(h.toId) || i === hops.length - 1;
+    arrived.add(h.toId);
+    return show;
+  });
+  const crossings = included.filter(Boolean).length;
+  const seconds = Math.max(1.2, Math.min(4, 14 / people.length));
   const seen = new Set<string>();
   function portrait(p: Holder) {
     if (seen.has(p.id)) return;
     seen.add(p.id);
-    add(
-      "memory",
-      Math.max(
-        5.5,
-        3 + (p.wish?.length ?? 0) / 17,
-        2.1 + (p.voice?.length ?? 0) / rate,
-      ),
-      p,
-    );
+    add("memory", seconds, p);
   }
   portrait(host);
   for (const [i, h] of hops.entries()) {
-    const to = cast.get(h.toId)!,
-      from = cast.get(h.fromId)!;
+    const from = cast.get(h.fromId),
+      to = cast.get(h.toId);
     if (!from || !to) throw Error("Incomplete route");
-    // Keep every first arrival and the final handoff. Repeated trips on
-    // very long routes are represented by the full illuminated trail.
-    if (hops.length <= 14 || !seen.has(to.id) || i === hops.length - 1)
-      add("crossing", hops.length > 8 ? 2.35 : 3.5, to, i + 1, from);
+    if (included[i]) add("crossing", 7 / crossings, to, i + 1, from);
     portrait(to);
   }
   people.forEach(portrait);
-  add("lighting", 8.5);
-  add("closing", 5);
+  add("lighting", Math.max(4, 27 - start / fps));
+  add("closing", 3);
   return shots;
 }

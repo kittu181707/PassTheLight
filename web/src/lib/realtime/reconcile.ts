@@ -88,6 +88,10 @@ export function reconcile(
         },
         refresh: false,
       };
+    case "film.started":
+    case "film.ready":
+    case "film.failed":
+      return reload;
     case "tree.scheduled":
       return {
         state: {

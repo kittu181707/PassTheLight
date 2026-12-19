@@ -40,6 +40,7 @@ export const Circle = z.strictObject({
   name: str,
   status: z.enum(["gathering", "lit"]),
   startedAt: time.optional(),
+  filmStatus: z.enum(["rendering", "ready", "failed", "exhausted"]).optional(),
   lightAt: time.optional(),
   readyAt: time.optional(),
   scheduledFor: time.optional(),
@@ -105,6 +106,7 @@ export const CircleItem = Circle.omit({ code: true }).extend({
   sk: z.literal("META"),
   hostId: Id,
   revision: z.int().positive(),
+  filmAttempt: z.int().min(1).max(3).optional(),
   createdAt: time,
   maxParticipants: z.int().min(2).max(MAX_PARTICIPANTS),
 });
@@ -174,7 +176,7 @@ const filmState = response({
 });
 export const routes = {
   film: [empty, filmState],
-  render: [z.strictObject({ confirmed: z.literal(true) }), filmState],
+  render: [empty, filmState],
   time: [empty, response({})],
   create: [
     join.extend({ circleName: name.optional() }),
@@ -246,6 +248,9 @@ export const Envelope = z.discriminatedUnion("type", [
   ).extend({ version }),
   event("ornament.added", publicOrnament),
   event("circle.begun", z.strictObject({ startedAt: time })),
+  event("film.started", empty),
+  event("film.ready", empty),
+  event("film.failed", empty),
   event("circle.ready", empty),
   event("tree.scheduled", z.strictObject({ scheduledFor: time })),
   event("tree.countdown", response({ lightAt: time })),
