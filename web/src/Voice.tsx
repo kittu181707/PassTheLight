@@ -159,21 +159,21 @@ export function Voice({ config, session, disabled, update, hidden }: Props) {
   return (
     <div className="voice">
       {phase === "idle" && (
-        <button disabled={disabled} onClick={record}>
+        <button type="button" disabled={disabled} onClick={record}>
           <Mic />
-          Record a wish · Optional
+          Record a voice wish
         </button>
       )}
       {phase === "prompt" && <span>Waiting for microphone…</span>}
       {phase === "recording" && (
-        <button onClick={release}>
+        <button type="button" onClick={release}>
           <Square />
           Stop · {seconds} / 30s
         </button>
       )}
       {clip && <audio aria-label="Preview your wish" controls src={clip.url} />}
       {phase === "review" && (
-        <button onClick={attach} disabled={disabled}>
+        <button type="button" onClick={attach} disabled={disabled}>
           <Upload />
           Attach to star
         </button>
@@ -182,7 +182,7 @@ export function Voice({ config, session, disabled, update, hidden }: Props) {
       {phase === "ready" && <span>Wish attached</span>}
       {phase !== "idle" && (
         <>
-          <button
+          <button type="button"
             disabled={disabled && phase === "ready"}
             aria-label="Remove wish and pass silently"
             onClick={remove}

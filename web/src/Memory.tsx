@@ -1,4 +1,4 @@
-import { Notice } from "./Notice";
+import {Voice} from "./Voice";
 import { useEffect, useRef, useState } from "react";
 import { Camera, Plus, X } from "lucide-react";
 import type { Ornament } from "@ptl/shared";
@@ -12,10 +12,10 @@ type Props = {
   config: Config;
   memory: Ornament;
   voiceKey?: string;
-  disabled: boolean;
+  disabled: boolean;draft:boolean;update:(value:string|null|undefined)=>void;
 };
-export function Memory({ session, config, memory, voiceKey, disabled }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
+export function Memory({ session, config, memory, voiceKey,disabled,draft,update }: Props) {
+  const [opened,setOpened]=useState(false);\n  const dialog = useRef<HTMLDialogElement>(null);
   const [text, write] = useState(memory.text ?? "");
   const [photo, setPhoto] = useState<{ blob: Blob; url: string }>();
   const [busy, setBusy] = useState(false),
@@ -103,14 +103,14 @@ export function Memory({ session, config, memory, voiceKey, disabled }: Props) {
           write(memory.text ?? "");
           setPhoto(undefined);
           setError("");
-          dialog.current?.showModal();
+          setOpened(true);dialog.current?.showModal();
         }}
       >
         <i className="bauble" style={{ color: memory.color }} />
         {saved ? "Edit memory" : "Add a memory (optional)"}
       </button>
       <dialog
-        ref={dialog}
+        ref={dialog} onClose={()=>setOpened(false)}
         className="panel memory"
         aria-label="Add a memory"
         onCancel={(e) => {
@@ -127,7 +127,7 @@ export function Memory({ session, config, memory, voiceKey, disabled }: Props) {
         </button>
         <h1>Add a memory</h1>
         <p>
-          <Notice />
+          <small className="privacy">Shared with your circle and included in your film.</small>
         </p>
         <form
           onSubmit={(e) => {
@@ -174,12 +174,12 @@ export function Memory({ session, config, memory, voiceKey, disabled }: Props) {
               Discard new photo
             </button>
           )}
-          {voiceKey && (
+          <Voice config={config} session={session} hidden={!opened} disabled={busy} update={update}/>\n          {voiceKey && (
             <small>This will also save your attached voice wish.</small>
           )}
           {error && <small role="alert">{error}</small>}
-          <button className="primary" disabled={busy || disabled}>
-            {busy ? "Preparing…" : "Save to the tree"}
+          <button className="primary" disabled={busy||disabled||draft}>
+            {busy ? "Preparing…" : "Save memory"}
           </button>
         </form>
       </dialog>

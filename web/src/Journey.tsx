@@ -1,4 +1,3 @@
-import { Notice } from "./Notice";
 import { Memory } from "./Memory";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -15,7 +14,6 @@ import { flick } from "./engine/motion";
 import { sound } from "./engine/audio";
 import { StarStage } from "./StarStage";
 import { nextRecipient, secondsToRecall } from "./handoff";
-import { Voice } from "./Voice";
 import "./journey.css";
 
 type Props = {
@@ -260,7 +258,7 @@ export function Journey({ config, session, data, hidden,lit }: Props) {
           />
       <section data-hud="actions" className="handoff action">
         {hidden&&<span data-ellipsis>{flight?name(flight.fromId)+" → "+name(flight.toId):name(star.ownerId)+" holds the light"}</span>}
-        <div role="status">
+        <div role="status" data-ellipsis>
           {pending ||
             notice ||
             (connection !== "live" ? "Reconnecting to your circle…" : "")}
@@ -290,7 +288,7 @@ export function Journey({ config, session, data, hidden,lit }: Props) {
                 ))}
               <option value="ANY">Anyone</option>
             </select>
-            <Notice />
+
             <div className="extras">
               {memory && (
                 <Memory
@@ -298,24 +296,16 @@ export function Journey({ config, session, data, hidden,lit }: Props) {
                   session={session}
                   memory={memory}
                   voiceKey={key ?? undefined}
-                  disabled={busy || key === null}
+                  disabled={busy} draft={key===null} update={setKey}
                 />
               )}
-              <Voice
-                hidden={hidden}
-                key={star.version}
-                config={config}
-                session={session}
-                update={setKey}
-                disabled={busy}
-              />
             </div>
             <button
               className="primary"
               disabled={!canPass}
               onClick={() => pass(1250, -600)}
             >
-              Throw to {name(to)} <ArrowUpRight />
+              Throw <ArrowUpRight />
             </button>
           </>
         )}

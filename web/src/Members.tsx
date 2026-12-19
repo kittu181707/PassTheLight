@@ -57,9 +57,9 @@ export function Members({ data }: { data: Snapshot }) {
     return () => resize.disconnect();
   }, [star, people]);
   return (
-    <section className="members" aria-label="Circle members">
+    <section data-hud="members" className="members" aria-label="Circle members">
       <div className="progressLine" aria-live="polite">
-        <strong>{label}</strong>
+        <strong data-ellipsis>{label}</strong>
         <span>
           {count} of {people.length} have held the star
         </span>
@@ -83,7 +83,7 @@ export function Members({ data }: { data: Snapshot }) {
         {people.map((p) => (
           <div
             key={p.id}
-            data-member={p.id}
+            data-member={p.id} data-holder={star.ownerId===p.id}
             title={p.name + " · " + p.city.name}
             aria-label={[
               p.name,
@@ -94,7 +94,8 @@ export function Members({ data }: { data: Snapshot }) {
           >
             <i style={{ background: p.color }} />
             <span>
-              {p.name}
+              <span data-ellipsis className="fullName">{p.name}</span>
+              <span data-ellipsis className="firstName">{p.name.split(" ")[0]}</span>
               <small>
                 {p.city.name}
                 {p.city.approximate &&

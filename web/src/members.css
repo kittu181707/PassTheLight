@@ -134,3 +134,45 @@
     translate: 14px -26px;
   }
 }
+
+.ritual .members{display:flex;flex-direction:column;padding:12px;gap:10px;max-height:100%;border-radius:22px;text-align:left}
+.progressLine{margin:0;gap:3px;font-size:11px;align-items:start}
+.progressLine strong{font:500 clamp(16px,1.3vw,20px)/1.25 Inter,sans-serif}
+.roster{min-height:0;grid-auto-rows:minmax(28px,1fr);gap:4px}
+[data-member]{min-height:28px;flex:1 1 0;padding:6px 19px 6px 7px}
+[data-member][data-holder=true]{background:#b9893740;box-shadow:inset 0 0 0 1px #ffc9824d}
+[data-member] .firstName{display:none}
+[data-member] small{margin-top:1px}
+[data-member] b{margin-left:auto}
+[data-member] em{font-size:11px}
+@media(min-height:900px) and (min-width:900px){
+.roster[data-dense=true]{grid-template-columns:1fr;grid-auto-rows:minmax(28px,34px)}
+}
+@media(max-height:899px){
+.roster[data-dense=true] [data-member]{padding:3px 16px 3px 5px;gap:3px;font-size:11px}
+.roster[data-dense=true] [data-member] b{font-size:9px}
+}
+@media(max-width:1150px),(max-height:980px){
+.roster[data-dense=true] small{display:none}
+}
+@media(max-width:899px),(max-height:559px){
+.ritual .members{background:none;border:none;box-shadow:none;backdrop-filter:none;padding:0}
+.progressLine,.roster [data-member] :is(.fullName,small,b){display:none}
+.roster [data-member] .firstName{display:block}
+.ritual .roster{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));margin:auto;width:min(100%,680px);grid-auto-rows:25px}
+.ritual .roster [data-member]{min-height:0;background:#0b203ab5;padding:2px 5px;border-radius:18px;font-size:11px;gap:4px;justify-content:center}
+.ritual [data-member] em{margin:0}
+.ritual .roster [data-holder=true]{padding-right:17px}
+.marker{font-size:14px}
+}
+@media(max-width:600px){
+.ritual .roster[data-dense=true]{gap:2px}
+.ritual .roster[data-dense=true] [data-member]{padding:0;gap:1px;font-size:10px}
+.roster[data-dense=true] [data-member] i{width:4px;height:4px}
+.roster[data-dense=true] .firstName{max-width:1ch;text-overflow:clip}
+.roster[data-dense=true] [data-holder=true] span,.roster[data-dense=true] [data-holder=true] em{visibility:hidden}
+}
+@media(max-height:559px){
+.ritual .roster{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min(23px,5.6dvh);gap:2px}
+.ritual .members{max-height:100%;align-self:center}
+}
