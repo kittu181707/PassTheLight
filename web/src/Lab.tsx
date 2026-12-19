@@ -1,3 +1,4 @@
+import { Palm, HandButton } from "./Palm";
 import { Fir, useLighting } from "./Tree";
 import { useEffect, useRef, useState } from "react";
 import { StarCanvas, useSceneStats } from "./StarCanvas";
@@ -6,6 +7,7 @@ import type { Edge, Quality } from "./engine/motion";
 import { sound } from "./engine/audio";
 import "./lab.css";
 export function Lab({ tree = false }: { tree?: boolean }) {
+  const [camera, enable] = useState(false);
   const [at, setAt] = useState<number>();
   const { seconds } = useLighting(at);
   const engine = useRef<StarEngine | null>(null);
@@ -36,10 +38,30 @@ export function Lab({ tree = false }: { tree?: boolean }) {
     );
   return (
     <main className="lab">
+      {camera ? (
+        <Palm
+          engine={engine}
+          incoming={false}
+          stop={() => enable(false)}
+          onCatch={() => engine.current?.catchStar()}
+          onThrow={(vx, vy) => {
+            const result = engine.current?.release(vx, vy);
+            if (result) setEdge(result.edge);
+          }}
+        />
+      ) : (
+        <HandButton
+          start={() => {
+            engine.current?.reset();
+            enable(true);
+          }}
+        />
+      )}
       <StarCanvas controller={engine} />
       <div
         className="stage"
         onPointerDown={(e) => {
+          enable(false);
           e.currentTarget.setPointerCapture(e.pointerId);
           last.current = {
             x: e.clientX,

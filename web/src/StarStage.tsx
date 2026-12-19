@@ -1,3 +1,4 @@
+import { Palm, HandButton } from "./Palm";
 import {
   useEffect,
   useRef,
@@ -11,6 +12,7 @@ import type { StarEngine } from "./engine/StarEngine";
 import { opposite } from "./handoff";
 import type { localState } from "./lib/realtime/reconcile";
 type Props = {
+  hidden: boolean;
   mode: ReturnType<typeof localState>;
   star: Star;
   controller: RefObject<StarEngine | null>;
@@ -23,6 +25,7 @@ function point(e: PointerEvent) {
   return { x: e.clientX - box.left, y: e.clientY - box.top, t: e.timeStamp };
 }
 export function StarStage({
+  hidden,
   mode,
   star,
   controller,
@@ -30,6 +33,7 @@ export function StarStage({
   onThrow,
   onCatch,
 }: Props) {
+  const [camera, enable] = useState(false);
   const [engine, setEngine] = useState<StarEngine>();
   const pointer = useRef<{
     id: number;
@@ -45,6 +49,10 @@ export function StarStage({
   const spin = star.state === "in_flight" ? star.spin : undefined;
   const last = useRef<string>("");
   const active = mode === "holding" || mode === "incoming";
+  const available = !!engine && active && !disabled && !hidden;
+  useEffect(() => {
+    enable(false);
+  }, [available, version]);
   useEffect(() => {
     if (!engine)
       return () => {
@@ -76,6 +84,7 @@ export function StarStage({
       !starPos ||
       Math.hypot(p.x - starPos.x, p.y - starPos.y) < starPos.radius * 1.45 + 16;
     if (!near && mode === "holding") return;
+    enable(false);
     e.currentTarget.setPointerCapture(e.pointerId);
     pointer.current = { id: e.pointerId, ...p, vx: 0, vy: 0 };
     if (mode === "holding") {
@@ -144,6 +153,18 @@ export function StarStage({
         if (pointer.current) cancel();
       }}
     >
+      {available &&
+        (camera ? (
+          <Palm
+            engine={controller}
+            incoming={mode === "incoming"}
+            onThrow={onThrow}
+            onCatch={onCatch}
+            stop={() => enable(false)}
+          />
+        ) : (
+          <HandButton start={() => enable(true)} />
+        ))}
       <StarCanvas controller={controller} onReady={setEngine} />
       {active ? (
         <span className="flatStar" aria-hidden>

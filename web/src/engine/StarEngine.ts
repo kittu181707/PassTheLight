@@ -147,7 +147,9 @@ export class StarEngine {
     this.pulse = 1;
     this.burst = true;
   }
+  holdId = 0;
   hold(x: number, y: number) {
+    this.holdId++;
     const caught = this.state === "waiting" || this.flight?.out === false;
     if (this.state === "away" && !this.flight) this.pos = { x, y };
     this.flight = undefined;

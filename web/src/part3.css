@@ -1,0 +1,134 @@
+.ritual nav {
+  max-width: 98vw;
+}
+.ritual .mapLink,
+.mapControls,
+.schedule summary,
+.handControls,
+.handControls button,
+.handStart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.schedule {
+  margin: 10px auto;
+  max-width: 370px;
+}
+.schedule summary,
+.mapLink {
+  cursor: pointer;
+  color: var(--gold);
+  font-size: 15px;
+  margin: 12px auto;
+}
+.schedule form {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.schedule input {
+  display: block;
+  padding: 11px 15px;
+  border-radius: 14px;
+  background: #06172c;
+  color: white;
+  max-width: 100%;
+  border: 1px solid #ffda9480;
+  margin: 10px auto 0;
+}
+.localTime {
+  display: block;
+  margin: 16px auto;
+  font: 600 32px/1.1 var(--serif);
+  color: var(--gold);
+}
+dialog.mapDialog {
+  width: min(580px, 96vw);
+  text-align: center;
+  padding: 32px 18px 22px;
+}
+.world h1 {
+  font-size: clamp(32px, 5vw, 44px);
+  margin: 8px auto 0;
+}
+.world canvas {
+  touch-action: none;
+  cursor: grab;
+  width: min(100%, 52svh);
+  margin: 0 auto;
+}
+.world canvas:active {
+  cursor: grabbing;
+}
+.world h2 {
+  justify-content: center;
+  font: 600 28px var(--serif);
+  margin: 7px 0 0;
+}
+.world small {
+  color: var(--muted);
+}
+.mapControls {
+  color: var(--gold);
+}
+.mapControls button {
+  padding: 8px;
+}
+.handStart,
+.handControls {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 95%;
+  width: max-content;
+  padding: 9px 15px;
+  border-radius: 22px;
+  border: 1px solid #fff3;
+  background: #09172cdd;
+  font-size: 13px;
+  color: #ffe6b0;
+  z-index: 1;
+}
+.handControls button {
+  flex-shrink: 0;
+  color: white;
+}
+.handStart:hover {
+  background: #213c58;
+}
+.palmFeed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transform: scaleX(-1);
+  z-index: -2;
+  opacity: 0.9;
+}
+.starStage:has(.palmFeed) {
+  min-height: clamp(275px, 42svh, 520px);
+}
+@media (max-width: 510px) {
+  .ritual nav button {
+    font-size: 12px;
+    gap: 5px;
+    padding: 8px 10px;
+  }
+  .ritual nav svg {
+    width: 15px;
+  }
+  .handControls {
+    font-size: 12px;
+  }
+}
+@media (max-width: 390px) {
+  .ritual nav button svg {
+    display: none;
+  }
+}

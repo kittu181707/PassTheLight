@@ -311,6 +311,7 @@ export function Journey({ config, session, data, hidden }: Props) {
         <p>{hint}</p>
       </div>
       <StarStage
+        hidden={hidden}
         controller={engine}
         star={star}
         mode={mode}
