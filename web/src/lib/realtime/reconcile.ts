@@ -94,18 +94,6 @@ export function reconcile(
     case "film.ready":
     case "film.failed":
       return reload;
-    case "tree.scheduled":
-      return {
-        state: {
-          ...s,
-          circle: {
-            ...s.circle,
-            status: "lit",
-            scheduledFor: e.data.scheduledFor,
-          },
-        },
-        refresh: false,
-      };
     case "tree.countdown":
       return {
         state: {

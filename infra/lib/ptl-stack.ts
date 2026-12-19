@@ -16,7 +16,6 @@ import {
   aws_s3_deployment as deploy,
   aws_lambda as lambda,
   aws_iam as iam,
-  aws_scheduler as scheduler,
 } from "aws-cdk-lib";
 import { S3BucketOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
@@ -151,39 +150,6 @@ export function onSubscribe(ctx) {
       }),
     );
     fn.addEnvironment("FILM_MACHINE", machine.stateMachineArn);
-    const group = new scheduler.CfnScheduleGroup(this, "LightingGroup");
-    const role = new iam.Role(this, "LightingInvoker", {
-      assumedBy: new iam.ServicePrincipal("scheduler.amazonaws.com", {
-        conditions: {
-          StringEquals: { "aws:SourceAccount": this.account },
-          ArnEquals: { "aws:SourceArn": group.attrArn },
-        },
-      }),
-    });
-    fn.grantInvoke(role);
-    fn.addEnvironment("LIGHT_GROUP", group.ref);
-    fn.addEnvironment("LIGHT_ROLE", role.roleArn);
-    fn.addToRolePolicy(
-      new iam.PolicyStatement({
-        actions: ["scheduler:CreateSchedule"],
-        resources: [
-          this.formatArn({
-            service: "scheduler",
-            resource: "schedule",
-            resourceName: group.ref + "/light-*",
-          }),
-        ],
-      }),
-    );
-    fn.addToRolePolicy(
-      new iam.PolicyStatement({
-        actions: ["iam:PassRole"],
-        resources: [role.roleArn],
-        conditions: {
-          StringEquals: { "iam:PassedToService": "scheduler.amazonaws.com" },
-        },
-      }),
-    );
     table.grantReadWriteData(fn);
     media.grantReadWrite(fn);
     ns.grantPublish(fn);

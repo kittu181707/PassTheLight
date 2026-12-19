@@ -1,5 +1,4 @@
 import { launch, film } from "../lib/film";
-import { scheduleReminder } from "../lib/lighting";
 import { setTimeout as delay } from "node:timers/promises";
 import type { APIGatewayProxyEventV2 } from "aws-lambda";
 import {
@@ -78,7 +77,7 @@ function error(status: number, code: string, state?: object) {
     body: { error: { code, message: code.replaceAll("_", " ") }, state },
   };
 }
-export async function circleRoute(e: Input, arn?: string) {
+export async function circleRoute(e: Input) {
   const start = Date.now();
   let code = "",
     route = "",
@@ -198,13 +197,6 @@ export async function circleRoute(e: Input, arn?: string) {
       const change = transition(room, move, me, Date.now(), tid, identity);
       if (move.action === "begin" && room.meta.startedAt !== undefined)
         return ok(change.result);
-      if (
-        attempt === 0 &&
-        move.action === "light" &&
-        move.body.at !== undefined
-      ) {
-        await scheduleReminder(code, move.body.at, tid, arn);
-      }
       if (
         attempt === 0 &&
         (move.action === "throw" || move.action === "ornaments")

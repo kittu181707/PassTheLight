@@ -10,7 +10,7 @@ export async function memory(o: Items["ornament"]) {
 }
 export async function snapshot(room: Room) {
   const { meta, star: s, people, ornaments } = room;
-  const { name, status, readyAt, lightAt, scheduledFor, isDemo } = meta;
+  const { name, status, readyAt, lightAt, isDemo } = meta;
   const { ownerId, version, hop } = s;
   const star = {
     ownerId,
@@ -38,7 +38,6 @@ export async function snapshot(room: Room) {
       startedAt: meta.startedAt,
       readyAt,
       lightAt,
-      scheduledFor,
       isDemo,
     },
     star,

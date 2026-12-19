@@ -16,7 +16,6 @@
 .ritual nav button,
 .extras,
 .memoryButton,
-.palette,
 .memory .photoPick {
   display: flex;
   align-items: center;
@@ -64,10 +63,6 @@
   margin: 15px auto;
   max-width: 100%;
 }
-.extras,
-.palette {
-  flex-wrap: wrap;
-}
 .memoryButton {
   font-size: 13px;
   min-height: 40px;
@@ -113,14 +108,6 @@
   max-width: 100%;
   margin: 10px auto;
   object-fit: contain;
-}
-.palette button {
-  border-radius: 50%;
-  padding: 5px;
-  border: 1px solid transparent;
-}
-.palette [aria-pressed="true"] {
-  border-color: var(--gold);
 }
 .bauble {
   display: inline-grid;

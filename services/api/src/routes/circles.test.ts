@@ -139,7 +139,7 @@ it("requires a matching flight for recall and permits host or sender", async () 
   expect((await api("state", host)).star.ownerId).toBe(pid(guest));
 });
 it("only permits personal ornament edits and scoped uploads", async () => {
-  const wish = { text: "Hello", color: "#ffeeaa" };
+  const wish = { text: "Hello" };
   expect((await api("ornaments", guest, wish)).status).toBe(409);
   expect((await api("ornaments", host, wish)).ornament.text).toBe("Hello");
   expect(
@@ -214,7 +214,7 @@ it("rejects missing objects, oversized payloads and unrecognized paths", async (
   expect((await api("state", host)).status).toBe(404);
 });
 it("never includes private fields in published changes or logs", async () => {
-  await api("ornaments", host, { text: "Personal text", color: "#ffffff" });
+  await api("ornaments", host, { text: "Personal text" });
   await take(guest, (await toss()).transferId);
   const events = JSON.stringify(vi.mocked(publish).mock.calls);
   expect(events).not.toMatch(/tokenHash|voiceKey|voiceUrl|photoUrl|photoKey/);
@@ -311,10 +311,4 @@ it("assigns distinct high contrast colours", () => {
     expect(
       (luminance(c) + 0.05) / (luminance("#081930") + 0.05),
     ).toBeGreaterThan(4.5);
-});
-
-it("allows only the host to light early with explicit force", async () => {
-  expect((await api("light", guest, { force: true })).status).toBe(403);
-  expect((await api("light", host)).status).toBe(409);
-  expect((await api("light", host, { force: true })).status).toBe(200);
 });

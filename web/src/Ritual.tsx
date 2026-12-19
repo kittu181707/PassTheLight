@@ -1,7 +1,6 @@
 const Keepsake = lazy(() => import("./Keepsake"));
 import { lazy, Suspense } from "react";
 import { Globe2 } from "lucide-react";
-import { Schedule, localDate } from "./Schedule";
 import { ApiFailure } from "./lib/api";
 import "./part3.css";
 import { useEffect, useRef, useState } from "react";
@@ -41,7 +40,7 @@ export function Ritual({ data, session, config, qr }: Props) {
   const host = participants.find((p) => p.isHost);
   const isHost = host?.id === session.participantId;
   const { refresh, confirm, connection, mode } = useCircle();
-  const at = circle.lightAt ?? circle.scheduledFor;
+  const at = circle.lightAt;
   const ready =
     !!circle.readyAt &&
     star.state === "held" &&
@@ -68,31 +67,17 @@ export function Ritual({ data, session, config, qr }: Props) {
   useEffect(() => {
     if (at && seconds <= 10 && !lit) map.current?.close();
   }, [at, seconds, lit]);
-  async function light(when?: number) {
-    if (!isHost || pending || at || star.state !== "held") return;
-    if (
-      !ready &&
-      !window.confirm(
-        participants.filter((p) => p.contributed).length +
-          " of " +
-          participants.length +
-          " have held the star. Light the tree anyway?",
-      )
-    )
-      return;
+  async function light(){
+ if(!isHost||pending||at||!ready)return;
     setPending(true);
     setError("");
     try {
       const { lightAt, serverNow } = await request(
         config,
         "light",
-        { at: when, force: ready ? undefined : true },
+        {},
         { session },
       );
-      if (when) {
-        await refresh?.();
-        return;
-      }
       confirm?.({
         circle: session.code,
         type: "tree.countdown",
@@ -145,15 +130,6 @@ export function Ritual({ data, session, config, qr }: Props) {
             {silent && !sound.muted && (
               <button onClick={() => sound.unlock()}>Tap for sound</button>
             )}
-            {isHost && !circle.readyAt && star.state === "held" && (
-              <button
-                className="secondary"
-                disabled={pending || connection === "offline"}
-                onClick={() => light()}
-              >
-                Light anyway
-              </button>
-            )}
             {isHost && ready && (
               <>
                 <button
@@ -163,10 +139,6 @@ export function Ritual({ data, session, config, qr }: Props) {
                 >
                   Light the tree
                 </button>
-                <Schedule
-                  disabled={pending || connection === "offline"}
-                  onSchedule={light}
-                />
               </>
             )}
             {error && <p role="alert">{error}</p>}
@@ -179,9 +151,7 @@ export function Ritual({ data, session, config, qr }: Props) {
             <h1 aria-live="polite">
               {lit ? "Merry Christmas" : "All together now"}
             </h1>
-            {!circle.lightAt || seconds > 10 ? (
-              <strong className="localTime">{localDate(at)}</strong>
-            ) : !lit ? (
+            {!lit ? (
               <p className="countIn" role="status">
                 {seconds > 0 && seconds <= 3 ? seconds : "Gather around…"}
               </p>

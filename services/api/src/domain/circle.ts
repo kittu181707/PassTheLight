@@ -182,28 +182,8 @@ export function transition(
   guard(meta.startedAt !== undefined, "journey_not_started");
   if (move.action === "light") {
     guard(me === meta.hostId, "host_only", 403);
-    const at = move.body.at;
-    if (at !== undefined) {
-      guard(
-        at >= now + 180000 && at < ttl * 1000 - 60000,
-        "invalid_light_time",
-        400,
-      );
-      meta.scheduledFor = at;
-    }
-    guard(
-      (move.body.force || meta.readyAt) && s.state === "held",
-      "circle_not_ready",
-    );
+    guard(meta.readyAt && s.state === "held","circle_not_ready");
     meta.status = "lit";
-    if (at !== undefined) {
-      events.push({
-        ...base,
-        type: "tree.scheduled",
-        data: { scheduledFor: at },
-      });
-      return { meta, events, result: { lightAt: at } };
-    }
     meta.lightAt = now + 4000;
     meta.filmAttempt = 1;
     meta.filmStatus = "rendering";

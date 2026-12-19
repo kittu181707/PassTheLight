@@ -7,14 +7,6 @@ import { photograph, sendMedia } from "./lib/upload";
 import { useCircle } from "./lib/realtime/circle";
 import type { Session } from "./lib/session";
 import { sound } from "./engine/audio";
-const palette = [
-  "#ffcc73",
-  "#e26776",
-  "#7edbd5",
-  "#aac2ff",
-  "#f197ac",
-  "#b7e591",
-];
 type Props = {
   session: Session;
   config: Config;
@@ -24,8 +16,7 @@ type Props = {
 };
 export function Memory({ session, config, memory, voiceKey, disabled }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [text, write] = useState(memory.text ?? ""),
-    [color, tint] = useState(memory.color);
+  const [text, write] = useState(memory.text ?? "");
   const [photo, setPhoto] = useState<{ blob: Blob; url: string }>();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -73,7 +64,7 @@ export function Memory({ session, config, memory, voiceKey, disabled }: Props) {
       const result = await request(
         config,
         "ornaments",
-        { color, text: text.trim() || undefined, photoKey, voiceKey },
+        { text: text.trim() || undefined, photoKey, voiceKey },
         { session, signal: controller.signal },
       );
       if (controller.signal.aborted) return;
@@ -110,19 +101,18 @@ export function Memory({ session, config, memory, voiceKey, disabled }: Props) {
         disabled={disabled}
         onClick={() => {
           write(memory.text ?? "");
-          tint(memory.color);
           setPhoto(undefined);
           setError("");
           dialog.current?.showModal();
         }}
       >
         <i className="bauble" style={{ color: memory.color }} />
-        {saved ? "Ornament saved · Edit" : "Personalize your ornament"}
+        {saved ? "Edit memory" : "Add a memory (optional)"}
       </button>
       <dialog
         ref={dialog}
         className="panel memory"
-        aria-label="Your ornament"
+        aria-label="Add a memory"
         onCancel={(e) => {
           if (busy) e.preventDefault();
         }}
@@ -135,7 +125,7 @@ export function Memory({ session, config, memory, voiceKey, disabled }: Props) {
         >
           <X />
         </button>
-        <h1>Your ornament</h1>
+        <h1>Add a memory</h1>
         <p>
           <Notice />
         </p>
@@ -157,20 +147,6 @@ export function Memory({ session, config, memory, voiceKey, disabled }: Props) {
             />
             <small>{text.length} / 140</small>
           </label>
-          <div className="palette" role="group" aria-label="Ornament color">
-            {[...new Set([memory.color, ...palette])].map((c) => (
-              <button
-                type="button"
-                disabled={busy}
-                key={c}
-                aria-label={"Color " + c}
-                aria-pressed={c === color}
-                onClick={() => tint(c)}
-              >
-                <i className="bauble" style={{ color: c }} />
-              </button>
-            ))}
-          </div>
           {image && (
             <img className="keepsake" alt="Ornament preview" src={image} />
           )}

@@ -51,7 +51,6 @@ export const Circle = z.strictObject({
   filmStatus: z.enum(["rendering", "ready", "failed", "exhausted"]).optional(),
   lightAt: time.optional(),
   readyAt: time.optional(),
-  scheduledFor: time.optional(),
   isDemo: z.boolean(),
 });
 export type Circle = z.infer<typeof Circle>;
@@ -216,11 +215,11 @@ export const routes = {
     response({ url, fields: z.record(str, z.string()), key: str }),
   ],
   ornaments: [
-    z.strictObject({ ...keys, text: text.optional(), color }),
+    z.strictObject({ ...keys, text: text.optional() }),
     response({ ornament: Ornament }),
   ],
   light: [
-    z.strictObject({ at: time.optional(), force: z.literal(true).optional() }),
+    empty,
     response({ lightAt: time }),
   ],
   journey: [empty, response({ hops: z.array(Hop) })],
@@ -260,7 +259,6 @@ export const Envelope = z.discriminatedUnion("type", [
   event("film.ready", empty),
   event("film.failed", empty),
   event("circle.ready", empty),
-  event("tree.scheduled", z.strictObject({ scheduledFor: time })),
   event("tree.countdown", response({ lightAt: time })),
 ]);
 export type Envelope = z.infer<typeof Envelope>;

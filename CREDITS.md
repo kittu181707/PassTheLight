@@ -14,7 +14,6 @@ Direct dependencies and development tools. Fontsource supplies Cormorant Garamon
 | @fontsource/noto-sans-telugu              | 5.3.1    | OFL-1.1    |
 | @fontsource/noto-sans-tamil               | 5.3.1    | OFL-1.1    |
 | @fontsource/noto-sans-bengali             | 5.3.1    | OFL-1.1    |
-| @aws-sdk/client-scheduler                 | 3.1194.0 | Apache-2.0 |
 | d3-geo                                    | 3.1.2    | ISC        |
 | @types/d3-geo                             | 3.1.1    | MIT        |
 | topojson-client                           | 3.1.0    | ISC        |

@@ -2,40 +2,7 @@
   max-width: 98vw;
 }
 .ritual .mapLink,
-.mapControls,
-.schedule summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-.schedule {
-  margin: 10px auto;
-  max-width: 370px;
-}
-.schedule summary,
-.mapLink {
-  cursor: pointer;
-  color: var(--gold);
-  font-size: 15px;
-  margin: 12px auto;
-}
-.schedule form {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  font-size: 14px;
-}
-.schedule input {
-  display: block;
-  padding: 11px 15px;
-  border-radius: 14px;
-  background: #06172c;
-  color: white;
-  max-width: 100%;
-  border: 1px solid #ffda9480;
-  margin: 10px auto 0;
-}
+.mapControls{display:flex;gap:8px;justify-content:center;align-items:center}
 .localTime {
   display: block;
   margin: 16px auto;
