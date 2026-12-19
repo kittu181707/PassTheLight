@@ -103,7 +103,7 @@ export function onSubscribe(ctx) {
       runtime: lambda.Runtime.NODEJS_24_X,
       architecture: lambda.Architecture.X86_64,
       layers: [layer],
-      memorySize: 6144,
+      memorySize: 3008,
       ephemeralStorageSize: Size.mebibytes(1536),
       timeout: Duration.minutes(6),
       bundling: {
