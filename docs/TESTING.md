@@ -12,3 +12,7 @@ Reserve 60 minutes after the build. This is a proposed time box. Record failures
 | 55–60   | Capture evidence, close active circles to stop polling, check for remaining debug endpoints and log out of temporary CLI credentials.                                                                                          |
 
 Use synthetic media for testing. Keep tokens and private URLs out of recordings and reports. During active development, npm run dev stays disconnected. To opt into a local AWS integration run, refresh the ignored config and set VITE_CONNECT_AWS=true only for that process. Production builds load their runtime configuration automatically.
+
+### P4 scene checks
+
+During the local block, open /lab on the disconnected dev server. Check all four throws, arrivals, catches, tier and tint controls, quality changes, mute, every cue and the quiet reduced-motion scene. Check the home fallback with WebGL unavailable. Inspect the quality log in ?aws=1. Record sustained FPS on a midrange phone (target at least 55) and desktop Chrome with 4× CPU throttling. Compare heap and GPU allocations after warmup and 200 hold, throw, arrive and catch cycles, then unmount. Capture any growth and context restoration issues. Run these offline alongside the other checks and record unfinished items if the time box expires.

@@ -144,7 +144,7 @@ h2,
   align-items: center;
 }
 .beacon {
-  height: clamp(86px, 14svh, 146px);
+  height: clamp(96px, 18svh, 180px);
   width: clamp(138px, 21svh, 198px);
   position: relative;
   display: grid;
@@ -543,7 +543,7 @@ aside h2 {
     margin-top: 16px;
   }
   .beacon {
-    height: clamp(72px, 12svh, 110px);
+    height: clamp(86px, 16svh, 138px);
   }
   .lobbyGrid {
     grid-template-columns: 1fr;
@@ -600,4 +600,74 @@ aside h2 {
 }
 .lobby h1 {
   overflow-wrap: anywhere;
+}
+
+.home {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.sceneCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+.sceneCanvas[data-ready] + .hero .beacon > *,
+.sceneCanvas[data-ready] + .hero .beacon:before,
+body:has(.sceneCanvas[data-ready]) .snow {
+  display: none;
+}
+.beacon:before {
+  pointer-events: none;
+}
+.beacon {
+  border-radius: 50%;
+}
+.utilities,
+.audioToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.utilities {
+  gap: clamp(4px, 1.4vw, 21px);
+}
+.audioToggle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #adcfff0c;
+  border: 1px solid #c4dcff26;
+}
+.audioToggle:hover {
+  color: var(--gold);
+  border-color: #ffcf7677;
+}
+@media (max-width: 390px) {
+  .utilities .help svg {
+    display: none;
+  }
+  .brand {
+    gap: 4px;
+    font-size: 19px;
+  }
+  .utilities .help {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sceneCanvas[data-ready] {
+    animation: dawn 1.2s ease-out both;
+  }
+  @keyframes dawn {
+    from {
+      opacity: 0.04;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }

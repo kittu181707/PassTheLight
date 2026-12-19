@@ -1,0 +1,62 @@
+.lab,
+.stage {
+  position: fixed;
+  inset: 0;
+}
+.stage {
+  touch-action: none;
+  cursor: grab;
+}
+.stage:active {
+  cursor: grabbing;
+}
+.lab section {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(96vw, 610px);
+  max-height: 35svh;
+  overflow: auto;
+  background: #071328df;
+  backdrop-filter: blur(14px);
+  padding: 12px;
+  border: 1px solid #eed8ac44;
+  border-radius: 20px;
+  font-size: 13px;
+  text-align: center;
+}
+.lab section div,
+.lab label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.lab section div {
+  margin-top: 6px;
+}
+.lab select,
+.lab button {
+  border-radius: 12px;
+  background: #213555;
+  padding: 6px 9px;
+  color: white;
+}
+.lab input {
+  width: 70px;
+}
+.lab input[type="color"] {
+  width: 36px;
+}
+.lab button:hover,
+.lab output {
+  color: var(--gold);
+}
+.lab .fallback {
+  display: none;
+}
+.lab canvas[data-failed] ~ section .fallback {
+  display: block;
+}

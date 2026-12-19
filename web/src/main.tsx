@@ -1,3 +1,8 @@
+import { lazy, Suspense } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+import { StarCanvas, useSceneStats } from "./StarCanvas";
+import type { StarEngine } from "./engine/StarEngine";
+import { sound } from "./engine/audio";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -77,11 +82,30 @@ function Star() {
     </svg>
   );
 }
+const Lab = import.meta.env.DEV
+  ? lazy(() => import("./Lab").then((m) => ({ default: m.Lab })))
+  : null;
+const inLab = !!Lab && location.pathname === "/lab";
 function Home() {
+  const anchor = useRef<HTMLButtonElement>(null),
+    engine = useRef<StarEngine | null>(null),
+    tier = useRef(1);
+
   return (
     <main className="home">
+      <StarCanvas anchor={anchor} controller={engine} />
       <div className="hero">
-        <div className="beacon">
+        <button
+          className="beacon"
+          ref={anchor}
+          aria-label="Make the star sparkle"
+          onClick={() => {
+            tier.current = (tier.current % 6) + 1;
+            engine.current?.setTier(tier.current);
+            engine.current?.illuminate();
+            sound.play(tier.current === 6 ? "finale" : "touch");
+          }}
+        >
           <Star />
           {Array.from({ length: 26 }, (_, i) => (
             <i
@@ -93,7 +117,7 @@ function Home() {
               }}
             />
           ))}
-        </div>
+        </button>
         <h1>
           Pass the <em>Light</em>
         </h1>
@@ -365,6 +389,7 @@ function Lobby() {
   );
 }
 function Diagnostics({ close }: { close: () => void }) {
+  const scene = useSceneStats();
   const config = useContext(ConfigContext),
     { snapshot: s, mode, connection } = useCircle(),
     { times, log } = useMetrics();
@@ -382,6 +407,13 @@ function Diagnostics({ close }: { close: () => void }) {
         {s?.participants.find((p) => p.id === s.star.ownerId)?.name ?? "—"} · v
         {s?.star.version ?? "—"}
       </p>
+      {scene.fps > 0 && (
+        <p>
+          {scene.fps} fps · Quality {scene.quality} · DPR {scene.dpr}
+          <br />
+          {scene.changes.join(" · ")}
+        </p>
+      )}
       <p>API round trips (ms) {times.join(", ") || "—"}</p>
       <h2>AppSync events · {log.length}/20</h2>
       {log.map((item, i) => (
@@ -394,8 +426,18 @@ function Diagnostics({ close }: { close: () => void }) {
   );
 }
 function App() {
+  const [muted, setMuted] = useState(sound.muted);
+  useEffect(() => {
+    window.addEventListener("pointerdown", sound.unlock, true);
+    window.addEventListener("keydown", sound.unlock, true);
+    return () => {
+      window.removeEventListener("pointerdown", sound.unlock, true);
+      window.removeEventListener("keydown", sound.unlock, true);
+    };
+  }, []);
+
   const [config, setConfig] = useState<Config | null>(null),
-    [loaded, setLoaded] = useState(preview);
+    [loaded, setLoaded] = useState(preview || inLab);
   const [online, setOnline] = useState(navigator.onLine);
   const [aws, setAws] = useState(
     new URLSearchParams(location.search).get("aws") === "1",
@@ -407,7 +449,7 @@ function App() {
     const sync = () => setOnline(navigator.onLine);
     window.addEventListener("online", sync);
     window.addEventListener("offline", sync);
-    if (!preview)
+    if (!preview && !inLab)
       loadConfig()
         .then(async (c) => {
           if (c) {
@@ -462,9 +504,22 @@ function App() {
           </svg>
           Pass the Light
         </Link>
-        <button className="help" onClick={() => dialog.current?.showModal()}>
-          <BookOpen /> How it works
-        </button>
+        <div className="utilities">
+          <button
+            className="audioToggle"
+            aria-label={muted ? "Enable sound" : "Mute sound"}
+            onClick={() => {
+              sound.mute(!muted);
+              setMuted(!muted);
+              if (muted) sound.play("memory");
+            }}
+          >
+            {muted ? <VolumeX /> : <Volume2 />}
+          </button>
+          <button className="help" onClick={() => dialog.current?.showModal()}>
+            <BookOpen /> How it works
+          </button>
+        </div>
       </header>
       {!online && (
         <div className="banner" role="status">
@@ -479,6 +534,16 @@ function App() {
       )}
       {loaded ? (
         <Routes>
+          {Lab && (
+            <Route
+              path="/lab"
+              element={
+                <Suspense fallback={null}>
+                  <Lab />
+                </Suspense>
+              }
+            />
+          )}
           <Route path="/" element={<Home />} />
           <Route path="/create" element={<Details key="create" />} />
           <Route path="/join/:code?" element={<Details key="join" joining />} />

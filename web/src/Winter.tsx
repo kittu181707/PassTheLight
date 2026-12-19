@@ -50,6 +50,44 @@ function paint(canvas: HTMLCanvasElement) {
   );
   c.fillRect(0, 0, w, h);
   glow(w * 0.48, h * 0.34, w * 0.44, "#28458155");
+  // Translucent aurora curtains recede into the valley.
+  c.save();
+  c.globalCompositeOperation = "screen";
+  for (let i = 0; i < 480; i++) {
+    const u = i / 479,
+      x = u * w,
+      base =
+        h *
+        (0.31 +
+          0.085 * Math.sin(u * 6.1 - 1.7) +
+          0.054 * Math.sin(u * 10 + 0.8));
+    const height =
+      h * (0.2 + 0.07 * Math.cos(u * 19) + 0.012 * Math.sin(i * 0.63));
+    c.globalAlpha =
+      (0.3 + 0.7 * Math.abs(u * 2 - 1)) *
+      (0.55 + 0.35 * Math.cos(i * 0.21) ** 2);
+    const curtain = gradient(
+      base - height,
+      base,
+      "#4d5fb500",
+      "#6261cb0a",
+      "#41c7ce14",
+      "#78fce808",
+      "#62e5dc00",
+    );
+    shape(
+      curtain,
+      x,
+      base,
+      x + w / 260,
+      base,
+      x + w * 0.091 + w / 260,
+      base - height,
+      x + w * 0.091,
+      base - height,
+    );
+  }
+  c.restore();
   for (let i = 0; i < (w * h) / 2100; i++) {
     const x = random() * w,
       y = random() * h * 0.82,
