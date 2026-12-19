@@ -16,3 +16,13 @@ Use synthetic media for testing. Keep tokens and private URLs out of recordings 
 ### P4 scene checks
 
 During the local block, open /lab on the disconnected dev server. Check all four throws, arrivals, catches, tier and tint controls, quality changes, mute, every cue and the quiet reduced-motion scene. Check the home fallback with WebGL unavailable. Inspect the quality log in ?aws=1. Record sustained FPS on a midrange phone (target at least 55) and desktop Chrome with 4× CPU throttling. Compare heap and GPU allocations after warmup and 200 hold, throw, arrive and catch cycles, then unmount. Capture any growth and context restoration issues. Run these offline alongside the other checks and record unfinished items if the time box expires.
+
+### P5 two-phone script for the live block
+
+1. After the combined deployment, use the same HTTPS site on phone A over Wi-Fi and phone B over mobile data. Open the diagnostics panel by holding the logo. Use test names and a synthetic wish. Keep invitations, codes and signed URLs out of public footage.
+2. A creates a circle. B scans the QR code. Check the roster and enable Begin the journey on A when B appears. Verify only A can throw.
+3. On A record, stop, preview and attach a short wish. Select B and flick right. B should see the star enter from the left. Immediately hold to catch. Time release to the ownership change on both screens, aiming for under two seconds. Record the measured latency and versions for star.thrown at N and star.caught at N+1 on each device. Check the single new hop and B’s ornament in the authenticated state.
+4. B plays the message and refreshes. Check playback is recoverable and ownership unchanged. Return the star using Throw without recording. Refresh A mid-flight. Catch via the button and double tap it. Verify a single transition and no previous audio. Repeat with microphone permission declined and a discarded draft.
+5. Take B offline, send from A and reconnect B. Confirm arrival and swipe to catch. On another pass leave the star waiting, reload the sender at 45 seconds and check recall becomes available at 60 seconds from the throw. Recall and verify the original sender holds it again.
+6. Add a third profile C. Throw to Anyone and have B and C catch simultaneously. Expect one winner, one Too late message, one history entry and consecutive versions. Compare the observer trail with the actual passes. Repeat with a narrow screen and reduced motion.
+7. Save a roughly 20-second two-screen clip with consent. Record failures separately. Close the circles after the session to end client polling.

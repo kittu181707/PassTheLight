@@ -1,3 +1,4 @@
+import { Journey } from "./Journey";
 import { lazy, Suspense } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { StarCanvas, useSceneStats } from "./StarCanvas";
@@ -294,7 +295,10 @@ function Lobby() {
         setMessage(url);
     }
   }
+  const [begun, setBegun] = useState("");
   const data = snapshot?.circle.code === code ? snapshot : null;
+  if (config && session && data && (data.star.version > 1 || begun === code))
+    return <Journey key={code} config={config} session={session} data={data} />;
   return (
     <main className="inside">
       <section className="panel lobby">
@@ -380,6 +384,23 @@ function Lobby() {
                     </li>
                   ))}
                 </ul>
+                {data.participants.find((p) => p.id === session?.participantId)
+                  ?.isHost ? (
+                  <button
+                    className="primary begin"
+                    disabled={
+                      data.participants.length < 2 || connection === "offline"
+                    }
+                    onClick={() => setBegun(code)}
+                  >
+                    {data.participants.length < 2
+                      ? "Waiting for a friend…"
+                      : "Begin the journey"}
+                    <ArrowRight />
+                  </button>
+                ) : (
+                  <p>Waiting for the host to pass the star…</p>
+                )}
               </div>
             </div>
           </>

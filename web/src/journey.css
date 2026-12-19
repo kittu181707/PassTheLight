@@ -1,0 +1,218 @@
+.begin {
+  margin: 18px auto 0;
+}
+.journey {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  align-items: center;
+  padding: clamp(88px, 12vh, 128px) 0 max(5vh, env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+.journeyMeta,
+.journeyMeta span,
+.journeyMeta button,
+.people,
+.people button,
+.people span,
+.voice,
+.voice button,
+.playback,
+.hopTrail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.journeyMeta {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.045em;
+  max-width: 94%;
+  overflow-wrap: anywhere;
+}
+.journeyMeta button {
+  padding: 9px 13px;
+  border-radius: 22px;
+  background: #07112b66;
+  border: 1px solid #e9ce9c44;
+}
+.journey h1 {
+  font: 600 clamp(38px, 6svh, 76px)/1.06 var(--serif);
+  margin: 12px 14px 6px;
+  overflow-wrap: anywhere;
+}
+.journey p {
+  color: #deeaff;
+  font-size: clamp(13px, 1.8svh, 17px);
+  padding: 0 16px;
+  overflow-wrap: anywhere;
+}
+.starStage {
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  min-height: clamp(200px, 32svh, 460px);
+  flex: 1;
+  display: grid;
+  place-items: center;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.starStage.active {
+  touch-action: none;
+  cursor: grab;
+}
+.starStage.active:active {
+  cursor: grabbing;
+}
+.starStage .sceneCanvas[data-ready] {
+  animation: none;
+}
+.starStage .sceneCanvas[data-ready] + .flatStar {
+  display: none;
+}
+.flatStar,
+.constellation {
+  color: var(--gold);
+  font-size: 96px;
+  text-shadow: 0 0 28px #ffb350;
+}
+.constellation {
+  display: grid;
+  place-items: center;
+  font-size: 48px;
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+  position: relative;
+  animation: breathe 3s ease infinite;
+}
+.constellation i {
+  position: absolute;
+  border-radius: 100%;
+  width: 2em;
+  height: 2em;
+  border: 1px solid #ffda9480;
+}
+.constellation i:nth-child(2) {
+  width: 3em;
+  height: 3em;
+  opacity: 0.5;
+}
+.constellation i:nth-child(3) {
+  width: 4em;
+  height: 4em;
+  opacity: 0.25;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.12);
+    opacity: 0.6;
+  }
+}
+.handoff {
+  border: 1px solid #cddfff33;
+  background: linear-gradient(150deg, #102747d9, #06132ee8);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 50px #02112744;
+  padding: 17px 22px 22px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  border-radius: 28px;
+  width: min(94%, 640px);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.handoff [role="status"] {
+  color: var(--gold);
+}
+.handoff [role="status"]:empty {
+  display: none;
+}
+.handoff .primary {
+  max-width: 100%;
+  min-width: min(240px, 100%);
+}
+.people,
+.voice,
+.hopTrail,
+.playback {
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+}
+.people button,
+.people span {
+  min-height: 42px;
+  border: 1px solid #e6edff36;
+  padding: 0 15px;
+  border-radius: 28px;
+  color: #ebf2ff;
+}
+.people i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.people button[aria-pressed="true"] {
+  background: #f4c8791a;
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.voice,
+.playback {
+  color: #e0eaff;
+  font-size: 13px;
+}
+.voice button {
+  min-height: 40px;
+}
+.voice button:hover,
+.journeyMeta button:hover {
+  color: var(--gold);
+}
+.voice small {
+  flex-basis: 100%;
+}
+.handoff audio {
+  width: min(260px, 72vw);
+  height: 40px;
+}
+.hopTrail {
+  font-size: 12px;
+  color: #d4e2fa;
+  gap: 14px;
+}
+.hopTrail small {
+  color: var(--gold);
+  font-size: inherit;
+}
+@media (max-width: 600px), (max-height: 710px) {
+  .journey {
+    padding: 82px 0 max(14px, env(safe-area-inset-bottom));
+  }
+  .journey h1 {
+    margin-top: 7px;
+  }
+  .handoff {
+    padding: 12px;
+    gap: 7px;
+    border-radius: 22px;
+  }
+  .people {
+    gap: 6px;
+  }
+  .people button,
+  .people span {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .handoff .primary {
+    min-height: 48px;
+    width: 100%;
+  }
+}

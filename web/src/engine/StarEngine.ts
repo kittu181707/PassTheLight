@@ -40,6 +40,7 @@ export class StarEngine {
   private flight?: Flight;
   private state: "idle" | "held" | "waiting" | "away" = "idle";
   private spin = 0;
+  private arrivalEdge: Edge = "left";
   private pulse = 0;
   private burst = false;
   private quality: Quality = 2;
@@ -104,6 +105,10 @@ export class StarEngine {
       : Math.min(166, this.w * 0.22, this.h * 0.18);
     if (this.state === "idle" && !this.flight)
       this.pos = this.target = this.center;
+    if (this.state === "waiting" && !this.flight)
+      this.target = this.point(this.arrivalEdge, this.radius * 1.22);
+    if (this.flight && !this.flight.out)
+      this.flight.to = this.point(this.arrivalEdge, this.radius * 1.22);
     this.camera.right = this.w;
     this.camera.top = this.h;
     this.camera.updateProjectionMatrix();
@@ -151,6 +156,24 @@ export class StarEngine {
   moveHold(x: number, y: number) {
     if (this.state === "held") this.target = { x, y };
   }
+  get position() {
+    return { ...this.pos, radius: this.radius };
+  }
+  get departing() {
+    return !!this.flight?.out;
+  }
+  hide() {
+    this.flight = undefined;
+    this.state = "away";
+    this.pos = this.target = this.center;
+    sound.stopHold();
+  }
+  catchStar() {
+    this.reset();
+    this.illuminate();
+    sound.play("catch");
+    this.emit("caught");
+  }
   reset() {
     this.flight = undefined;
     this.state = "idle";
@@ -177,10 +200,11 @@ export class StarEngine {
     };
     this.emit("thrown");
   }
-  flyIn(edge: Edge) {
+  flyIn(edge: Edge, spin?: number) {
+    this.arrivalEdge = edge;
     sound.stopHold();
     this.state = "away";
-    this.spin = edge === "left" ? -1 : 1;
+    this.spin = Math.max(-4, Math.min(4, spin ?? (edge === "left" ? -1 : 1)));
     this.pos = this.point(edge, -this.radius * 1.8);
     this.field.rebase(this.pos.x, this.pos.y);
     this.flight = {
@@ -191,6 +215,7 @@ export class StarEngine {
     };
   }
   hover(edge: Edge) {
+    this.arrivalEdge = edge;
     sound.stopHold();
     this.state = "waiting";
     this.flight = undefined;
@@ -237,6 +262,7 @@ export class StarEngine {
         this.state = flight.out ? "away" : "waiting";
         if (!flight.out) {
           this.illuminate();
+          sound.play("memory");
           this.emit("arrived");
         }
       }

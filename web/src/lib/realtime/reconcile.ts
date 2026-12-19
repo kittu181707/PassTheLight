@@ -34,6 +34,7 @@ export function reconcile(
           star: {
             state: "in_flight",
             ...e.data,
+            thrownAt: e.at,
             ownerId: e.data.fromId,
             version: e.version,
             hop: s.star.hop,
@@ -45,6 +46,9 @@ export function reconcile(
       return {
         state: {
           ...s,
+          participants: s.participants.map((p) =>
+            p.id === e.data.toId ? { ...p, contributed: true } : p,
+          ),
           star: {
             state: "held",
             ownerId: e.data.toId,

@@ -617,7 +617,7 @@ aside h2 {
 }
 .sceneCanvas[data-ready] + .hero .beacon > *,
 .sceneCanvas[data-ready] + .hero .beacon:before,
-body:has(.sceneCanvas[data-ready]) .snow {
+body:has(.home .sceneCanvas[data-ready], .lab .sceneCanvas[data-ready]) .snow {
   display: none;
 }
 .beacon:before {

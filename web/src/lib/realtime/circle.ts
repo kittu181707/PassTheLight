@@ -11,6 +11,8 @@ import { forget, type Session } from "../session";
 import { channelPath } from "./channelPath";
 import { localState, reconcile } from "./reconcile";
 type State = {
+  confirm?: (event: Envelope) => void;
+  refresh?: () => Promise<void>;
   snapshot?: Snapshot;
   mode?: ReturnType<typeof localState>;
   connection: "connecting" | "live" | "offline" | "reconnecting" | "expired";
@@ -29,13 +31,17 @@ export function enter(config: Config, session: Session) {
   let close: (() => void) | undefined, timer: number | undefined;
   const stop = new AbortController();
   let buffer: Envelope[] = [];
-  useCircle.setState({ connection: "connecting" }, true);
+  useCircle.setState(
+    { connection: "connecting", confirm: handle, refresh },
+    true,
+  );
   useMetrics.setState({ log: [] });
   const set = useCircle.setState;
   function apply(state: Snapshot) {
     set({ snapshot: state, mode: localState(state.star, participantId) });
   }
   function handle(e: Envelope) {
+    if (disposed || invalid) return;
     const s = useCircle.getState().snapshot;
     if (!s) {
       buffer.push(e);

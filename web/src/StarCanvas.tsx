@@ -9,8 +9,10 @@ export const useSceneStats = create<Stats & { changes: string[] }>()(() => ({
 }));
 export function StarCanvas({
   anchor,
+  onReady,
   controller,
 }: {
+  onReady?: (value: StarEngine) => void;
   anchor?: RefObject<HTMLElement | null>;
   controller: RefObject<StarEngine | null>;
 }) {
@@ -48,6 +50,7 @@ export function StarCanvas({
                   ].slice(0, 4),
           }));
         engine.mount(el);
+        onReady?.(engine);
         resize();
         observer.observe(el);
         if (anchor?.current) observer.observe(anchor.current);
@@ -72,6 +75,6 @@ export function StarCanvas({
       controller.current = null;
       useSceneStats.setState({ fps: 0 });
     };
-  }, [anchor, controller]);
+  }, [anchor, controller, onReady]);
   return <canvas aria-hidden="true" className="sceneCanvas" ref={canvas} />;
 }
