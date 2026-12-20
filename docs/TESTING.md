@@ -16,6 +16,6 @@ For visual checks open `/lab/layout#holding` in development. Other fixtures incl
 
 ## Connected checks
 
-After deployment run `npm run pull-config`, `npm run smoke -- --production` and `npm run race-test`. The race needs DynamoDB read permission and creates a temporary circle. Keep participant tokens, invitation codes and signed media URLs private.
+After deployment run `npm run pull-config`, `npm run smoke -- --production` and `npm run race-test`. The race needs DynamoDB read permission and creates a temporary circle. It races 25 requests from four catchers, checks ownership, event order and a single history entry, then fills the circle to 20. Keep participant tokens, invitation codes and signed media URLs private.
 
 Use synthetic names and disposable circles. Test the picker with Mumbai, Pippara and an unlisted village near Tenali. Reload to verify persisted names. Confirm that Begin moves all sessions into the scene, that one recipient wins a catch and that the lighting button only appears for the host after everyone has held the star. A live lighting automatically starts a billable render. Use local fixtures for countdown, route and film checks when renders are out of scope.

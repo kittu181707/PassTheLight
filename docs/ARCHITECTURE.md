@@ -41,8 +41,26 @@ A single viewport contains a centered fir, a transparent WebGL star and the cont
 
 The host sends an empty lighting request. The API requires a held star and a saved readiness timestamp. DynamoDB guards the revision, host and readiness. The server sets lightAt four seconds ahead. Each client uses the server clock offset and animation frames to display 3, 2 and 1.
 
-The lazy route view uses an orthographic projection and a cached 1.75° grid sampled with geoContains from Natural Earth 50m land polygons. It draws visible segments of each great-circle route, zooms to each pair and ends on an overview. No map service is required.
+The route view loads Three.js and a local night texture on demand. A perspective camera follows great-circle arcs on a sphere. Natural Earth land shapes and GeoNames population data provide the coastline and city lights. No map service is required.
 
 ## Private keepsake
 
 The write that sets lightAt also reserves film attempt one. A deterministic Standard execution name deduplicates concurrent dispatch. The workflow waits five seconds, then renders the locked data using a 3,008 MB Lambda, bundled Linux FFmpeg and canvas. Only circle identifier, creation timestamp and attempt number enter Step Functions. The renderer conditionally records completion or failure and publishes a status notification. GET film checks a pending execution and can recover a missed dispatch using the same name. Failed attempts permit a host-only retry capped at three attempts total. Playback and download links expire after 15 minutes. No private links appear in notifications.
+
+## Deploying your own stack
+
+The infrastructure build and deployment automatically prepare the Linux film layer. First use needs access to the npm registry and files.pythonhosted.org. The verified archives are cached in services/api/dist/cache.
+
+Run `npm run doctor` with an authenticated AWS CLI profile to check STS identity and CDK support. Set AWS_PROFILE to select a named profile. The default region is ap-south-1.
+
+Use an authenticated deployment profile with AWS_REGION set to ap-south-1. Confirm the target account and review changes before deploying. AWS usage may incur charges.
+
+- Run `npm run deploy:dev` on a bootstrapped account for a development deployment. Run `npm run pull-config` then `npm run smoke` to check a signed event and reject browser publishing.
+- Run `npm run deploy` to turn off debug publishing. Refresh the config, then run `npm run smoke -- --production` to verify subscriptions, debug isolation and browser publish denial.
+- Keep config.json out of version control. Rotate the browser key before its 90-day expiry.
+
+For local development against that stack, run `npm run pull-config` and set `VITE_CONNECT_AWS=true` before starting Vite. Use `npm run dev:https` for microphone access on a trusted network. See [Testing](TESTING.md) for the connected race test.
+
+## Rebuilding assets
+
+Run `node scripts/build-cities.mjs` to regenerate the local city index, then `node scripts/build-earth-texture.mjs` with Chrome installed to regenerate the night globe. Both assets are checked in so ordinary builds work without regenerating them. Data attribution is in [Credits](../CREDITS.md).

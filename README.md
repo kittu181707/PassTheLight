@@ -1,84 +1,84 @@
 # Pass the Light
 
-Christmas is closer than you think. When the people you love are in different cities, you cannot always be together to light the tree.
+**Different places. Same Christmas.** A shared tree for families and friends spending the holidays apart.
 
-**Different places. Same Christmas.**
+[Open the app](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/) · [Try the guided demo](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/demo) · [Explore the AWS architecture](docs/ARCHITECTURE.md)
 
-[Open Pass the Light](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/) · [Try the guided demo](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/demo)
+Imagine flicking a star off your phone in Bengaluru and watching your mum catch it in Delhi. She leaves a voice wish and passes it on. Each person adds an ornament just by taking a turn. When everyone has held the star, the host starts a countdown and the tree lights up on every screen.
 
-## How it works
+![Eight people in different cities have passed the star. Their ornaments glow beneath it on a snowy Christmas tree.](docs/pass-the-light.jpg)
 
-1. Invite up to 19 friends by QR, link or code. The host selects **Begin the journey**. Everyone leaves the lobby together. A late guest joins the current stage.
-2. Watch the star travel between names. A check means someone has held it. Each holder gets an ornament in their own color. Before throwing, add an optional wish, photo or voice message of up to 30 seconds. Choose a person or Anyone. Flick or tap Throw. Hold, swipe or tap Catch. No camera is needed.
-3. After everyone has held the star and the final catch has landed, the host can select **Light the tree**. Everyone sees the same countdown and the star settles on the tree.
-4. **Our route** follows each pass on the globe. Pause, drag, replay or switch to overview. **Our film** shows progress, playback and download. Both are available to everyone.
-5. To try it solo, use the guided demo, throw to Amma and leave the tab open. Three simulated friends pass the star back through the real API.
+*The shared celebration in a sample circle of eight. Built for Winter Hacks by WeMakeDevs and AWS Builder Center.*
 
-### Privacy and cost
+## Try a handoff
 
-Wishes, photos and voice notes you add are shown to everyone in this circle and are included in the circle's keepsake film. The film uses names, cities and brief voice excerpts. Full recordings remain on the tree. No camera footage or device location is collected. Keep the code private. Anyone with the code can subscribe to circle events. S3 objects are private. Anyone with a temporary signed link can use it until expiry. Film links last 15 minutes and downloads can outlive the seven-day circle.
+**On your own** — Open the [guided demo with AWS diagnostics](https://unewmfe0xa.execute-api.ap-south-1.amazonaws.com/demo?aws=1). Choose your name and city, begin the journey and throw to **Amma**. Keep the tab open. Three simulated guests use the same API as real participants. Watch the owner, version and AppSync events change as the star travels. Hold the **Pass the Light** logo to toggle the panel.
 
-Lighting automatically starts a billable render, including in guided demos. A host can retry a failed film up to two times. Download the 720p MP4 before the circle expires.
+**With family** — Start a circle and share the QR code, link or invitation code with up to 19 guests. No app install or camera required.
 
-## AWS architecture
+1. **Pass the star.** Pick a person or choose **Anyone**. Flick or tap **Throw**. The recipient can hold, swipe or tap **Catch**.
+2. **Leave a memory.** Add a message, photo or voice wish of up to 30 seconds before passing. Every holder gets an ornament, even if they skip this step.
+3. **Light the tree.** Once everyone has held the star and the last catch lands, the host can start the shared countdown.
+4. **Follow the journey.** Replay the passes on a 3D globe, revisit the ornaments or download the circle’s 720p keepsake film.
+
+> Lighting the tree starts a billable film render, including in the guided demo. To explore without rendering, stop before **Light the tree** or use the local preview below.
+
+## How AWS keeps one star in play
+
+What happens if two people catch the same star at the same time? The first valid catch changes ownership in DynamoDB. A retry from the winner returns the same result. Other attempts cannot take the star or add a second history entry.
+
+In a [deployed race test](scripts/race-test.ts), four participants sent **25 catch requests**. One won, six were retries from the winner and 18 returned a conflict. DynamoDB contained **one handoff**.
 
 ```mermaid
 flowchart LR
-  Browser -->|HTTPS| Gateway[API Gateway] --> API[Lambda]
-  API --> DB[DynamoDB]
-  API --> Events[AppSync Events] --> Browser
-  API --> Workflow[Step Functions] --> Render[Lambda + FFmpeg]
+  Browser[Phones and laptops] -->|HTTPS| Gateway[API Gateway]
+  Gateway --> API[Lambda]
+  API -->|Conditional writes| DB[(DynamoDB)]
+  API -->|Publish| Events[AppSync Events]
+  Events -->|WebSocket| Browser
+  API -->|Start film attempt| Workflow[Step Functions]
+  Workflow --> Render[Lambda + FFmpeg]
   Render --> DB
   Render --> Events
-  Render --> Bucket[Private S3]
-  API --> Bucket
-  Browser <-->|Signed media links| Bucket
+  Render --> S3[(Private S3)]
+  Browser <-->|Signed media links| S3
+  API --> S3
 ```
 
-| Service | Role |
+| Moment | What happens on AWS |
 | --- | --- |
-| API Gateway and Lambda | Serve the HTTPS site and validate authenticated actions. |
-| DynamoDB | Guard ownership, membership and lighting with conditional transactions. |
-| AppSync Events | Deliver changes to subscribed browsers. |
-| S3 | Store assets, photos, audio and films privately and support signed media links. |
-| Step Functions | Start a uniquely named workflow for each reserved film attempt. |
-| Lambda and FFmpeg | Draw the route and memories, mix the score and encode the MP4. |
+| The star leaves a screen | API Gateway routes the throw to Lambda. DynamoDB checks the current owner and records the flight. |
+| Someone catches it | A transaction updates ownership, history and the first-time holder’s ornament. AppSync Events broadcasts the result. Reconnecting clients fetch the latest snapshot. |
+| Everyone counts down | Lambda checks host permissions and participation, then sets one deadline four seconds ahead. Each device uses its measured server clock offset. |
+| The family takes home a film | Step Functions coordinates a named execution for each reserved attempt. A separate Lambda draws the journey, mixes the audio and encodes the MP4 with FFmpeg. S3 stores the result privately. |
 
-See [Architecture](docs/ARCHITECTURE.md) and [Testing](docs/TESTING.md).
+[Read the design decisions](docs/ARCHITECTURE.md) · [Inspect the AWS CDK stack](infra/lib/ptl-stack.ts) · [See the handoff rules](services/api/src/domain/circle.ts)
 
-## Run it
+## Run locally
 
-Use Node 24 LTS and npm from the repository root.
+Use Node.js 24 and npm from the repository root.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. Use `npm run dev:https` on a trusted local network for HTTPS testing with a self-signed certificate.
+Open the Vite URL and visit `/lab/layout#holding` for a sample handoff screen or `/lab/layout#lit` for the celebration. Development starts with AWS disconnected. Real handoffs and guided guests require a deployment.
 
-Run `npm run check:layout` with installed Chrome, then `npm run typecheck`, `npm test`, `npm run lint` and `npm run build` for local verification. Build bundles the API, synthesizes CDK locally and compiles the web app. It does not deploy.
+| Directory | Contents |
+| --- | --- |
+| [web](web/src/) | React interface, Three.js scenes, audio, city search and realtime client |
+| [services/api](services/api/src/) | Lambda handlers, circle rules, media access and film renderer |
+| [shared](shared/src/) | Request and event schemas, shared types and tree geometry |
+| [infra](infra/) | AWS CDK stack for Mumbai (`ap-south-1`) |
+| [scripts](scripts/) | Asset generation, deployment helpers and verification |
 
-The infrastructure build and deployment automatically prepare the Linux film layer. First use needs access to the npm registry and files.pythonhosted.org. The verified archives are cached in services/api/dist/cache.
+See [testing](docs/TESTING.md) and [deployment](docs/ARCHITECTURE.md#deploying-your-own-stack) for commands and prerequisites.
 
-Run `npm run doctor` with an authenticated AWS CLI profile to check STS identity and CDK support. Set AWS_PROFILE to select a named profile. The default region is ap-south-1.
+## Privacy and sharing
 
-## Deployment checks
+Keep invitations private. Anyone with the code can subscribe to circle events. Circle members can see shared memories, and the film can include names, cities, photos, wishes and short voice excerpts. Full voice notes remain on the tree. Participants choose a city manually. The app does not collect device location or camera footage.
 
-Use an authenticated deployment profile with AWS_REGION set to ap-south-1. Confirm the target account and review changes before deploying. AWS usage may incur charges.
+Signed film links expire after 15 minutes. Anyone with a valid link can use it. Downloaded copies can outlive the seven-day circle.
 
-- Run `npm run deploy:dev` on a bootstrapped account for a development deployment. Run `npm run pull-config` then `npm run smoke` to check a signed event and reject browser publishing.
-- Run `npm run deploy` to turn off debug publishing. Refresh the config, then run `npm run smoke -- --production` to verify subscriptions, debug isolation and browser publish denial.
-- Keep config.json out of version control. Rotate the browser key before its 90-day expiry.
-
-Run `npm run race-test` with a refreshed config and permission to query the deployed ptl-main table. It creates an expiring test circle, races 25 calls across four catchers and checks one history entry before expanding the circle to 20.
-
-City search uses [GeoNames cities1000](https://download.geonames.org/export/dump/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with rounded coordinates and normalized names. Opening the picker downloads `web/src/cities.bin` (172,450 places, 1,890,657 gzip bytes). Search by city, region or country. If your town is missing, type its name and choose a nearby place for the globe. Never enter a home address. Run `node scripts/build-cities.mjs` to rebuild.
-
-The globe uses a precomputed grid of land dots from Natural Earth. Run `node scripts/build-land.mjs` to regenerate it locally.
-
-## Local previews and credits
-
-Local development starts with cloud connections disabled. Use `/lab` for the star, `/lab/tree` for decorative lighting and `/lab/layout#holding` for a simulated circle. Real handoffs and the guided demo require a configured deployment.
-
-See [third-party credits](CREDITS.md) and the [license](LICENSE). Claude assisted with the initial specification. OpenAI Codex assisted with implementation and verification.
+[Credits and data sources](CREDITS.md) · [License](LICENSE)
