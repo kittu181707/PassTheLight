@@ -10,7 +10,8 @@ import { feature } from "topojson-client";
 import land from "world-atlas/land-110m.json";
 import type { Topology } from "topojson-specification";
 import type { ResponseBody } from "@ptl/shared";
-import { paintFir, spots } from "../../../../web/src/fir";
+import { spots } from "@ptl/shared";
+import { paintFir } from "./fir";
 import {
   dot,
   ease,

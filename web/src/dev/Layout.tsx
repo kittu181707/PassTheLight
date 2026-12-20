@@ -1,9 +1,9 @@
 import { useLayoutEffect, useState, type ComponentType } from "react";
 import { cities, MAX_PARTICIPANTS, type Snapshot } from "@ptl/shared";
-import { ConfigContext } from "./lib/api";
-import { useCircle } from "./lib/realtime/circle";
-import type { Session } from "./lib/session";
-import { localState } from "./lib/realtime/reconcile";
+import { ConfigContext } from "../lib/api";
+import { useCircle } from "../lib/realtime/circle";
+import type { Session } from "../lib/session";
+import { localState } from "../lib/realtime/reconcile";
 const config = {
   apiUrl: location.origin + "/fixture",
   eventsHttpUrl: "",

@@ -1,6 +1,6 @@
 /* global document */
 // Generates a geographically exact 2048x1024 NASA Black Marble-style equirectangular
-// night Earth texture from world-atlas/land-50m.json and web/src/cities.bin (172,450 places).
+// night Earth texture from world-atlas/land-50m.json and web/src/assets/cities.bin (172,450 places).
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -18,7 +18,7 @@ const chrome = [
 if (!chrome) throw Error("Chrome executable not found");
 
 // Unpack cities.bin (exact same layout as web/src/cities.ts)
-const rawBin = readFileSync(resolve("web/src/cities.bin"));
+const rawBin = readFileSync(resolve("web/src/assets/cities.bin"));
 const bytes = rawBin[0] === 0x1f && rawBin[1] === 0x8b ? gunzipSync(rawBin) : rawBin;
 const decoder = new TextDecoder();
 const end = bytes.indexOf(10);
@@ -214,7 +214,7 @@ void geoEquirectangular;
 void geoPath;
 
 const b64 = dataUrl.replace(/^data:image\/jpeg;base64,/, "");
-const out = resolve("web/src/earth-night.jpg");
+const out = resolve("web/src/assets/earth-night.jpg");
 const buf = Buffer.from(b64, "base64");
 writeFileSync(out, buf);
 console.log(`Wrote ${out}: ${buf.length} bytes (${cityPts.length} cities, ${lights.length / 4} lit pixels)`);

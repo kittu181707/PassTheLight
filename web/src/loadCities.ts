@@ -35,7 +35,7 @@ export function loadCities() {
         requests.delete(data.id);
       }
     };
-    void fetch(new URL("./cities.bin", import.meta.url))
+    void fetch(new URL("./assets/cities.bin", import.meta.url))
       .then(async (res) => {
         if (!res.ok) throw Error("Places unavailable");
         const data = await res.arrayBuffer();

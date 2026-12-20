@@ -50,7 +50,6 @@ Direct dependencies and development tools. Fontsource supplies Cormorant Garamon
 | react-dom                                 | 19.3.1   | MIT        |
 | tailwindcss                               | 4.3.5    | MIT        |
 | tsx                                       | 4.23.16  | MIT        |
-| tsx                                       | 4.23.16  | MIT        |
 | typescript                                | 5.9.3    | Apache-2.0 |
 | typescript-eslint                         | 8.76.0   | MIT        |
 | vite                                      | 8.4.4    | MIT        |
@@ -65,8 +64,12 @@ Direct dependencies and development tools. Fontsource supplies Cormorant Garamon
 | @types/three                              | 0.187.0  | MIT        |
 | lucide-react                              | 1.94.0   | ISC        |
 
-[GeoNames](https://download.geonames.org/export/dump/) `cities1000.zip`, `countryInfo.txt` and `admin1CodesASCII.txt`, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The generated `web/src/cities.bin` contains 172,450 places in 1,890,657 gzip bytes. We rounded coordinates, grouped by country and region, normalized Thenali to Tenali and shortened an overlength township name to Dysart et al. Layout tests use playwright-core (Apache-2.0). Archive extraction uses fflate 0.8.4 (MIT).
+[GeoNames](https://download.geonames.org/export/dump/) `cities1000.zip`, `countryInfo.txt` and `admin1CodesASCII.txt`, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The generated `web/src/assets/cities.bin` contains 172,450 places in 1,890,657 gzip bytes. We rounded coordinates, grouped by country and region, normalized Thenali to Tenali and shortened an overlength township name to Dysart et al. Layout tests use playwright-core (Apache-2.0). Archive extraction uses fflate 0.8.4 (MIT).
 
-The globe uses [Natural Earth](https://www.naturalearthdata.com/) public domain 50m land polygons through world-atlas combined with GeoNames `cities1000` population-weighted night lights to bake `web/src/earth-night.jpg`. The photorealistic alpine village backdrop (`web/src/winter-3d.jpg`) and Douglas fir cutout (`web/src/fir-3d.webp`) were generated for this project with Gemini image generation (Nano Banana) and processed locally with canvas chroma-keying.
+The globe uses [Natural Earth](https://www.naturalearthdata.com/) public domain 50m land polygons through world-atlas combined with GeoNames `cities1000` population-weighted night lights to bake `web/src/assets/earth-night.jpg`. The photorealistic alpine village backdrop (`web/src/assets/winter-3d.jpg`) and Douglas fir cutout (`web/src/assets/fir-3d.webp`) were generated for this project with Gemini image generation (Nano Banana) and processed locally with canvas chroma-keying.
 
-The private film layer packages the Linux [FFmpeg](https://ffmpeg.org/) 9.0.2 executable from [imageio-ffmpeg 0.8.2](https://pypi.org/project/imageio-ffmpeg/0.8.2/). The wrapper is BSD-2-Clause. The bundled encoder is a GPL-enabled version 3 build with libx264. Native binaries are downloaded at build time and are not committed to this repository. The project generates its own score, star, snow, glass and village.
+The private film layer packages the Linux [FFmpeg](https://ffmpeg.org/) 9.0.2 executable from [imageio-ffmpeg 0.8.2](https://pypi.org/project/imageio-ffmpeg/0.8.2/). The wrapper is BSD-2-Clause. The bundled encoder is a GPL-enabled version 3 build with libx264. Native binaries are downloaded at build time and are not committed to this repository. The project generates its own score, star, snow and glass effects.
+
+## Development assistance
+
+Claude assisted with the initial specification. OpenAI Codex assisted with implementation, testing and documentation. Image credits are listed above.

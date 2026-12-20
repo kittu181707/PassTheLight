@@ -11,7 +11,7 @@ import { flick } from "./engine/motion";
 import { sound } from "./engine/audio";
 import { StarStage } from "./StarStage";
 import { nextRecipient, secondsToRecall } from "./handoff";
-import "./journey.css";
+import "./styles/journey.css";
 
 type Props = {
   hidden: boolean;

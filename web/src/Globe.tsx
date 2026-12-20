@@ -1,7 +1,7 @@
 import { useMemo, useEffect, useRef, useState } from "react";
 import { geoDistance, geoInterpolate, geoCentroid } from "d3-geo";
 import * as T from "three";
-import earthNightUrl from "./earth-night.jpg";
+import earthNightUrl from "./assets/earth-night.jpg";
 import type { Participant, ResponseBody } from "@ptl/shared";
 import { request, type Config } from "./lib/api";
 import type { Session } from "./lib/session";

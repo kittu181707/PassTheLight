@@ -1,6 +1,6 @@
-import firUrl from "./fir-3d.webp";
-import realBulbs from "./fir-bulbs.json";
-import { tiers } from "./fir";
+import firUrl from "./assets/fir-3d.webp";
+import realBulbs from "./assets/fir-bulbs.json";
+import { tiers } from "@ptl/shared";
 
 let cachedImg: HTMLImageElement | null = null;
 let loading: Promise<HTMLImageElement> | null = null;

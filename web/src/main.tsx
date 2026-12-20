@@ -53,7 +53,7 @@ import "@fontsource/cormorant-garamond/latin-600.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-500.css";
-import "./styles.css";
+import "./styles/styles.css";
 function Star() {
   return (
     <svg viewBox="0 0 120 120" aria-hidden="true" className="star">
@@ -87,9 +87,9 @@ function Star() {
     </svg>
   );
 }
-const Layout = import.meta.env.DEV ? lazy(() => import("./Layout")) : null;
+const Layout = import.meta.env.DEV ? lazy(() => import("./dev/Layout")) : null;
 const Lab = import.meta.env.DEV
-  ? lazy(() => import("./Lab").then((m) => ({ default: m.Lab })))
+  ? lazy(() => import("./dev/Lab").then((m) => ({ default: m.Lab })))
   : null;
 const inLab = !!Lab && ["/lab", "/lab/tree"].includes(location.pathname);
 function Home() {
@@ -718,8 +718,8 @@ function App() {
     </ConfigContext.Provider>
   );
 }
-import "./stage.css";
-import "./layout.css";
+import "./styles/stage.css";
+import "./styles/layout.css";
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <App />

@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from "react";
-import winterUrl from "./winter-3d.jpg";
+import winterUrl from "./assets/winter-3d.jpg";
 
 // Live depth-layered falling snow + soft foreground bokeh over the photorealistic plate
 function mountSnow(canvas: HTMLCanvasElement) {

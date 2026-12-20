@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { catalog, nearby, unpack } from "./cities";
 import { City, Snapshot, routes } from "@ptl/shared";
-const rows = unpack(gunzipSync(readFileSync("web/src/cities.bin")));
+const rows = unpack(gunzipSync(readFileSync("web/src/assets/cities.bin")));
 const find = catalog(rows);
 it("ranks exact names, prefixes, word starts and substrings in population order", () => {
   const search = catalog(

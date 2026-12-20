@@ -87,6 +87,18 @@ function inspect() {
   const bounds = (e) => e.getBoundingClientRect();
   const label = (e) =>
     e.dataset.hud || e.getAttribute("aria-label") || e.className || e.tagName;
+  // The lit header spans the grid, but only the sound control is painted.
+  // Compare that control with the greeting text, not the two full-width rows.
+  function hudBounds(el) {
+    if (el.matches('[data-lit="true"] .sceneTop'))
+      return bounds(el.querySelector(".soundToggle"));
+    if (el.matches('[data-lit="true"] .greeting')) {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      return text.getBoundingClientRect();
+    }
+    return bounds(el);
+  }
   const hud = [],
     targets = [];
   for (const el of scope.querySelectorAll(
@@ -113,8 +125,9 @@ function inspect() {
     )
       errors.push("text " + label(el));
     if (el.matches("[data-hud]")) {
+      const r = hudBounds(el);
       for (const prev of hud) {
-        const b = bounds(prev);
+        const b = hudBounds(prev);
         if (
           Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 1 &&
           Math.min(r.right, b.right) - Math.max(r.left, b.left) > 1
@@ -203,7 +216,9 @@ function inspect() {
     const gl = star.getContext("webgl2"),
       pixel = new Uint8Array(4);
     if (!gl || gl.isContextLost()) errors.push("star unavailable");
-    else
+    else if (scene.dataset.phase === "countdown") {
+      if (visible(star)) errors.push("star visible during countdown");
+    } else
       for (const x of [0, star.width - 1])
         for (const y of [0, star.height - 1]) {
           gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);

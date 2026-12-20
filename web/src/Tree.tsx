@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { Snapshot } from "@ptl/shared";
-import { spots } from "./fir";
+import { spots } from "@ptl/shared";
 import { paintFirPlate } from "./firPlate";
 import { sound } from "./engine/audio";
 import { serverTime } from "./lib/api";

@@ -3,7 +3,7 @@ import { placeName, type City } from "@ptl/shared";
 import { MapPin, ChevronDown, X } from "lucide-react";
 import { nearby } from "./cities";
 import { loadCities } from "./loadCities";
-import "./picker.css";
+import "./styles/picker.css";
 const label = (c: City) =>
   [c.name, c.region, c.country].filter(Boolean).join(", ");
 export function CityPicker({

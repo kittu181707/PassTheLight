@@ -2,7 +2,7 @@ const Keepsake = lazy(() => import("./Keepsake"));
 import { lazy, Suspense } from "react";
 import { Volume2, VolumeX, Copy, Globe2 } from "lucide-react";
 import { ApiFailure } from "./lib/api";
-import "./part3.css";
+import "./styles/globe.css";
 import { useEffect, useRef, useState } from "react";
 import { deriveView } from "./phase";
 import { Members } from "./Members";
@@ -15,7 +15,7 @@ import { useCast } from "./useCast";
 import type { Session } from "./lib/session";
 import { request, type Config } from "./lib/api";
 import { useCircle } from "./lib/realtime/circle";
-import "./ritual.css";
+import "./styles/ritual.css";
 
 const Globe = lazy(() => import("./Globe"));
 type Props = { data: Snapshot; session: Session; config: Config; qr: string };

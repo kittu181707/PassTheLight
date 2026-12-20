@@ -1,10 +1,10 @@
-import { Fir, useLighting } from "./Tree";
+import { Fir, useLighting } from "../Tree";
 import { useEffect, useRef, useState } from "react";
-import { StarCanvas, useSceneStats } from "./StarCanvas";
-import type { StarEngine } from "./engine/StarEngine";
-import type { Edge, Quality } from "./engine/motion";
-import { sound } from "./engine/audio";
-import "./lab.css";
+import { StarCanvas, useSceneStats } from "../StarCanvas";
+import type { StarEngine } from "../engine/StarEngine";
+import type { Edge, Quality } from "../engine/motion";
+import { sound } from "../engine/audio";
+import "../styles/lab.css";
 export function Lab({ tree = false }: { tree?: boolean }) {
   const [at, setAt] = useState<number>();
   const { seconds } = useLighting(at);

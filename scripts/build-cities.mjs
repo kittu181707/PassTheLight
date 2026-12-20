@@ -80,7 +80,7 @@ for (const file of ["cities1000.zip", "cities5000.zip", "cities15000.zip"]) {
     !selected && (blob.length <= limit || file === "cities15000.zip");
   console.log(file, values.length, blob.length, ship ? "selected" : "");
   if (ship) {
-    await writeFile("web/src/cities.bin", blob);
+    await writeFile("web/src/assets/cities.bin", blob);
     selected = true;
   }
 }

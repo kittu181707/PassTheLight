@@ -4,7 +4,7 @@ import type { ResponseBody } from "@ptl/shared";
 import { sound } from "./engine/audio";
 import { request, type Config } from "./lib/api";
 import type { Session } from "./lib/session";
-import "./keepsake.css";
+import "./styles/keepsake.css";
 
 type Film = ResponseBody<"film">;
 type Props = { session: Session; config: Config; host: boolean; title: string };
